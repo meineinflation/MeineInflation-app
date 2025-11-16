@@ -4,7 +4,7 @@ import i18n from '../../src/utils/i18n';
 
 export default function TabsLayout() {
   const colorScheme = useColorScheme();
-  const isDark = Boolean(colorScheme === 'dark');
+  const isDark = colorScheme === 'dark';
 
   const tabBarInactiveTintColor = isDark ? '#999' : '#666';
   const backgroundColor = isDark ? '#1a1a1a' : '#fff';

@@ -1,0 +1,162 @@
+import * as SQLite from 'expo-sqlite';
+import { Product, UserSettings } from '../types';
+
+const DB_NAME = 'meineinflation.db';
+
+let db: SQLite.SQLiteDatabase | null = null;
+
+export const initDatabase = async (): Promise<void> => {
+  try {
+    db = await SQLite.openDatabaseAsync(DB_NAME);
+    
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS products (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        category TEXT NOT NULL,
+        unit TEXT NOT NULL,
+        startPrice REAL NOT NULL,
+        currentPrice REAL NOT NULL,
+        weight REAL NOT NULL,
+        history TEXT NOT NULL,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT NOT NULL
+      );
+      
+      CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      );
+    `);
+    
+    console.log('Database initialized successfully');
+  } catch (error) {
+    console.error('Error initializing database:', error);
+    throw error;
+  }
+};
+
+export const getProducts = async (): Promise<Product[]> => {
+  if (!db) await initDatabase();
+  
+  try {
+    const result = await db!.getAllAsync<any>('SELECT * FROM products ORDER BY createdAt DESC');
+    return result.map(row => ({
+      ...row,
+      history: JSON.parse(row.history),
+    }));
+  } catch (error) {
+    console.error('Error getting products:', error);
+    return [];
+  }
+};
+
+export const addProduct = async (product: Product): Promise<void> => {
+  if (!db) await initDatabase();
+  
+  try {
+    await db!.runAsync(
+      `INSERT INTO products (id, name, category, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        product.id,
+        product.name,
+        product.category,
+        product.unit,
+        product.startPrice,
+        product.currentPrice,
+        product.weight,
+        JSON.stringify(product.history),
+        product.createdAt,
+        product.updatedAt,
+      ]
+    );
+  } catch (error) {
+    console.error('Error adding product:', error);
+    throw error;
+  }
+};
+
+export const updateProduct = async (product: Product): Promise<void> => {
+  if (!db) await initDatabase();
+  
+  try {
+    await db!.runAsync(
+      `UPDATE products 
+       SET name = ?, category = ?, unit = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?
+       WHERE id = ?`,
+      [
+        product.name,
+        product.category,
+        product.unit,
+        product.currentPrice,
+        product.weight,
+        JSON.stringify(product.history),
+        product.updatedAt,
+        product.id,
+      ]
+    );
+  } catch (error) {
+    console.error('Error updating product:', error);
+    throw error;
+  }
+};
+
+export const deleteProduct = async (id: string): Promise<void> => {
+  if (!db) await initDatabase();
+  
+  try {
+    await db!.runAsync('DELETE FROM products WHERE id = ?', [id]);
+  } catch (error) {
+    console.error('Error deleting product:', error);
+    throw error;
+  }
+};
+
+export const getSettings = async (): Promise<UserSettings> => {
+  if (!db) await initDatabase();
+  
+  try {
+    const result = await db!.getFirstAsync<{ value: string }>(
+      'SELECT value FROM settings WHERE key = ?',
+      ['userSettings']
+    );
+    
+    if (result) {
+      return JSON.parse(result.value);
+    }
+    
+    const defaultSettings: UserSettings = {
+      isPremium: false,
+      hasCompletedOnboarding: false,
+      selectedCategories: [],
+      language: 'de',
+      notificationsEnabled: true,
+    };
+    
+    return defaultSettings;
+  } catch (error) {
+    console.error('Error getting settings:', error);
+    return {
+      isPremium: false,
+      hasCompletedOnboarding: false,
+      selectedCategories: [],
+      language: 'de',
+      notificationsEnabled: true,
+    };
+  }
+};
+
+export const saveSettings = async (settings: UserSettings): Promise<void> => {
+  if (!db) await initDatabase();
+  
+  try {
+    await db!.runAsync(
+      `INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)`,
+      ['userSettings', JSON.stringify(settings)]
+    );
+  } catch (error) {
+    console.error('Error saving settings:', error);
+    throw error;
+  }
+};

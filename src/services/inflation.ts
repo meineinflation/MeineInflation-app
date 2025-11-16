@@ -1,0 +1,60 @@
+import { Product, InflationData } from '../types';
+
+const STATISTIK_AUSTRIA_API = 'https://www.statistik.at/json-cgi/JSONP.fcgi?service=STATISTIK&levels=1&reg_domaingroup=1000&node_id=1000';
+
+export const calculatePersonalInflation = (products: Product[]): number => {
+  if (products.length === 0) return 0;
+  
+  let weightedSum = 0;
+  let totalWeight = 0;
+  
+  products.forEach(product => {
+    const inflation = ((product.currentPrice / product.startPrice) - 1) * 100;
+    weightedSum += inflation * product.weight;
+    totalWeight += product.weight;
+  });
+  
+  return totalWeight > 0 ? weightedSum / totalWeight : 0;
+};
+
+export const fetchOfficialInflation = async (): Promise<number> => {
+  try {
+    const response = await fetch(STATISTIK_AUSTRIA_API);
+    const text = await response.text();
+    
+    const jsonMatch = text.match(/\{.*\}/);
+    if (!jsonMatch) {
+      console.warn('Could not parse Statistik Austria response, using fallback');
+      return 4.2;
+    }
+    
+    const data = JSON.parse(jsonMatch[0]);
+    
+    if (data && data.results && data.results[0] && data.results[0].value) {
+      return parseFloat(data.results[0].value);
+    }
+    
+    return 4.2;
+  } catch (error) {
+    console.error('Error fetching official inflation:', error);
+    return 4.2;
+  }
+};
+
+export const getInflationData = async (products: Product[]): Promise<InflationData> => {
+  const personalRate = calculatePersonalInflation(products);
+  const officialRate = await fetchOfficialInflation();
+  
+  return {
+    personalRate,
+    officialRate,
+    lastUpdated: new Date().toISOString(),
+  };
+};
+
+export const getInflationColor = (rate: number): string => {
+  if (rate < 2) return '#4CAF50';
+  if (rate < 4) return '#FF9800';
+  if (rate < 6) return '#FF6B6B';
+  return '#D32F2F';
+};

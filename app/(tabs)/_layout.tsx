@@ -4,21 +4,26 @@ import i18n from '../../src/utils/i18n';
 
 export default function TabsLayout() {
   const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = Boolean(colorScheme === 'dark');
+
+  const tabBarInactiveTintColor = isDark ? '#999' : '#666';
+  const backgroundColor = isDark ? '#1a1a1a' : '#fff';
+  const borderTopColor = isDark ? '#333' : '#e0e0e0';
+  const headerTintColor = isDark ? '#fff' : '#000';
 
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: '#FF6B6B',
-        tabBarInactiveTintColor: isDark ? '#999' : '#666',
+        tabBarInactiveTintColor,
         tabBarStyle: {
-          backgroundColor: isDark ? '#1a1a1a' : '#fff',
-          borderTopColor: isDark ? '#333' : '#e0e0e0',
+          backgroundColor,
+          borderTopColor,
         },
         headerStyle: {
-          backgroundColor: isDark ? '#1a1a1a' : '#fff',
+          backgroundColor,
         },
-        headerTintColor: isDark ? '#fff' : '#000',
+        headerTintColor,
         headerShown: true,
       }}
     >

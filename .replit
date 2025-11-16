@@ -18,12 +18,12 @@ args = "expo-start"
 name = "expo-start"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "npx expo start --clear"
-
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx expo start --tunnel"
 
 [[ports]]
 localPort = 8081

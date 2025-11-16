@@ -1,0 +1,15 @@
+Erstelle eine vollständige React Native App mit Expo namens 'MeineInflation' für iOS (und Android) mit Freemium-Modell für den App Store. Nutze Expo SDK für native Features.
+Freemium-Struktur:
+
+Free-Version: Basis-Tracking bis 5 Produkte (z. B. Milch, Bananen, Butter, Faschiertes, Brot – vorgefertigte AT-Standards), einfache Line-Charts (mit Victory Native), manueller Preis-Eingabe (TextInputs), monatliche Push-Notifications (Expo Notifications) für Reminders. Inflations-Score-Anzeige im Dashboard (gewichtet aus Produkten, Formel: ((aktuell/start) -1)*100, vs. offizielle AT-Rate via API von Statistik Austria) mit basic Sharing (Text nur via React Native Share).
+Premium (9,99€/Jahr via Expo In-App Purchases oder RevenueCat): Unbegrenzte Produkte (Custom hinzufügen), Barcode-Scanner (Expo BarCodeScanner), erweiterte Charts (Pie-Charts pro Kategorie mit Victory), PDF/CSV-Export (react-native-pdf-lib), personalisierte Tipps (z. B. 'Milch +25%: Probiere Discounter – Link zu Billa'). Vollständiges Score-Sharing (Text + Custom-Graphic mit react-native-view-shot, QR-Code zum App-Download und Challenge-Modus: 'Fordere Freunde!').
+
+Kern-Features:
+
+Onboarding: Wähle Kategorien (Lebensmittel, Energie, Benzin), gib Startpreise/Gewichtungen ein (z. B. Milch 10% des Budgets) – mit Expo Router für Navigation.
+Dashboard: Zentrale Score-Anzeige (großes Label, farbig: rot für hoch), Breakdown-Liste, 'Teilen'-Button.
+Tracking-Screen: Form für Produkte (Name, Einheit, Preis), Speicherung in AsyncStorage oder Expo SQLite (lokale DB für Monatsdaten).
+Berechnung: Gewichtete Inflation pro Produkt und Gesamt; fetch offizielle Rate via Expo Fetch (API: https://www.statistik.at/json-cgi/JSONP.fcgi?service=STATISTIK&levels=1&reg_domaingroup=1000&node_id=1000 – parse JSON).
+Extras: Deutsche Lokalisierung (i18n-js), Dark Mode (useColorScheme), Navigation mit Expo Router (Tabs: Dashboard, Tracking, Einstellungen). Upsell-Popups bei Limits (z. B. '5 Produkte erreicht? Premium für mehr!').
+
+Generiere ein vollständiges Expo-Projekt (expo init), testbar via Expo Go. Inklusive app.json für iOS-Build und Beispiel-Daten für Demo. Stelle sicher, dass es App-Store-ready ist (Icons, Splash).

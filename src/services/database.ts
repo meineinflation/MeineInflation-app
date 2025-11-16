@@ -5,6 +5,14 @@ const DB_NAME = 'meineinflation.db';
 
 let db: SQLite.SQLiteDatabase | null = null;
 
+const DEFAULT_AUSTRIAN_PRODUCTS = [
+  { name: 'Milch', category: 'lebensmittel' as const, unit: '1 Liter', startPrice: 1.29, weight: 10 },
+  { name: 'Bananen', category: 'lebensmittel' as const, unit: '1 kg', startPrice: 2.49, weight: 10 },
+  { name: 'Butter', category: 'lebensmittel' as const, unit: '250g', startPrice: 2.99, weight: 10 },
+  { name: 'Faschiertes', category: 'lebensmittel' as const, unit: '500g', startPrice: 4.99, weight: 15 },
+  { name: 'Brot', category: 'lebensmittel' as const, unit: '500g', startPrice: 3.49, weight: 15 },
+];
+
 export const initDatabase = async (): Promise<void> => {
   try {
     db = await SQLite.openDatabaseAsync(DB_NAME);
@@ -28,6 +36,43 @@ export const initDatabase = async (): Promise<void> => {
         value TEXT NOT NULL
       );
     `);
+    
+    const existingProducts = await db.getAllAsync('SELECT COUNT(*) as count FROM products');
+    const productCount = (existingProducts[0] as any)?.count || 0;
+    
+    if (productCount === 0) {
+      console.log('No products found, seeding default Austrian products');
+      const now = new Date().toISOString();
+      
+      for (const defaultProd of DEFAULT_AUSTRIAN_PRODUCTS) {
+        const product: Product = {
+          id: `default-${defaultProd.name.toLowerCase()}`,
+          ...defaultProd,
+          currentPrice: defaultProd.startPrice,
+          history: [{ price: defaultProd.startPrice, date: now }],
+          createdAt: now,
+          updatedAt: now,
+        };
+        
+        await db.runAsync(
+          `INSERT INTO products (id, name, category, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            product.id,
+            product.name,
+            product.category,
+            product.unit,
+            product.startPrice,
+            product.currentPrice,
+            product.weight,
+            JSON.stringify(product.history),
+            product.createdAt,
+            product.updatedAt,
+          ]
+        );
+      }
+      console.log('Default products seeded successfully');
+    }
     
     console.log('Database initialized successfully');
   } catch (error) {

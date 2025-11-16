@@ -127,15 +127,30 @@ export default function Tracking() {
   };
 
   const loadDefaultProducts = async () => {
+    if (!isPremium && products.length >= FREE_PRODUCT_LIMIT) {
+      Alert.alert(
+        i18n.t('tracking.limitReached'),
+        i18n.t('tracking.limitMessage')
+      );
+      return;
+    }
+
     try {
-      for (const defaultProd of DEFAULT_PRODUCTS) {
+      const productsToAdd = !isPremium 
+        ? DEFAULT_PRODUCTS.slice(0, FREE_PRODUCT_LIMIT - products.length)
+        : DEFAULT_PRODUCTS;
+      
+      const now = new Date().toISOString();
+      
+      for (let i = 0; i < productsToAdd.length; i++) {
+        const defaultProd = productsToAdd[i];
         const product: Product = {
-          id: Date.now().toString() + Math.random(),
+          id: `default-${defaultProd.name.toLowerCase()}-${Date.now()}-${i}`,
           ...defaultProd,
           currentPrice: defaultProd.startPrice,
-          history: [{ price: defaultProd.startPrice, date: new Date().toISOString() }],
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          history: [{ price: defaultProd.startPrice, date: now }],
+          createdAt: now,
+          updatedAt: now,
         };
         await addProduct(product);
       }

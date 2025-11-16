@@ -52,6 +52,11 @@ export const scheduleMonthlyNotification = async (): Promise<string | null> => {
 
     await Notifications.cancelAllScheduledNotificationsAsync();
 
+    const now = new Date();
+    const nextMonth = new Date(now);
+    nextMonth.setMonth(nextMonth.getMonth() + 1);
+    nextMonth.setHours(10, 0, 0, 0);
+
     const notificationId = await Notifications.scheduleNotificationAsync({
       content: {
         title: 'Zeit für dein Inflation-Update! 📊',
@@ -59,7 +64,9 @@ export const scheduleMonthlyNotification = async (): Promise<string | null> => {
         data: { type: 'monthly-reminder' },
       },
       trigger: {
-        seconds: 60 * 60 * 24 * 30,
+        day: nextMonth.getDate(),
+        hour: 10,
+        minute: 0,
         repeats: true,
       },
     });

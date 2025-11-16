@@ -190,9 +190,14 @@ npx expo build:android  # Für Android .apk
 
 ## Bekannte Einschränkungen
 
-1. **Web-Plattform**: React/React-DOM Version Mismatch bei Web-Build (nicht kritisch für iOS/Android)
+1. **Web-Plattform**: expo-sqlite unterstützt keine Web-Plattform - WASM Worker Bundle Fehler ist ERWARTET und NORMAL. Die App ist ausschließlich für iOS/Android via Expo Go designed.
 2. **Node.js Version**: Warnings für Node 20.19.3 vs 20.19.4 (funktional, aber nicht optimal)
 3. **Premium-Features**: Barcode-Scanner, PDF-Export, erweiterte Charts sind UI-only (keine Backend-Integration)
+
+### Wichtig: Expo Go vs. Web
+- **Expo Go (iOS/Android)**: ✅ Voll funktionsfähig - Metro Bundler zeigt QR-Code an
+- **Web-Plattform**: ⚠️ Eingeschränkt - expo-sqlite hat keine Web-Unterstützung (nur Demo-Zwecke)
+- **Empfehlung**: App IMMER via Expo Go auf physischem iOS/Android-Gerät testen
 
 ## Benutzerpräferenzen
 

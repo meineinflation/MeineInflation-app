@@ -5,7 +5,6 @@ import { getProducts } from '../../src/services/database';
 import { getInflationData, getInflationColor } from '../../src/services/inflation';
 import { Product, InflationData } from '../../src/types';
 import i18n from '../../src/utils/i18n';
-import { VictoryLine, VictoryChart, VictoryTheme, VictoryAxis } from 'victory-native';
 
 export default function Dashboard() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -54,42 +53,6 @@ export default function Dashboard() {
     }
   };
 
-  const getChartData = () => {
-    if (products.length === 0) return [];
-    
-    const dateInflationMap = new Map<string, { totalWeightedInflation: number; totalWeight: number }>();
-    
-    products.forEach(product => {
-      product.history.forEach(historyPoint => {
-        const inflation = ((historyPoint.price / product.startPrice) - 1) * 100;
-        const weightedInflation = inflation * product.weight;
-        
-        const existing = dateInflationMap.get(historyPoint.date);
-        if (existing) {
-          existing.totalWeightedInflation += weightedInflation;
-          existing.totalWeight += product.weight;
-        } else {
-          dateInflationMap.set(historyPoint.date, {
-            totalWeightedInflation: weightedInflation,
-            totalWeight: product.weight,
-          });
-        }
-      });
-    });
-    
-    const sortedDates = Array.from(dateInflationMap.entries())
-      .map(([date, data]) => ({
-        date,
-        inflation: data.totalWeight > 0 ? data.totalWeightedInflation / data.totalWeight : 0,
-      }))
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-      .slice(-30);
-    
-    return sortedDates.map((point, index) => ({
-      x: index,
-      y: point.inflation,
-    }));
-  };
 
   return (
     <ScrollView 
@@ -115,33 +78,39 @@ export default function Dashboard() {
         </Text>
       </View>
 
-      {products.length > 0 && getChartData().length > 0 && (
-        <View style={[styles.chartContainer, isDark && styles.chartContainerDark]}>
-          <VictoryChart 
-            theme={VictoryTheme.material}
-            height={200}
-            padding={{ top: 20, bottom: 40, left: 50, right: 20 }}
-          >
-            <VictoryAxis 
-              style={{
-                axis: { stroke: isDark ? '#666' : '#ccc' },
-                tickLabels: { fill: isDark ? '#ccc' : '#666', fontSize: 10 },
-              }}
-            />
-            <VictoryAxis 
-              dependentAxis
-              style={{
-                axis: { stroke: isDark ? '#666' : '#ccc' },
-                tickLabels: { fill: isDark ? '#ccc' : '#666', fontSize: 10 },
-              }}
-            />
-            <VictoryLine
-              data={getChartData()}
-              style={{
-                data: { stroke: '#FF6B6B', strokeWidth: 2 },
-              }}
-            />
-          </VictoryChart>
+      {inflationData && (
+        <View style={[styles.comparisonContainer, isDark && styles.comparisonContainerDark]}>
+          <Text style={[styles.comparisonTitle, isDark && styles.textDark]}>
+            {i18n.t('dashboard.comparison')}
+          </Text>
+          <View style={styles.comparisonRow}>
+            <View style={styles.comparisonItem}>
+              <Text style={[styles.comparisonLabel, isDark && styles.textDark]}>
+                {i18n.t('dashboard.yourInflation')}
+              </Text>
+              <Text style={[styles.comparisonValue, { color: getInflationColor(inflationData.personalRate) }]}>
+                {inflationData.personalRate.toFixed(1)}%
+              </Text>
+            </View>
+            <View style={styles.comparisonDivider} />
+            <View style={styles.comparisonItem}>
+              <Text style={[styles.comparisonLabel, isDark && styles.textDark]}>
+                {i18n.t('dashboard.officialRate')}
+              </Text>
+              <Text style={[styles.comparisonValue, { color: getInflationColor(inflationData.officialRate) }]}>
+                {inflationData.officialRate.toFixed(1)}%
+              </Text>
+            </View>
+          </View>
+          <View style={styles.differenceContainer}>
+            <Text style={[styles.differenceText, isDark && styles.textDark]}>
+              {inflationData.personalRate > inflationData.officialRate 
+                ? `${i18n.t('dashboard.higherThanOfficial')} ${(inflationData.personalRate - inflationData.officialRate).toFixed(1)}%`
+                : inflationData.personalRate < inflationData.officialRate
+                ? `${i18n.t('dashboard.lowerThanOfficial')} ${(inflationData.officialRate - inflationData.personalRate).toFixed(1)}%`
+                : i18n.t('dashboard.sameAsOfficial')}
+            </Text>
+          </View>
         </View>
       )}
 
@@ -215,15 +184,59 @@ const styles = StyleSheet.create({
   textDark: {
     color: '#e0e0e0',
   },
-  chartContainer: {
+  comparisonContainer: {
     backgroundColor: '#fff',
     marginHorizontal: 20,
     marginBottom: 20,
     borderRadius: 10,
-    padding: 10,
+    padding: 20,
   },
-  chartContainerDark: {
+  comparisonContainerDark: {
     backgroundColor: '#1e1e1e',
+  },
+  comparisonTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 15,
+    color: '#333',
+    textAlign: 'center',
+  },
+  comparisonRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  comparisonItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  comparisonDivider: {
+    width: 1,
+    height: 60,
+    backgroundColor: '#e0e0e0',
+    marginHorizontal: 15,
+  },
+  comparisonLabel: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  comparisonValue: {
+    fontSize: 32,
+    fontWeight: 'bold',
+  },
+  differenceContainer: {
+    backgroundColor: '#f5f5f5',
+    padding: 12,
+    borderRadius: 8,
+    marginTop: 10,
+  },
+  differenceText: {
+    fontSize: 14,
+    color: '#666',
+    textAlign: 'center',
   },
   shareButton: {
     backgroundColor: '#FF6B6B',

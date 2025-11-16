@@ -10,6 +10,10 @@ export default function TabsLayout() {
   const backgroundColor = isDark ? '#1a1a1a' : '#fff';
   const borderTopColor = isDark ? '#333' : '#e0e0e0';
   const headerTintColor = isDark ? '#fff' : '#000';
+  
+  const dashboardTitle = String(i18n.t('dashboard.title'));
+  const trackingTitle = String(i18n.t('tracking.title'));
+  const settingsTitle = String(i18n.t('settings.title'));
 
   return (
     <Tabs
@@ -24,28 +28,27 @@ export default function TabsLayout() {
           backgroundColor,
         },
         headerTintColor,
-        headerShown: true,
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: i18n.t('dashboard.title'),
-          tabBarLabel: i18n.t('dashboard.title'),
+          title: dashboardTitle,
+          tabBarLabel: dashboardTitle,
         }}
       />
       <Tabs.Screen
         name="tracking"
         options={{
-          title: i18n.t('tracking.title'),
-          tabBarLabel: i18n.t('tracking.title'),
+          title: trackingTitle,
+          tabBarLabel: trackingTitle,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
-          title: i18n.t('settings.title'),
-          tabBarLabel: i18n.t('settings.title'),
+          title: settingsTitle,
+          tabBarLabel: settingsTitle,
         }}
       />
     </Tabs>

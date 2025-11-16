@@ -23,7 +23,7 @@ outputType = "console"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "EXPO_NO_PROMPT=1 npx expo start --tunnel"
+args = "EXPO_NO_PROMPT=1 npx expo start --lan"
 
 [[ports]]
 localPort = 8081

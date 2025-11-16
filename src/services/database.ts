@@ -96,8 +96,8 @@ export const getProducts = async (): Promise<Product[]> => {
   if (!db) await initDatabase();
   
   try {
-    const result = await db!.getAllAsync<any>('SELECT * FROM products ORDER BY createdAt DESC');
-    return result.map(row => ({
+    const result = await db!.getAllAsync('SELECT * FROM products ORDER BY createdAt DESC');
+    return result.map((row: any) => ({
       ...row,
       history: JSON.parse(row.history),
     }));
@@ -176,17 +176,19 @@ export const getSettings = async (): Promise<UserSettings> => {
   if (Platform.OS === 'web') {
     return {
       isPremium: false,
-      notificationsEnabled: false,
+      hasCompletedOnboarding: false,
+      selectedCategories: [],
       language: 'de',
+      notificationsEnabled: false,
     };
   }
   if (!db) await initDatabase();
   
   try {
-    const result = await db!.getFirstAsync<{ value: string }>(
+    const result = await db!.getFirstAsync(
       'SELECT value FROM settings WHERE key = ?',
       ['userSettings']
-    );
+    ) as { value: string } | null;
     
     if (result) {
       return JSON.parse(result.value);

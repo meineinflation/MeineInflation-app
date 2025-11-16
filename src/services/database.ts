@@ -1,9 +1,14 @@
-import * as SQLite from 'expo-sqlite';
+import { Platform } from 'react-native';
 import { Product, UserSettings } from '../types';
 
 const DB_NAME = 'meineinflation.db';
 
-let db: SQLite.SQLiteDatabase | null = null;
+let db: any = null;
+let SQLite: any = null;
+
+if (Platform.OS !== 'web') {
+  SQLite = require('expo-sqlite');
+}
 
 const DEFAULT_AUSTRIAN_PRODUCTS = [
   { name: 'Milch', category: 'lebensmittel' as const, unit: '1 Liter', startPrice: 1.29, weight: 10 },
@@ -14,6 +19,11 @@ const DEFAULT_AUSTRIAN_PRODUCTS = [
 ];
 
 export const initDatabase = async (): Promise<void> => {
+  if (Platform.OS === 'web') {
+    console.warn('SQLite is not supported on web platform');
+    return;
+  }
+  
   try {
     db = await SQLite.openDatabaseAsync(DB_NAME);
     
@@ -82,6 +92,7 @@ export const initDatabase = async (): Promise<void> => {
 };
 
 export const getProducts = async (): Promise<Product[]> => {
+  if (Platform.OS === 'web') return [];
   if (!db) await initDatabase();
   
   try {
@@ -97,6 +108,7 @@ export const getProducts = async (): Promise<Product[]> => {
 };
 
 export const addProduct = async (product: Product): Promise<void> => {
+  if (Platform.OS === 'web') return;
   if (!db) await initDatabase();
   
   try {
@@ -123,6 +135,7 @@ export const addProduct = async (product: Product): Promise<void> => {
 };
 
 export const updateProduct = async (product: Product): Promise<void> => {
+  if (Platform.OS === 'web') return;
   if (!db) await initDatabase();
   
   try {
@@ -148,6 +161,7 @@ export const updateProduct = async (product: Product): Promise<void> => {
 };
 
 export const deleteProduct = async (id: string): Promise<void> => {
+  if (Platform.OS === 'web') return;
   if (!db) await initDatabase();
   
   try {
@@ -159,6 +173,13 @@ export const deleteProduct = async (id: string): Promise<void> => {
 };
 
 export const getSettings = async (): Promise<UserSettings> => {
+  if (Platform.OS === 'web') {
+    return {
+      isPremium: false,
+      notificationsEnabled: false,
+      language: 'de',
+    };
+  }
   if (!db) await initDatabase();
   
   try {
@@ -193,6 +214,7 @@ export const getSettings = async (): Promise<UserSettings> => {
 };
 
 export const saveSettings = async (settings: UserSettings): Promise<void> => {
+  if (Platform.OS === 'web') return;
   if (!db) await initDatabase();
   
   try {

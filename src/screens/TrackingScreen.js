@@ -143,7 +143,20 @@ export default function TrackingScreen() {
   };
 
   const handleProductScanned = (scannedData) => {
-    // Pre-fill form with scanned product data (leave fields empty if not found for manual entry)
+    // Prüfe, ob Barcode bereits existiert
+    const existingProduct = products.find(p => p.barcode === scannedData.barcode);
+    
+    if (existingProduct) {
+      // Produkt existiert bereits - zeige Alert und fokussiere auf Preis-Update
+      Alert.alert(
+        'Produkt gefunden!',
+        `"${existingProduct.name}" ist bereits in deiner Liste. Scrolle zum Produkt, um einen neuen Preis einzugeben.`,
+        [{ text: 'OK' }]
+      );
+      return;
+    }
+    
+    // Neues Produkt - Pre-fill form mit gescannten Daten
     setNewProduct({
       name: scannedData.name || '',
       unit: scannedData.unit || '',

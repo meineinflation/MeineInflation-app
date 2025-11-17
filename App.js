@@ -3,14 +3,11 @@ import { View, ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'rea
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useColorScheme } from 'react-native';
-import { enableScreens } from 'react-native-screens';
 import { Ionicons } from '@expo/vector-icons';
 import { initDatabase } from './src/services/database';
 import DashboardScreen from './src/screens/DashboardScreen';
 import TrackingScreen from './src/screens/TrackingScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
-
-enableScreens();
 
 const Tab = createBottomTabNavigator();
 

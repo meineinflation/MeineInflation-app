@@ -2,15 +2,18 @@ import { useEffect, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useColorScheme } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { initDatabase } from './src/services/database';
 import DashboardScreen from './src/screens/DashboardScreen';
 import TrackingScreen from './src/screens/TrackingScreen';
+import CategoryDetailScreen from './src/screens/CategoryDetailScreen';
 import SearchScreen from './src/screens/SearchScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 
 const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
 
 const CustomLightTheme = {
   ...DefaultTheme,
@@ -78,6 +81,30 @@ export default function App() {
     );
   }
 
+  // Stack Navigator for Ausgaben
+  function AusgabenStack() {
+    return (
+      <Stack.Navigator>
+        <Stack.Screen 
+          name="Categories" 
+          component={TrackingScreen}
+          options={{ 
+            title: 'Ausgaben',
+            headerShown: true,
+          }}
+        />
+        <Stack.Screen 
+          name="CategoryDetail" 
+          component={CategoryDetailScreen}
+          options={({ route }) => ({ 
+            title: route.params?.category?.name || 'Kategorie',
+            headerShown: true,
+          })}
+        />
+      </Stack.Navigator>
+    );
+  }
+
   return (
     <NavigationContainer theme={colorScheme === 'dark' ? CustomDarkTheme : CustomLightTheme}>
       <Tab.Navigator
@@ -93,20 +120,22 @@ export default function App() {
             title: 'Dashboard',
             tabBarLabel: 'Dashboard',
             tabBarAccessibilityLabel: 'Dashboard Tab',
+            headerShown: false,
             tabBarIcon: ({ color, size }) => (
               <Ionicons name="stats-chart" size={size} color={color} />
             ),
           }}
         />
         <Tab.Screen 
-          name="Tracking" 
-          component={TrackingScreen}
+          name="Ausgaben" 
+          component={AusgabenStack}
           options={{ 
-            title: 'Artikel',
-            tabBarLabel: 'Artikel',
-            tabBarAccessibilityLabel: 'Artikel Tab',
+            title: 'Ausgaben',
+            tabBarLabel: 'Ausgaben',
+            tabBarAccessibilityLabel: 'Ausgaben Tab',
+            headerShown: false,
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="list" size={size} color={color} />
+              <Ionicons name="wallet" size={size} color={color} />
             ),
           }}
         />
@@ -117,6 +146,7 @@ export default function App() {
             title: 'Suche',
             tabBarLabel: 'Suche',
             tabBarAccessibilityLabel: 'Suche Tab',
+            headerShown: false,
             tabBarIcon: ({ color, size }) => (
               <Ionicons name="search" size={size} color={color} />
             ),
@@ -129,6 +159,7 @@ export default function App() {
             title: 'Einstellungen',
             tabBarLabel: 'Einstellungen',
             tabBarAccessibilityLabel: 'Settings Tab',
+            headerShown: false,
             tabBarIcon: ({ color, size }) => (
               <Ionicons name="settings" size={size} color={color} />
             ),

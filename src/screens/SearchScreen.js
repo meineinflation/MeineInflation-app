@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, useColorScheme, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { getProducts, updateProduct } from '../services/database';
+import { CATEGORIES } from '../types';
 import i18n from '../utils/i18n';
 
 export default function SearchScreen() {
@@ -126,16 +127,25 @@ export default function SearchScreen() {
               const safeStartPrice = Number.isFinite(startPrice) ? startPrice : 0;
               const safeCurrentPrice = Number.isFinite(currentPrice) ? currentPrice : 0;
               
+              // Get category info
+              const categoryInfo = CATEGORIES.find(c => c.id === product.category) || { icon: '📦', name: 'Sonstiges' };
+              
               return (
                 <View key={product.id} style={[styles.productCard, isDark && styles.productCardDark]}>
                   <View style={styles.productHeader}>
-                    <Text style={[styles.productName, isDark && styles.textDark]}>{product.name || 'Unbenannt'}</Text>
+                    <View style={styles.productNameRow}>
+                      <Text style={styles.categoryBadge}>{categoryInfo.icon}</Text>
+                      <Text style={[styles.productName, isDark && styles.textDark]}>{product.name || 'Unbenannt'}</Text>
+                    </View>
                     {product.barcode && (
                       <Text style={[styles.barcodeLabel, isDark && styles.textDark]}>
                         📦 {product.barcode}
                       </Text>
                     )}
                   </View>
+                  <Text style={[styles.categoryLabel, isDark && styles.textDark]}>
+                    {categoryInfo.name}
+                  </Text>
                   <Text style={[styles.productDetails, isDark && styles.textDark]}>
                     {product.unit || 'N/A'} • Gewichtung: {product.weight || 0}%
                   </Text>
@@ -264,11 +274,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
+  productNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+  },
+  categoryBadge: {
+    fontSize: 20,
+  },
   productName: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#333',
     flex: 1,
+  },
+  categoryLabel: {
+    fontSize: 12,
+    color: '#999',
+    marginBottom: 4,
   },
   barcodeLabel: {
     fontSize: 12,

@@ -1,41 +1,27 @@
 import { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { getProducts, addProduct, updateProduct, deleteProduct, getSettings } from '../services/database';
-import BarcodeScanner from '../components/BarcodeScanner';
+import { getProducts } from '../services/database';
+import { CATEGORIES } from '../types';
 import i18n from '../utils/i18n';
 
-const FREE_PRODUCT_LIMIT = 5;
-
-export default function TrackingScreen() {
-  const [products, setProducts] = useState([]);
-  const [isPremium, setIsPremium] = useState(false);
-  const [country, setCountry] = useState('AT');
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [showScanner, setShowScanner] = useState(false);
-  const [editingProduct, setEditingProduct] = useState(null);
-  const [priceInputs, setPriceInputs] = useState({});
-  const [newProduct, setNewProduct] = useState({
-    name: '',
-    unit: '',
-    price: '',
-    weight: '',
-    category: 'lebensmittel',
-    barcode: '',
-  });
+export default function TrackingScreen({ navigation }) {
+  const [productCounts, setProductCounts] = useState({});
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
   const loadData = async () => {
     try {
       const prods = await getProducts();
-      setProducts(prods);
       
-      const settings = await getSettings();
-      setIsPremium(settings.isPremium);
-      setCountry(settings.country);
+      // Count products per category
+      const counts = {};
+      CATEGORIES.forEach(cat => {
+        counts[cat.id] = prods.filter(p => p.category === cat.id).length;
+      });
+      setProductCounts(counts);
     } catch (error) {
-      console.error('Error loading tracking data:', error);
+      console.error('Error loading data:', error);
     }
   };
 
@@ -45,280 +31,36 @@ export default function TrackingScreen() {
     }, [])
   );
 
-  const handleAddProduct = async () => {
-    if (!newProduct.name || !newProduct.price || !newProduct.weight) {
-      Alert.alert('Fehler', 'Bitte fülle alle Felder aus');
-      return;
-    }
-
-    // Premium-Limit deaktiviert für Testphase
-    // if (!isPremium && products.length >= FREE_PRODUCT_LIMIT) {
-    //   Alert.alert(
-    //     i18n.t('tracking.limitReached'),
-    //     i18n.t('tracking.limitMessage'),
-    //     [
-    //       { text: i18n.t('common.cancel'), style: 'cancel' },
-    //       { text: i18n.t('tracking.upgradeToPremium'), onPress: () => {} },
-    //     ]
-    //   );
-    //   return;
-    // }
-
-    // Unterstütze deutsches Komma als Dezimaltrennzeichen
-    const price = parseFloat(newProduct.price.replace(',', '.'));
-    const weight = parseFloat(newProduct.weight.replace(',', '.'));
-
-    const product = {
-      id: Date.now().toString(),
-      name: newProduct.name,
-      category: newProduct.category,
-      unit: newProduct.unit || '1 Stk',
-      startPrice: price,
-      currentPrice: price,
-      weight,
-      history: [{ price, date: new Date().toISOString() }],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      ...(newProduct.barcode && { barcode: newProduct.barcode }),
-    };
-
-    try {
-      await addProduct(product);
-      setNewProduct({ name: '', unit: '', price: '', weight: '', category: 'lebensmittel', barcode: '' });
-      setShowAddForm(false);
-      await loadData();
-    } catch (error) {
-      console.error('Error adding product:', error);
-      Alert.alert('Fehler', 'Produkt konnte nicht hinzugefügt werden');
-    }
-  };
-
-  const handleUpdatePrice = async (product, newPrice) => {
-    // Unterstütze deutsches Komma als Dezimaltrennzeichen
-    const price = parseFloat(newPrice.replace(',', '.'));
-    if (isNaN(price) || price <= 0) {
-      Alert.alert('Fehler', 'Bitte gib einen gültigen Preis ein');
-      return;
-    }
-
-    const updated = {
-      ...product,
-      currentPrice: price,
-      history: [...product.history, { price, date: new Date().toISOString() }],
-      updatedAt: new Date().toISOString(),
-    };
-
-    try {
-      await updateProduct(updated);
-      setPriceInputs({ ...priceInputs, [product.id]: '' });
-      await loadData();
-      Alert.alert('Erfolg', `Preis für ${product.name} aktualisiert!`);
-    } catch (error) {
-      console.error('Error updating product:', error);
-      Alert.alert('Fehler', 'Preis konnte nicht aktualisiert werden');
-    }
-  };
-
-  const handleDeleteProduct = (product) => {
-    Alert.alert(
-      'Produkt löschen',
-      `Möchtest du "${product.name}" wirklich löschen?`,
-      [
-        { text: i18n.t('common.cancel'), style: 'cancel' },
-        {
-          text: i18n.t('common.delete'),
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await deleteProduct(product.id);
-              await loadData();
-            } catch (error) {
-              console.error('Error deleting product:', error);
-            }
-          },
-        },
-      ]
-    );
-  };
-
-  const handleProductScanned = (scannedData) => {
-    // Prüfe, ob Barcode bereits existiert
-    const existingProduct = products.find(p => p.barcode === scannedData.barcode);
-    
-    if (existingProduct) {
-      // Produkt existiert bereits - zeige Alert und fokussiere auf Preis-Update
-      Alert.alert(
-        'Produkt gefunden!',
-        `"${existingProduct.name}" ist bereits in deiner Liste. Scrolle zum Produkt, um einen neuen Preis einzugeben.`,
-        [{ text: 'OK' }]
-      );
-      return;
-    }
-    
-    // Neues Produkt - Pre-fill form mit gescannten Daten
-    setNewProduct({
-      name: scannedData.name || '',
-      unit: scannedData.unit || '',
-      price: '',
-      weight: '',
-      category: 'lebensmittel',
-      barcode: scannedData.barcode || '',
-    });
-    setShowAddForm(true);
-  };
-  
-  const handleCloseScan = () => {
-    setShowScanner(false);
-  };
-  
-  const handleOpenScan = () => {
-    setShowScanner(true);
+  const handleCategoryPress = (category) => {
+    navigation.navigate('CategoryDetail', { category });
   };
 
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
-      <View style={styles.buttonContainer}>
-        <TouchableOpacity 
-          style={styles.addButton}
-          onPress={() => setShowAddForm(true)}
-        >
-          <Text style={styles.addButtonText}>{i18n.t('tracking.addProduct')}</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity 
-          style={styles.scanButton}
-          onPress={handleOpenScan}
-        >
-          <Text style={styles.scanButtonText}>Barcode</Text>
-        </TouchableOpacity>
-
-        {products.length === 0 && (
-          <Text style={[styles.hintText, isDark && styles.textDark]}>
-            Füge deinen ersten Artikel hinzu
-          </Text>
-        )}
-      </View>
-
-      {/* Limit-Anzeige ausgeblendet für Testphase */}
-      {/* {!isPremium && (
-        <Text style={[styles.limitText, isDark && styles.textDark]}>
-          {products.length}/{FREE_PRODUCT_LIMIT} Produkte (Free Version)
-        </Text>
-      )} */}
-
-      <View style={styles.productsList}>
-        {products.map(product => (
-          <View key={product.id} style={[styles.productCard, isDark && styles.productCardDark]}>
-            <View style={styles.productHeader}>
-              <Text style={[styles.productName, isDark && styles.textDark]}>{product.name}</Text>
-              <TouchableOpacity onPress={() => handleDeleteProduct(product)}>
-                <Text style={styles.deleteButton}>×</Text>
-              </TouchableOpacity>
-            </View>
-            <Text style={[styles.productDetails, isDark && styles.textDark]}>
-              {product.unit} • Gewichtung: {product.weight}%
+      <View style={styles.grid}>
+        {CATEGORIES.map((category) => (
+          <TouchableOpacity
+            key={category.id}
+            style={[styles.categoryCard, isDark && styles.categoryCardDark]}
+            onPress={() => handleCategoryPress(category)}
+          >
+            <Text style={styles.categoryIcon}>{category.icon}</Text>
+            <Text style={[styles.categoryName, isDark && styles.textDark]}>
+              {category.name}
             </Text>
-            <View style={styles.priceRow}>
-              <Text style={[styles.priceLabel, isDark && styles.textDark]}>
-                Start: €{product.startPrice.toFixed(2)}
-              </Text>
-              <Text style={[styles.priceLabel, isDark && styles.textDark]}>
-                Aktuell: €{product.currentPrice.toFixed(2)}
+            <View style={[styles.badge, { backgroundColor: category.color }]}>
+              <Text style={styles.badgeText}>
+                {productCounts[category.id] || 0}
               </Text>
             </View>
-            <View style={styles.priceInputRow}>
-              <TextInput
-                style={[styles.priceInput, isDark && styles.inputDark]}
-                placeholder="Neuer Preis..."
-                placeholderTextColor={isDark ? '#666' : '#999'}
-                keyboardType="decimal-pad"
-                value={priceInputs[product.id] || ''}
-                onChangeText={(text) => setPriceInputs({ ...priceInputs, [product.id]: text })}
-              />
-              <TouchableOpacity
-                style={styles.confirmButton}
-                onPress={() => handleUpdatePrice(product, priceInputs[product.id])}
-              >
-                <Text style={styles.confirmButtonText}>✓</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+          </TouchableOpacity>
         ))}
       </View>
-
-      <Modal visible={showAddForm} animationType="slide" transparent={true}>
-        <View style={styles.modalContainer}>
-          <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
-            <Text style={[styles.modalTitle, isDark && styles.textDark]}>
-              {i18n.t('tracking.addProduct')}
-            </Text>
-            
-            <TextInput
-              style={[styles.input, isDark && styles.inputDark]}
-              placeholder={i18n.t('tracking.productName')}
-              placeholderTextColor={isDark ? '#666' : '#999'}
-              value={newProduct.name}
-              onChangeText={(text) => setNewProduct({ ...newProduct, name: text })}
-            />
-            
-            <TextInput
-              style={[styles.input, isDark && styles.inputDark]}
-              placeholder={i18n.t('tracking.unit')}
-              placeholderTextColor={isDark ? '#666' : '#999'}
-              value={newProduct.unit}
-              onChangeText={(text) => setNewProduct({ ...newProduct, unit: text })}
-            />
-            
-            <TextInput
-              style={[styles.input, isDark && styles.inputDark]}
-              placeholder={i18n.t('tracking.price')}
-              placeholderTextColor={isDark ? '#666' : '#999'}
-              keyboardType="decimal-pad"
-              value={newProduct.price}
-              onChangeText={(text) => setNewProduct({ ...newProduct, price: text })}
-            />
-            
-            <TextInput
-              style={[styles.input, isDark && styles.inputDark]}
-              placeholder={i18n.t('tracking.weight')}
-              placeholderTextColor={isDark ? '#666' : '#999'}
-              keyboardType="decimal-pad"
-              value={newProduct.weight}
-              onChangeText={(text) => setNewProduct({ ...newProduct, weight: text })}
-            />
-            
-            <View style={styles.modalButtons}>
-              <TouchableOpacity 
-                style={[styles.modalButton, styles.cancelButton]}
-                onPress={() => setShowAddForm(false)}
-              >
-                <Text style={styles.cancelButtonText}>{i18n.t('common.cancel')}</Text>
-              </TouchableOpacity>
-              
-              <TouchableOpacity 
-                style={[styles.modalButton, styles.saveButton]}
-                onPress={handleAddProduct}
-              >
-                <Text style={styles.saveButtonText}>{i18n.t('common.save')}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
-
-      {/* Barcode Scanner Modal */}
-      {showScanner && (
-        <Modal
-          visible={true}
-          animationType="slide"
-          onRequestClose={handleCloseScan}
-        >
-          <BarcodeScanner
-            key={Date.now()}
-            onClose={handleCloseScan}
-            onProductScanned={handleProductScanned}
-          />
-        </Modal>
+      
+      {Object.values(productCounts).every(c => c === 0) && (
+        <Text style={[styles.hintText, isDark && styles.textDark]}>
+          Wähle eine Kategorie und füge deine ersten Ausgaben hinzu
+        </Text>
       )}
     </ScrollView>
   );
@@ -332,176 +74,58 @@ const styles = StyleSheet.create({
   containerDark: {
     backgroundColor: '#121212',
   },
-  buttonContainer: {
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    padding: 15,
+    gap: 15,
+  },
+  categoryCard: {
+    width: '47%',
+    backgroundColor: '#fff',
+    borderRadius: 15,
     padding: 20,
     alignItems: 'center',
-    gap: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  addButton: {
-    backgroundColor: '#FF6B6B',
-    padding: 15,
-    borderRadius: 10,
+  categoryCardDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  categoryIcon: {
+    fontSize: 48,
+    marginBottom: 10,
+  },
+  categoryName: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#333',
+    textAlign: 'center',
+  },
+  textDark: {
+    color: '#e0e0e0',
+  },
+  badge: {
+    marginTop: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+    minWidth: 30,
     alignItems: 'center',
-    width: '100%',
   },
-  addButtonText: {
+  badgeText: {
     color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  scanButton: {
-    backgroundColor: '#4CAF50',
-    padding: 15,
-    borderRadius: 10,
-    alignItems: 'center',
-    width: '100%',
-  },
-  scanButtonText: {
-    color: '#fff',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: 'bold',
   },
   hintText: {
     fontSize: 14,
     color: '#666',
-    marginTop: 8,
     textAlign: 'center',
-  },
-  limitText: {
-    textAlign: 'center',
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 10,
-  },
-  textDark: {
-    color: '#e0e0e0',
-  },
-  productsList: {
-    padding: 20,
-    paddingTop: 10,
-  },
-  productCard: {
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    padding: 15,
-    marginBottom: 15,
-  },
-  productCardDark: {
-    backgroundColor: '#1e1e1e',
-  },
-  productHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 5,
-  },
-  productName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  deleteButton: {
-    fontSize: 30,
-    color: '#ff4444',
-    fontWeight: 'bold',
-  },
-  productDetails: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 10,
-  },
-  priceRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  priceLabel: {
-    fontSize: 14,
-    color: '#666',
-  },
-  input: {
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    marginTop: 5,
-  },
-  inputDark: {
-    backgroundColor: '#2a2a2a',
-    color: '#e0e0e0',
-  },
-  priceInputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 5,
-  },
-  priceInput: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    marginRight: 10,
-  },
-  confirmButton: {
-    backgroundColor: '#4CAF50',
-    borderRadius: 8,
-    width: 50,
-    height: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  confirmButtonText: {
-    color: '#fff',
-    fontSize: 24,
-    fontWeight: 'bold',
-  },
-  modalContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-  },
-  modalContent: {
-    backgroundColor: '#fff',
-    borderRadius: 15,
-    padding: 20,
-    width: '90%',
-    maxWidth: 400,
-  },
-  modalContentDark: {
-    backgroundColor: '#1e1e1e',
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    color: '#333',
-  },
-  modalButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
     marginTop: 20,
-  },
-  modalButton: {
-    flex: 1,
-    padding: 15,
-    borderRadius: 10,
-    alignItems: 'center',
-    marginHorizontal: 5,
-  },
-  cancelButton: {
-    backgroundColor: '#e0e0e0',
-  },
-  cancelButtonText: {
-    color: '#333',
-    fontWeight: 'bold',
-  },
-  saveButton: {
-    backgroundColor: '#FF6B6B',
-  },
-  saveButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
+    marginHorizontal: 20,
   },
 });

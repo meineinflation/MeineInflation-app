@@ -2,7 +2,6 @@ import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { getProducts, addProduct, updateProduct, deleteProduct, getSettings } from '../services/database';
-import { DEFAULT_PRODUCTS_AT, DEFAULT_PRODUCTS_DE } from '../types';
 import BarcodeScanner from '../components/BarcodeScanner';
 import i18n from '../utils/i18n';
 
@@ -176,70 +175,28 @@ export default function TrackingScreen() {
     setShowScanner(true);
   };
 
-  const loadDefaultProducts = async () => {
-    // Premium-Limit deaktiviert für Testphase
-    // if (!isPremium && products.length >= FREE_PRODUCT_LIMIT) {
-    //   Alert.alert(
-    //     i18n.t('tracking.limitReached'),
-    //     i18n.t('tracking.limitMessage')
-    //   );
-    //   return;
-    // }
-
-    try {
-      const defaultProducts = country === 'AT' ? DEFAULT_PRODUCTS_AT : DEFAULT_PRODUCTS_DE;
-      // Alle Standard-Produkte laden (kein Limit für Testphase)
-      const productsToAdd = defaultProducts;
-      
-      const now = new Date().toISOString();
-      
-      for (let i = 0; i < productsToAdd.length; i++) {
-        const defaultProd = productsToAdd[i];
-        const product = {
-          id: `default-${defaultProd.name.toLowerCase()}-${Date.now()}-${i}`,
-          ...defaultProd,
-          currentPrice: defaultProd.startPrice,
-          history: [{ price: defaultProd.startPrice, date: now }],
-          createdAt: now,
-          updatedAt: now,
-        };
-        await addProduct(product);
-      }
-      await loadData();
-    } catch (error) {
-      console.error('Error loading default products:', error);
-    }
-  };
-
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
-      {products.length === 0 && (
+      <View style={styles.buttonContainer}>
         <TouchableOpacity 
-          style={styles.defaultButton}
-          onPress={loadDefaultProducts}
-        >
-          <Text style={styles.defaultButtonText}>
-            {country === 'AT' 
-              ? 'Standard AT-Produkte laden (Milch, Bananen, Butter, Faschiertes, Brot)'
-              : 'Standard DE-Produkte laden (Milch, Bananen, Butter, Hackfleisch, Brot)'}
-          </Text>
-        </TouchableOpacity>
-      )}
-
-      <View style={styles.buttonRow}>
-        <TouchableOpacity 
-          style={[styles.addButton, styles.addButtonHalf]}
+          style={styles.addButton}
           onPress={() => setShowAddForm(true)}
         >
-          <Text style={styles.addButtonText}>+ {i18n.t('tracking.addProduct')}</Text>
+          <Text style={styles.addButtonText}>{i18n.t('tracking.addProduct')}</Text>
         </TouchableOpacity>
         
         <TouchableOpacity 
-          style={[styles.scanButton, styles.addButtonHalf]}
+          style={styles.scanButton}
           onPress={handleOpenScan}
         >
-          <Text style={styles.scanButtonText}>📷 Barcode</Text>
+          <Text style={styles.scanButtonText}>Barcode</Text>
         </TouchableOpacity>
+
+        {products.length === 0 && (
+          <Text style={[styles.hintText, isDark && styles.textDark]}>
+            Füge deinen ersten Artikel hinzu
+          </Text>
+        )}
       </View>
 
       {/* Limit-Anzeige ausgeblendet für Testphase */}
@@ -375,33 +332,17 @@ const styles = StyleSheet.create({
   containerDark: {
     backgroundColor: '#121212',
   },
-  defaultButton: {
-    backgroundColor: '#4CAF50',
-    margin: 20,
-    padding: 15,
-    borderRadius: 10,
+  buttonContainer: {
+    padding: 20,
     alignItems: 'center',
-  },
-  defaultButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    marginHorizontal: 20,
-    marginBottom: 10,
-    gap: 10,
+    gap: 12,
   },
   addButton: {
     backgroundColor: '#FF6B6B',
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
-  },
-  addButtonHalf: {
-    flex: 1,
+    width: '100%',
   },
   addButtonText: {
     color: '#fff',
@@ -413,11 +354,18 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
+    width: '100%',
   },
   scanButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  hintText: {
+    fontSize: 14,
+    color: '#666',
+    marginTop: 8,
+    textAlign: 'center',
   },
   limitText: {
     textAlign: 'center',

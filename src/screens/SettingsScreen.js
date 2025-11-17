@@ -128,51 +128,33 @@ export default function SettingsScreen() {
         </Text>
         
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
-          <View style={styles.settingLabelContainer}>
-            <Text style={[styles.settingLabel, isDark && styles.textDark]}>
-              Land
-            </Text>
-          </View>
-        </View>
-        
-        <View style={[styles.countrySelector, isDark && styles.countrySelectorDark]}>
-          <TouchableOpacity 
-            style={[
-              styles.countryButton,
-              isDark && styles.countryButtonDark,
-              styles.countryButtonLeft,
-              settings.country === 'AT' && styles.countryButtonActive,
-              settings.country === 'AT' && { backgroundColor: '#FF6B6B' },
-            ]}
-            onPress={() => setCountry('AT')}
-          >
-            <Text style={[
-              styles.countryButtonText,
-              isDark && settings.country !== 'AT' && styles.textDark,
-              settings.country === 'AT' && styles.countryButtonTextActive
-            ]}>
-              🇦🇹 Österreich
-            </Text>
-          </TouchableOpacity>
+          <Text style={[styles.settingLabel, isDark && styles.textDark]}>
+            Land
+          </Text>
           
-          <TouchableOpacity 
-            style={[
-              styles.countryButton,
-              isDark && styles.countryButtonDark,
-              styles.countryButtonRight,
-              settings.country === 'DE' && styles.countryButtonActive,
-              settings.country === 'DE' && { backgroundColor: '#FF6B6B' },
-            ]}
-            onPress={() => setCountry('DE')}
-          >
-            <Text style={[
-              styles.countryButtonText,
-              isDark && settings.country !== 'DE' && styles.textDark,
-              settings.country === 'DE' && styles.countryButtonTextActive
-            ]}>
-              🇩🇪 Deutschland
-            </Text>
-          </TouchableOpacity>
+          <View style={styles.countrySelectionRow}>
+            <TouchableOpacity onPress={() => setCountry('AT')}>
+              <Text style={[
+                styles.countryOption,
+                isDark && styles.textDark,
+                settings.country === 'AT' && styles.countryOptionActive
+              ]}>
+                🇦🇹 Österreich
+              </Text>
+            </TouchableOpacity>
+            
+            <Text style={[styles.countrySeparator, isDark && styles.textDark]}>|</Text>
+            
+            <TouchableOpacity onPress={() => setCountry('DE')}>
+              <Text style={[
+                styles.countryOption,
+                isDark && styles.textDark,
+                settings.country === 'DE' && styles.countryOptionActive
+              ]}>
+                🇩🇪 Deutschland
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
         
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
@@ -384,46 +366,22 @@ const styles = StyleSheet.create({
     color: '#999',
     marginBottom: 5,
   },
-  countrySelector: {
+  countrySelectionRow: {
     flexDirection: 'row',
-    marginHorizontal: 20,
-    marginBottom: 10,
-    borderRadius: 10,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#ddd',
-  },
-  countrySelectorDark: {
-    borderColor: '#444',
-  },
-  countryButton: {
-    flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
     alignItems: 'center',
-    backgroundColor: '#fff',
+    gap: 8,
   },
-  countryButtonDark: {
-    backgroundColor: '#1e1e1e',
-  },
-  countryButtonLeft: {
-    borderRightWidth: 0.5,
-    borderRightColor: '#ddd',
-  },
-  countryButtonRight: {
-    borderLeftWidth: 0.5,
-    borderLeftColor: '#ddd',
-  },
-  countryButtonActive: {
-    borderWidth: 0,
-  },
-  countryButtonText: {
+  countryOption: {
     fontSize: 14,
-    color: '#333',
+    color: '#666',
     fontWeight: '500',
   },
-  countryButtonTextActive: {
-    color: '#fff',
+  countryOptionActive: {
+    color: '#FF6B6B',
     fontWeight: 'bold',
+  },
+  countrySeparator: {
+    fontSize: 14,
+    color: '#ccc',
   },
 });

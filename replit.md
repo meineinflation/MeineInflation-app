@@ -64,9 +64,11 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 
 ## Features
 
-### Free-Version
-- ✅ Tracking bis zu 5 Produkte
-- ✅ Länderauswahl (Österreich/Deutschland) in Settings
+**Wichtig:** App ist aktuell **komplett kostenlos** für Testphase (17. Nov 2025). Premium-Limits sind auskommentiert und können später reaktiviert werden.
+
+### Aktuelle Features (alle kostenlos verfügbar)
+- ✅ **Unbegrenzte Produkte** (kein 5-Produkte-Limit)
+- ✅ Länderauswahl (Österreich/Deutschland) in Settings mit Side-by-Side-Buttons
 - ✅ Vorgefertigte Standard-Produkte:
   - **AT**: Milch, Bananen, Butter, Faschiertes, Brot
   - **DE**: Milch, Bananen, Butter, Hackfleisch, Brot
@@ -76,16 +78,16 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 - ✅ Gewichteter Inflations-Score im Dashboard
 - ✅ Vergleich mit offizieller Inflationsrate:
   - **AT**: Statistik Austria API (~4.0%)
-  - **DE**: Destatis GENESIS API (~2.3%)
+  - **DE**: Destatis GENESIS API (Fallback: 2.3%)
 - ✅ Basic Text-Sharing (länderspezifisch)
-- ✅ Upsell-Popups bei Limit-Erreichen
+- ✅ Sauberes Dashboard ohne redundante Vergleichs-Box
 
-### Premium-Version (9,99€/Jahr)
-- 🔒 Unbegrenzte Produkte
-- 🔒 Barcode-Scanner (geplant)
+### Geplante Premium-Features (noch zu entscheiden)
+- 🔒 Barcode-Scanner
 - 🔒 Erweiterte Pie-Charts pro Kategorie
 - 🔒 PDF/CSV-Export
 - 🔒 Personalisierte Spar-Tipps
+- 🔒 Preis: noch zu definieren
 
 ## Lokale Entwicklung
 

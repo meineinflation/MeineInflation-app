@@ -49,17 +49,18 @@ export default function TrackingScreen() {
       return;
     }
 
-    if (!isPremium && products.length >= FREE_PRODUCT_LIMIT) {
-      Alert.alert(
-        i18n.t('tracking.limitReached'),
-        i18n.t('tracking.limitMessage'),
-        [
-          { text: i18n.t('common.cancel'), style: 'cancel' },
-          { text: i18n.t('tracking.upgradeToPremium'), onPress: () => {} },
-        ]
-      );
-      return;
-    }
+    // Premium-Limit deaktiviert für Testphase
+    // if (!isPremium && products.length >= FREE_PRODUCT_LIMIT) {
+    //   Alert.alert(
+    //     i18n.t('tracking.limitReached'),
+    //     i18n.t('tracking.limitMessage'),
+    //     [
+    //       { text: i18n.t('common.cancel'), style: 'cancel' },
+    //       { text: i18n.t('tracking.upgradeToPremium'), onPress: () => {} },
+    //     ]
+    //   );
+    //   return;
+    // }
 
     const price = parseFloat(newProduct.price);
     const weight = parseFloat(newProduct.weight);

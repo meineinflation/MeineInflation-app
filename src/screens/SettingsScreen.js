@@ -96,7 +96,8 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
-      {!settings.isPremium && (
+      {/* Premium-Banner deaktiviert für Testphase */}
+      {/* {!settings.isPremium && (
         <TouchableOpacity style={styles.premiumBanner} onPress={handleUpgrade}>
           <Text style={styles.premiumBannerTitle}>🌟 {i18n.t('settings.upgradeToPremium')}</Text>
           <Text style={styles.premiumBannerSubtitle}>{i18n.t('settings.pricePerYear')}</Text>
@@ -107,9 +108,10 @@ export default function SettingsScreen() {
         <View style={[styles.premiumActive, isDark && styles.premiumActiveDark]}>
           <Text style={styles.premiumActiveText}>✓ Premium Aktiv</Text>
         </View>
-      )}
+      )} */}
 
-      <View style={styles.section}>
+      {/* Status-Bereich ausgeblendet für Testphase */}
+      {/* <View style={styles.section}>
         <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
           {i18n.t('settings.account')}
         </Text>
@@ -120,7 +122,7 @@ export default function SettingsScreen() {
             {settings.isPremium ? 'Premium' : 'Kostenlos'}
           </Text>
         </View>
-      </View>
+      </View> */}
 
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, isDark && styles.textDark]}>

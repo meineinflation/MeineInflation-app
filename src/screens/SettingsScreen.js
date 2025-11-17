@@ -12,6 +12,7 @@ export default function SettingsScreen() {
     selectedCategories: [],
     language: 'de',
     notificationsEnabled: true,
+    country: 'AT',
   });
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -54,6 +55,22 @@ export default function SettingsScreen() {
     };
     setSettings(newSettings);
     await saveSettings(newSettings);
+  };
+
+  const toggleCountry = async () => {
+    const newCountry = settings.country === 'AT' ? 'DE' : 'AT';
+    
+    const newSettings = {
+      ...settings,
+      country: newCountry,
+    };
+    setSettings(newSettings);
+    await saveSettings(newSettings);
+    
+    Alert.alert(
+      'Land geändert',
+      `Die offiziellen Inflationsdaten werden nun von ${newCountry === 'AT' ? 'Statistik Austria' : 'Destatis (Deutschland)'} abgerufen.`
+    );
   };
 
   const handleUpgrade = () => {
@@ -105,8 +122,24 @@ export default function SettingsScreen() {
 
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-          {i18n.t('settings.notifications')}
+          Einstellungen
         </Text>
+        
+        <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
+          <View style={styles.settingLabelContainer}>
+            <Text style={[styles.settingLabel, isDark && styles.textDark]}>
+              Land
+            </Text>
+            <Text style={[styles.settingSubtext, isDark && styles.textDark]}>
+              {settings.country === 'AT' ? '🇦🇹 Österreich' : '🇩🇪 Deutschland'}
+            </Text>
+          </View>
+          <Switch
+            value={settings.country === 'DE'}
+            onValueChange={toggleCountry}
+            trackColor={{ false: '#FF6B6B', true: '#4CAF50' }}
+          />
+        </View>
         
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <Text style={[styles.settingLabel, isDark && styles.textDark]}>
@@ -259,6 +292,14 @@ const styles = StyleSheet.create({
   settingLabel: {
     fontSize: 16,
     color: '#333',
+  },
+  settingLabelContainer: {
+    flex: 1,
+  },
+  settingSubtext: {
+    fontSize: 14,
+    color: '#999',
+    marginTop: 2,
   },
   settingValue: {
     fontSize: 16,

@@ -180,6 +180,7 @@ export const getSettings = async (): Promise<UserSettings> => {
       selectedCategories: [],
       language: 'de',
       notificationsEnabled: false,
+      country: 'AT',
     };
   }
   if (!db) await initDatabase();
@@ -191,7 +192,11 @@ export const getSettings = async (): Promise<UserSettings> => {
     ) as { value: string } | null;
     
     if (result) {
-      return JSON.parse(result.value);
+      const settings = JSON.parse(result.value);
+      if (!settings.country) {
+        settings.country = 'AT';
+      }
+      return settings;
     }
     
     const defaultSettings: UserSettings = {
@@ -200,6 +205,7 @@ export const getSettings = async (): Promise<UserSettings> => {
       selectedCategories: [],
       language: 'de',
       notificationsEnabled: true,
+      country: 'AT',
     };
     
     return defaultSettings;
@@ -211,6 +217,7 @@ export const getSettings = async (): Promise<UserSettings> => {
       selectedCategories: [],
       language: 'de',
       notificationsEnabled: true,
+      country: 'AT',
     };
   }
 };

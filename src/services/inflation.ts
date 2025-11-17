@@ -1,4 +1,5 @@
-import { Product, InflationData } from '../types';
+import { Product, InflationData, Country } from '../types';
+import { fetchGermanInflation } from './genesis';
 
 const STATISTIK_AUSTRIA_API = 'https://www.statistik.at/json-cgi/JSONP.fcgi?service=STATISTIK&levels=1&reg_domaingroup=1000&node_id=1000';
 
@@ -17,7 +18,7 @@ export const calculatePersonalInflation = (products: Product[]): number => {
   return totalWeight > 0 ? weightedSum / totalWeight : 0;
 };
 
-export const fetchOfficialInflation = async (): Promise<number> => {
+export const fetchAustrianInflation = async (): Promise<number> => {
   try {
     const response = await fetch(STATISTIK_AUSTRIA_API);
     const text = await response.text();
@@ -25,7 +26,7 @@ export const fetchOfficialInflation = async (): Promise<number> => {
     const jsonMatch = text.match(/\{.*\}/);
     if (!jsonMatch) {
       console.warn('Could not parse Statistik Austria response, using fallback');
-      return 4.2;
+      return 4.0;
     }
     
     const data = JSON.parse(jsonMatch[0]);
@@ -34,21 +35,30 @@ export const fetchOfficialInflation = async (): Promise<number> => {
       return parseFloat(data.results[0].value);
     }
     
-    return 4.2;
+    return 4.0;
   } catch (error) {
-    console.error('Error fetching official inflation:', error);
-    return 4.2;
+    console.error('Error fetching Austrian inflation:', error);
+    return 4.0;
   }
 };
 
-export const getInflationData = async (products: Product[]): Promise<InflationData> => {
+export const fetchOfficialInflation = async (country: Country): Promise<number> => {
+  if (country === 'DE') {
+    return await fetchGermanInflation();
+  } else {
+    return await fetchAustrianInflation();
+  }
+};
+
+export const getInflationData = async (products: Product[], country: Country): Promise<InflationData> => {
   const personalRate = calculatePersonalInflation(products);
-  const officialRate = await fetchOfficialInflation();
+  const officialRate = await fetchOfficialInflation(country);
   
   return {
     personalRate,
     officialRate,
     lastUpdated: new Date().toISOString(),
+    country,
   };
 };
 

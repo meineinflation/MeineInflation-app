@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { getProducts, addProduct, updateProduct, deleteProduct, getSettings } from '../services/database';
-import { DEFAULT_PRODUCTS } from '../types';
+import { DEFAULT_PRODUCTS_AT, DEFAULT_PRODUCTS_DE } from '../types';
 import i18n from '../utils/i18n';
 
 const FREE_PRODUCT_LIMIT = 5;
@@ -10,6 +10,7 @@ const FREE_PRODUCT_LIMIT = 5;
 export default function TrackingScreen() {
   const [products, setProducts] = useState([]);
   const [isPremium, setIsPremium] = useState(false);
+  const [country, setCountry] = useState('AT');
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [priceInputs, setPriceInputs] = useState({});
@@ -30,6 +31,7 @@ export default function TrackingScreen() {
       
       const settings = await getSettings();
       setIsPremium(settings.isPremium);
+      setCountry(settings.country);
     } catch (error) {
       console.error('Error loading tracking data:', error);
     }
@@ -143,9 +145,10 @@ export default function TrackingScreen() {
     }
 
     try {
+      const defaultProducts = country === 'AT' ? DEFAULT_PRODUCTS_AT : DEFAULT_PRODUCTS_DE;
       const productsToAdd = !isPremium 
-        ? DEFAULT_PRODUCTS.slice(0, FREE_PRODUCT_LIMIT - products.length)
-        : DEFAULT_PRODUCTS;
+        ? defaultProducts.slice(0, FREE_PRODUCT_LIMIT - products.length)
+        : defaultProducts;
       
       const now = new Date().toISOString();
       
@@ -175,7 +178,9 @@ export default function TrackingScreen() {
           onPress={loadDefaultProducts}
         >
           <Text style={styles.defaultButtonText}>
-            Standard AT-Produkte laden (Milch, Bananen, Butter, Faschiertes, Brot)
+            {country === 'AT' 
+              ? 'Standard AT-Produkte laden (Milch, Bananen, Butter, Faschiertes, Brot)'
+              : 'Standard DE-Produkte laden (Milch, Bananen, Butter, Hackfleisch, Brot)'}
           </Text>
         </TouchableOpacity>
       )}

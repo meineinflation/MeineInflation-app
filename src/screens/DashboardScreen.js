@@ -9,6 +9,7 @@ export default function DashboardScreen() {
   const [products, setProducts] = useState([]);
   const [inflationData, setInflationData] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [country, setCountry] = useState('AT');
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -17,8 +18,11 @@ export default function DashboardScreen() {
       const prods = await getProducts();
       setProducts(prods);
       
+      const settings = await require('../services/database').getSettings();
+      setCountry(settings.country);
+      
       if (prods.length > 0) {
-        const data = await getInflationData(prods);
+        const data = await getInflationData(prods, settings.country);
         setInflationData(data);
       }
     } catch (error) {
@@ -41,7 +45,8 @@ export default function DashboardScreen() {
   const handleShare = async () => {
     if (!inflationData) return;
     
-    const shareText = `Meine persönliche Inflationsrate: ${inflationData.personalRate.toFixed(1)}%\nOffizielle AT-Rate: ${inflationData.officialRate.toFixed(1)}%\n\nTracke deine Inflation mit MeineInflation!`;
+    const countryLabel = country === 'AT' ? 'AT' : 'DE';
+    const shareText = `Meine persönliche Inflationsrate: ${inflationData.personalRate.toFixed(1)}%\nOffizielle ${countryLabel}-Rate: ${inflationData.officialRate.toFixed(1)}%\n\nTracke deine Inflation mit MeineInflation!`;
     
     try {
       await Share.share({
@@ -73,7 +78,7 @@ export default function DashboardScreen() {
           {inflationData ? `${inflationData.personalRate.toFixed(1)}%` : '—'}
         </Text>
         <Text style={[styles.officialRate, isDark && styles.textDark]}>
-          {i18n.t('dashboard.officialRate')}: {inflationData ? `${inflationData.officialRate.toFixed(1)}%` : '—'}
+          {country === 'AT' ? 'Offiziell AT' : 'Offiziell DE'}: {inflationData ? `${inflationData.officialRate.toFixed(1)}%` : '—'}
         </Text>
       </View>
 

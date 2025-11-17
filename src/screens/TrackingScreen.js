@@ -65,8 +65,9 @@ export default function TrackingScreen() {
     //   return;
     // }
 
-    const price = parseFloat(newProduct.price);
-    const weight = parseFloat(newProduct.weight);
+    // Unterstütze deutsches Komma als Dezimaltrennzeichen
+    const price = parseFloat(newProduct.price.replace(',', '.'));
+    const weight = parseFloat(newProduct.weight.replace(',', '.'));
 
     const product = {
       id: Date.now().toString(),
@@ -94,7 +95,8 @@ export default function TrackingScreen() {
   };
 
   const handleUpdatePrice = async (product, newPrice) => {
-    const price = parseFloat(newPrice);
+    // Unterstütze deutsches Komma als Dezimaltrennzeichen
+    const price = parseFloat(newPrice.replace(',', '.'));
     if (isNaN(price) || price <= 0) {
       Alert.alert('Fehler', 'Bitte gib einen gültigen Preis ein');
       return;

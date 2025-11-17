@@ -68,12 +68,14 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 
 ### Aktuelle Features (alle kostenlos verfügbar)
 - ✅ **Unbegrenzte Produkte** (kein 5-Produkte-Limit)
+- ✅ **Barcode-Scanner** mit OpenFoodFacts API Integration (vollständig funktional)
 - ✅ Länderauswahl (Österreich/Deutschland) in Settings mit Side-by-Side-Buttons
 - ✅ Vorgefertigte Standard-Produkte:
   - **AT**: Milch, Bananen, Butter, Faschiertes, Brot
   - **DE**: Milch, Bananen, Butter, Hackfleisch, Brot
 - ✅ Einfache Line-Charts für Preistrends
 - ✅ Manuelle Preis-Eingabe mit grünem ✓ Bestätigungs-Button
+- ✅ **Deutsche Komma-Unterstützung** (3,49 wird korrekt als 3.49 gespeichert)
 - ✅ Monatliche Push-Notifications als Reminders
 - ✅ Gewichteter Inflations-Score im Dashboard
 - ✅ Vergleich mit offizieller Inflationsrate:
@@ -83,7 +85,6 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 - ✅ Sauberes Dashboard ohne redundante Vergleichs-Box
 
 ### Geplante Premium-Features (noch zu entscheiden)
-- 🔒 Barcode-Scanner
 - 🔒 Erweiterte Pie-Charts pro Kategorie
 - 🔒 PDF/CSV-Export
 - 🔒 Personalisierte Spar-Tipps
@@ -137,9 +138,12 @@ CREATE TABLE products (
   weight REAL NOT NULL,
   history TEXT NOT NULL,  -- JSON Array von PriceHistory
   createdAt TEXT NOT NULL,
-  updatedAt TEXT NOT NULL
+  updatedAt TEXT NOT NULL,
+  barcode TEXT             -- EAN/Barcode vom Scanner (optional)
 );
 ```
+
+**Wichtig:** Die App unterstützt automatische Datenbank-Migrationen. Beim ersten Start nach Update wird die `barcode`-Spalte automatisch hinzugefügt falls nicht vorhanden.
 
 ### Settings Table
 ```sql
@@ -228,6 +232,12 @@ npx expo build:android  # Für Android .apk
 *Keine spezifischen Präferenzen dokumentiert*
 
 ## Architektur-Entscheidungen
+
+### 2025-11-17: Deutsche Komma-Unterstützung für Preiseingabe
+- **Problem**: Deutsche Nutzer verwenden Komma (3,49) statt Punkt (3.49) als Dezimaltrennzeichen
+- **Lösung**: `.replace(',', '.')` vor `parseFloat()` in `handleAddProduct` und `handleUpdatePrice`
+- **Barcode-Spalte Migration**: Automatisches `ALTER TABLE` bei App-Start für bestehende Datenbanken
+- **OpenFoodFacts Integration**: Vollständiger Barcode-Scanner mit Kamera-Permissions, Produktdaten-Abruf, Fehlerbehandlung
 
 ### 2025-11-17: Dual-API Support für AT/DE Inflationsdaten
 - **GENESIS API Integration**: Destatis GENESIS API für deutsche Inflationsraten (Tabelle 61111-0004)

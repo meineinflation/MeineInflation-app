@@ -38,7 +38,8 @@ export const initDatabase = async (): Promise<void> => {
         weight REAL NOT NULL,
         history TEXT NOT NULL,
         createdAt TEXT NOT NULL,
-        updatedAt TEXT NOT NULL
+        updatedAt TEXT NOT NULL,
+        barcode TEXT
       );
       
       CREATE TABLE IF NOT EXISTS settings (
@@ -46,6 +47,14 @@ export const initDatabase = async (): Promise<void> => {
         value TEXT NOT NULL
       );
     `);
+    
+    // Migration: Add barcode column if it doesn't exist
+    try {
+      await db.execAsync(`ALTER TABLE products ADD COLUMN barcode TEXT;`);
+      console.log('Barcode column added successfully');
+    } catch (error) {
+      // Column already exists, ignore error
+    }
     
     const existingProducts = await db.getAllAsync('SELECT COUNT(*) as count FROM products');
     const productCount = (existingProducts[0] as any)?.count || 0;
@@ -113,8 +122,8 @@ export const addProduct = async (product: Product): Promise<void> => {
   
   try {
     await db!.runAsync(
-      `INSERT INTO products (id, name, category, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO products (id, name, category, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         product.id,
         product.name,
@@ -126,6 +135,7 @@ export const addProduct = async (product: Product): Promise<void> => {
         JSON.stringify(product.history),
         product.createdAt,
         product.updatedAt,
+        product.barcode || null,
       ]
     );
   } catch (error) {
@@ -141,7 +151,7 @@ export const updateProduct = async (product: Product): Promise<void> => {
   try {
     await db!.runAsync(
       `UPDATE products 
-       SET name = ?, category = ?, unit = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?
+       SET name = ?, category = ?, unit = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?
        WHERE id = ?`,
       [
         product.name,
@@ -151,6 +161,7 @@ export const updateProduct = async (product: Product): Promise<void> => {
         product.weight,
         JSON.stringify(product.history),
         product.updatedAt,
+        product.barcode || null,
         product.id,
       ]
     );

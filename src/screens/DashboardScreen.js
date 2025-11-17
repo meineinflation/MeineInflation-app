@@ -82,43 +82,16 @@ export default function DashboardScreen() {
         <Text style={[styles.officialRate, isDark && styles.textDark]}>
           Offiziell {country}: {inflationData ? `${inflationData.officialRate.toFixed(1)}%` : '—'}
         </Text>
-      </View>
-
-      {inflationData && (
-        <View style={[styles.comparisonContainer, isDark && styles.comparisonContainerDark]}>
-          <Text style={[styles.comparisonTitle, isDark && styles.textDark]}>
-            {i18n.t('dashboard.comparison')}
+        {inflationData && (
+          <Text style={[styles.differenceText, isDark && styles.textDark]}>
+            {inflationData.personalRate > inflationData.officialRate 
+              ? `${i18n.t('dashboard.higherThanOfficial')} ${(inflationData.personalRate - inflationData.officialRate).toFixed(1)}%`
+              : inflationData.personalRate < inflationData.officialRate
+              ? `${i18n.t('dashboard.lowerThanOfficial')} ${(inflationData.officialRate - inflationData.personalRate).toFixed(1)}%`
+              : i18n.t('dashboard.sameAsOfficial')}
           </Text>
-          <View style={styles.comparisonRow}>
-            <View style={styles.comparisonItem}>
-              <Text style={[styles.comparisonLabel, isDark && styles.textDark]}>
-                {i18n.t('dashboard.yourInflation')}
-              </Text>
-              <Text style={[styles.comparisonValue, { color: getInflationColor(inflationData.personalRate) }]}>
-                {inflationData.personalRate.toFixed(1)}%
-              </Text>
-            </View>
-            <View style={styles.comparisonDivider} />
-            <View style={styles.comparisonItem}>
-              <Text style={[styles.comparisonLabel, isDark && styles.textDark]}>
-                {i18n.t('dashboard.officialRate')}
-              </Text>
-              <Text style={[styles.comparisonValue, { color: getInflationColor(inflationData.officialRate) }]}>
-                {inflationData.officialRate.toFixed(1)}%
-              </Text>
-            </View>
-          </View>
-          <View style={styles.differenceContainer}>
-            <Text style={[styles.differenceText, isDark && styles.textDark]}>
-              {inflationData.personalRate > inflationData.officialRate 
-                ? `${i18n.t('dashboard.higherThanOfficial')} ${(inflationData.personalRate - inflationData.officialRate).toFixed(1)}%`
-                : inflationData.personalRate < inflationData.officialRate
-                ? `${i18n.t('dashboard.lowerThanOfficial')} ${(inflationData.officialRate - inflationData.personalRate).toFixed(1)}%`
-                : i18n.t('dashboard.sameAsOfficial')}
-            </Text>
-          </View>
-        </View>
-      )}
+        )}
+      </View>
 
       <TouchableOpacity 
         style={styles.shareButton}
@@ -233,16 +206,12 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: 'bold',
   },
-  differenceContainer: {
-    backgroundColor: '#f5f5f5',
-    padding: 12,
-    borderRadius: 8,
-    marginTop: 10,
-  },
   differenceText: {
-    fontSize: 14,
+    fontSize: 13,
     color: '#666',
     textAlign: 'center',
+    marginTop: 10,
+    fontStyle: 'italic',
   },
   shareButton: {
     backgroundColor: '#FF6B6B',

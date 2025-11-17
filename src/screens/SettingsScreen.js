@@ -57,8 +57,8 @@ export default function SettingsScreen() {
     await saveSettings(newSettings);
   };
 
-  const toggleCountry = async () => {
-    const newCountry = settings.country === 'AT' ? 'DE' : 'AT';
+  const setCountry = async (newCountry) => {
+    if (newCountry === settings.country) return;
     
     const newSettings = {
       ...settings,
@@ -130,15 +130,47 @@ export default function SettingsScreen() {
             <Text style={[styles.settingLabel, isDark && styles.textDark]}>
               Land
             </Text>
-            <Text style={[styles.settingSubtext, isDark && styles.textDark]}>
-              {settings.country === 'AT' ? '🇦🇹 Österreich' : '🇩🇪 Deutschland'}
-            </Text>
           </View>
-          <Switch
-            value={settings.country === 'DE'}
-            onValueChange={toggleCountry}
-            trackColor={{ false: '#FF6B6B', true: '#4CAF50' }}
-          />
+        </View>
+        
+        <View style={[styles.countrySelector, isDark && styles.countrySelectorDark]}>
+          <TouchableOpacity 
+            style={[
+              styles.countryButton,
+              isDark && styles.countryButtonDark,
+              styles.countryButtonLeft,
+              settings.country === 'AT' && styles.countryButtonActive,
+              settings.country === 'AT' && { backgroundColor: '#FF6B6B' },
+            ]}
+            onPress={() => setCountry('AT')}
+          >
+            <Text style={[
+              styles.countryButtonText,
+              isDark && settings.country !== 'AT' && styles.textDark,
+              settings.country === 'AT' && styles.countryButtonTextActive
+            ]}>
+              🇦🇹 Österreich
+            </Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity 
+            style={[
+              styles.countryButton,
+              isDark && styles.countryButtonDark,
+              styles.countryButtonRight,
+              settings.country === 'DE' && styles.countryButtonActive,
+              settings.country === 'DE' && { backgroundColor: '#FF6B6B' },
+            ]}
+            onPress={() => setCountry('DE')}
+          >
+            <Text style={[
+              styles.countryButtonText,
+              isDark && settings.country !== 'DE' && styles.textDark,
+              settings.country === 'DE' && styles.countryButtonTextActive
+            ]}>
+              🇩🇪 Deutschland
+            </Text>
+          </TouchableOpacity>
         </View>
         
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
@@ -348,5 +380,46 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#999',
     marginBottom: 5,
+  },
+  countrySelector: {
+    flexDirection: 'row',
+    marginHorizontal: 20,
+    marginBottom: 10,
+    borderRadius: 10,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  countrySelectorDark: {
+    borderColor: '#444',
+  },
+  countryButton: {
+    flex: 1,
+    padding: 15,
+    alignItems: 'center',
+    backgroundColor: '#fff',
+  },
+  countryButtonDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  countryButtonLeft: {
+    borderRightWidth: 0.5,
+    borderRightColor: '#ddd',
+  },
+  countryButtonRight: {
+    borderLeftWidth: 0.5,
+    borderLeftColor: '#ddd',
+  },
+  countryButtonActive: {
+    borderWidth: 0,
+  },
+  countryButtonText: {
+    fontSize: 16,
+    color: '#333',
+    fontWeight: '500',
+  },
+  countryButtonTextActive: {
+    color: '#fff',
+    fontWeight: 'bold',
   },
 });

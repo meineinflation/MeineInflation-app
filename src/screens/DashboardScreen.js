@@ -78,7 +78,7 @@ export default function DashboardScreen() {
           {inflationData ? `${inflationData.personalRate.toFixed(1)}%` : '—'}
         </Text>
         <Text style={[styles.officialRate, isDark && styles.textDark]}>
-          Offiziell {inflationData?.country || 'AT'}: {inflationData ? `${inflationData.officialRate.toFixed(1)}%` : '—'}
+          Offiziell {country}: {inflationData ? `${inflationData.officialRate.toFixed(1)}%` : '—'}
         </Text>
       </View>
 

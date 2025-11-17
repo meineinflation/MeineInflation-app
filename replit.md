@@ -10,14 +10,14 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 **Expo SDK:** 54+  
 **Plattformen:** iOS & Android (via Expo Go)  
 **Sprache:** Deutsch  
-**Letzt aktualisiert:** 16. November 2025
+**Letzt aktualisiert:** 17. November 2025
 
 ## Technologie-Stack
 
 ### Frontend/Mobile
 - **React Native** 0.81.5
 - **Expo SDK** 54.0.23
-- **Expo Router** 6.0+ (File-based Navigation)
+- **React Navigation** 7.x (Bottom Tabs Navigation)
 - **TypeScript** 5.9.2
 - **Victory Native** 41.4.2 (Charts)
 - **i18n-js** 4.4.3 (Deutsche Lokalisierung)
@@ -38,15 +38,13 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 
 ```
 /
-├── app/                          # Expo Router App-Verzeichnis
-│   ├── _layout.tsx              # Root Layout
-│   └── (tabs)/                  # Tab Navigation
-│       ├── _layout.tsx          # Tabs Layout
-│       ├── index.tsx            # Dashboard Screen
-│       ├── tracking.tsx         # Tracking Screen
-│       └── settings.tsx         # Settings Screen
+├── App.js                       # Main App Component (React Navigation)
+├── index.js                     # Entry Point
 ├── src/
-│   ├── components/              # Wiederverwendbare Komponenten
+│   ├── screens/                 # Screen Components
+│   │   ├── DashboardScreen.js  # Dashboard Screen
+│   │   ├── TrackingScreen.js   # Tracking Screen
+│   │   └── SettingsScreen.js   # Settings Screen
 │   ├── services/
 │   │   ├── database.ts          # SQLite Service
 │   │   ├── inflation.ts         # Inflationsberechnung
@@ -59,8 +57,7 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 │       └── de.ts                # Deutsche Übersetzungen
 ├── assets/                      # App Icons & Splash Screens
 ├── app.json                     # Expo Konfiguration
-├── package.json                 # Dependencies
-└── index.ts                     # Entry Point (Expo Router)
+└── package.json                 # Dependencies
 ```
 
 ## Features
@@ -193,6 +190,7 @@ npx expo build:android  # Für Android .apk
 1. **Web-Plattform**: expo-sqlite unterstützt keine Web-Plattform - WASM Worker Bundle Fehler ist ERWARTET und NORMAL. Die App ist ausschließlich für iOS/Android via Expo Go designed.
 2. **Node.js Version**: Warnings für Node 20.19.3 vs 20.19.4 (funktional, aber nicht optimal)
 3. **Premium-Features**: Barcode-Scanner, PDF-Export, erweiterte Charts sind UI-only (keine Backend-Integration)
+4. **React Native Screens**: Minor Version Mismatch Warning (4.18.0 vs 4.16.0) - funktional, aber nicht optimal
 
 ### Wichtig: Expo Go vs. Web
 - **Expo Go (iOS/Android)**: ✅ Voll funktionsfähig - Metro Bundler zeigt QR-Code an
@@ -205,10 +203,12 @@ npx expo build:android  # Für Android .apk
 
 ## Architektur-Entscheidungen
 
-### 2025-11-16: Expo Router statt React Navigation
-- File-based Routing für bessere DX
-- Automatic code splitting
-- Type-safe navigation
+### 2025-11-17: React Navigation statt Expo Router
+- **Migration Grund**: Expo Router 6.0.14 hat Inkompatibilität mit React Native New Architecture (immer aktiv in Expo Go SDK 54)
+- Bottom Tabs Navigation für einfache 3-Tab-Struktur
+- Custom Light/Dark Themes für konsistenten Dark Mode
+- Icons mit @expo/vector-icons (Ionicons)
+- Loading State mit Error-Handling für Datenbank-Initialisierung
 
 ### 2025-11-16: SQLite statt AsyncStorage
 - Strukturierte Datenbank für komplexe Queries

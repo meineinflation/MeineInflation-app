@@ -395,7 +395,8 @@ const styles = StyleSheet.create({
   },
   countryButton: {
     flex: 1,
-    padding: 15,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
     alignItems: 'center',
     backgroundColor: '#fff',
   },
@@ -414,7 +415,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
   },
   countryButtonText: {
-    fontSize: 16,
+    fontSize: 14,
     color: '#333',
     fontWeight: '500',
   },

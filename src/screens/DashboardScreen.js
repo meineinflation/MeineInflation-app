@@ -15,11 +15,11 @@ export default function DashboardScreen() {
 
   const loadData = async () => {
     try {
-      const prods = await getProducts();
-      setProducts(prods);
-      
       const settings = await require('../services/database').getSettings();
       setCountry(settings.country);
+      
+      const prods = await getProducts();
+      setProducts(prods);
       
       if (prods.length > 0) {
         const data = await getInflationData(prods, settings.country);

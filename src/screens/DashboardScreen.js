@@ -16,6 +16,7 @@ export default function DashboardScreen() {
   const loadData = async () => {
     try {
       const settings = await require('../services/database').getSettings();
+      console.log('Dashboard: Loaded country setting:', settings.country);
       setCountry(settings.country);
       
       const prods = await getProducts();

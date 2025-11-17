@@ -25,7 +25,7 @@ export default {
     noProducts: 'Noch keine Produkte. Füge welche hinzu!',
   },
   tracking: {
-    title: 'Tracking',
+    title: 'Artikel',
     addProduct: 'Produkt hinzufügen',
     productName: 'Produktname',
     unit: 'Einheit',
@@ -38,6 +38,14 @@ export default {
     limitReached: 'Limit erreicht',
     limitMessage: 'Du hast das 5-Produkte-Limit erreicht. Upgrade zu Premium für unbegrenzte Produkte!',
     upgradeToPremium: 'Premium für 9,99€/Jahr',
+  },
+  search: {
+    title: 'Suche',
+    placeholder: 'Artikel suchen...',
+    noResults: 'Keine Artikel gefunden',
+    noProducts: 'Noch keine Artikel vorhanden',
+    resultSingular: 'Artikel',
+    resultPlural: 'Artikel',
   },
   settings: {
     title: 'Einstellungen',

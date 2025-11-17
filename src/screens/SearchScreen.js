@@ -1,0 +1,326 @@
+import React, { useState, useCallback } from 'react';
+import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, useColorScheme, Alert } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { getProducts, updateProduct } from '../services/database';
+import i18n from '../utils/i18n';
+
+export default function SearchScreen() {
+  const [products, setProducts] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [priceInputs, setPriceInputs] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+
+  const loadProducts = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const prods = await getProducts();
+      setProducts(prods);
+    } catch (err) {
+      console.error('Error loading products:', err);
+      setError('Fehler beim Laden der Artikel');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      loadProducts();
+    }, [])
+  );
+
+  const handleUpdatePrice = async (product, newPrice) => {
+    // Guard gegen leere/undefined Eingaben
+    const rawPrice = (newPrice ?? '').trim();
+    if (!rawPrice) {
+      Alert.alert('Fehler', 'Bitte gib einen Preis ein');
+      return;
+    }
+
+    // Unterstütze deutsches Komma als Dezimaltrennzeichen
+    const price = parseFloat(rawPrice.replace(',', '.'));
+    if (isNaN(price) || price <= 0) {
+      Alert.alert('Fehler', 'Bitte gib einen gültigen Preis ein');
+      return;
+    }
+
+    const updated = {
+      ...product,
+      currentPrice: price,
+      history: [...(product.history || []), { price, date: new Date().toISOString() }],
+      updatedAt: new Date().toISOString(),
+    };
+
+    try {
+      await updateProduct(updated);
+      setPriceInputs({ ...priceInputs, [product.id]: '' });
+      await loadProducts();
+      Alert.alert('Erfolg', `Preis für ${product.name} aktualisiert!`);
+    } catch (error) {
+      console.error('Error updating product:', error);
+      Alert.alert('Fehler', 'Preis konnte nicht aktualisiert werden');
+    }
+  };
+
+  // Filter products based on search query (with safe field access)
+  const filteredProducts = products.filter(product => {
+    if (!product) return false;
+    const name = (product.name || '').toLowerCase();
+    const category = (product.category || '').toLowerCase();
+    const barcode = product.barcode || '';
+    const query = searchQuery.toLowerCase();
+    return name.includes(query) || category.includes(query) || barcode.includes(query);
+  });
+
+  return (
+    <ScrollView style={[styles.container, isDark && styles.containerDark]}>
+      <Text style={[styles.title, isDark && styles.textDark]}>
+        {i18n.t('search.title')}
+      </Text>
+      
+      <TextInput
+        style={[styles.searchInput, isDark && styles.searchInputDark]}
+        placeholder={i18n.t('search.placeholder')}
+        placeholderTextColor={isDark ? '#666' : '#999'}
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+        autoCorrect={false}
+      />
+
+      <Text style={[styles.resultCount, isDark && styles.textDark]}>
+        {filteredProducts.length} {filteredProducts.length === 1 ? i18n.t('search.resultSingular') : i18n.t('search.resultPlural')}
+      </Text>
+
+      {loading && (
+        <View style={styles.emptyState}>
+          <Text style={[styles.emptyText, isDark && styles.textDark]}>Lade Artikel...</Text>
+        </View>
+      )}
+
+      {error && (
+        <View style={styles.emptyState}>
+          <Text style={[styles.errorText, isDark && styles.textDark]}>{error}</Text>
+          <TouchableOpacity style={styles.retryButton} onPress={loadProducts}>
+            <Text style={styles.retryButtonText}>Erneut versuchen</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {!loading && !error && (
+        <View style={styles.productsList}>
+          {filteredProducts.length === 0 ? (
+            <View style={styles.emptyState}>
+              <Text style={[styles.emptyText, isDark && styles.textDark]}>
+                {searchQuery ? i18n.t('search.noResults') : i18n.t('search.noProducts')}
+              </Text>
+            </View>
+          ) : (
+            filteredProducts.map(product => {
+              // Normalize prices to ensure they're numbers
+              const startPrice = parseFloat(product.startPrice);
+              const currentPrice = parseFloat(product.currentPrice);
+              const safeStartPrice = Number.isFinite(startPrice) ? startPrice : 0;
+              const safeCurrentPrice = Number.isFinite(currentPrice) ? currentPrice : 0;
+              
+              return (
+                <View key={product.id} style={[styles.productCard, isDark && styles.productCardDark]}>
+                  <View style={styles.productHeader}>
+                    <Text style={[styles.productName, isDark && styles.textDark]}>{product.name || 'Unbenannt'}</Text>
+                    {product.barcode && (
+                      <Text style={[styles.barcodeLabel, isDark && styles.textDark]}>
+                        📦 {product.barcode}
+                      </Text>
+                    )}
+                  </View>
+                  <Text style={[styles.productDetails, isDark && styles.textDark]}>
+                    {product.unit || 'N/A'} • Gewichtung: {product.weight || 0}%
+                  </Text>
+                  <View style={styles.priceRow}>
+                    <Text style={[styles.priceLabel, isDark && styles.textDark]}>
+                      Start: €{safeStartPrice.toFixed(2)}
+                    </Text>
+                    <Text style={[styles.priceLabel, isDark && styles.textDark]}>
+                      Aktuell: €{safeCurrentPrice.toFixed(2)}
+                    </Text>
+                  </View>
+                <View style={styles.priceInputRow}>
+                  <TextInput
+                    style={[styles.priceInput, isDark && styles.inputDark]}
+                    placeholder="Neuer Preis..."
+                    placeholderTextColor={isDark ? '#666' : '#999'}
+                    keyboardType="decimal-pad"
+                    value={priceInputs[product.id] || ''}
+                    onChangeText={(text) => setPriceInputs({ ...priceInputs, [product.id]: text })}
+                  />
+                  <TouchableOpacity
+                    style={[
+                      styles.confirmButton,
+                      (!priceInputs[product.id] || !priceInputs[product.id].trim()) && styles.confirmButtonDisabled
+                    ]}
+                    onPress={() => handleUpdatePrice(product, priceInputs[product.id])}
+                    disabled={!priceInputs[product.id] || !priceInputs[product.id].trim()}
+                  >
+                    <Text style={styles.confirmButtonText}>✓</Text>
+                  </TouchableOpacity>
+                  </View>
+                </View>
+              );
+            })
+          )}
+        </View>
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+    padding: 20,
+  },
+  containerDark: {
+    backgroundColor: '#1a1a1a',
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 20,
+  },
+  textDark: {
+    color: '#fff',
+  },
+  searchInput: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 15,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    marginBottom: 15,
+  },
+  searchInputDark: {
+    backgroundColor: '#2a2a2a',
+    borderColor: '#444',
+    color: '#fff',
+  },
+  resultCount: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 15,
+  },
+  productsList: {
+    gap: 15,
+  },
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#999',
+    textAlign: 'center',
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#ff4444',
+    textAlign: 'center',
+    marginBottom: 15,
+  },
+  retryButton: {
+    backgroundColor: '#FF6B6B',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  retryButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  productCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 15,
+    marginBottom: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  productCardDark: {
+    backgroundColor: '#2a2a2a',
+  },
+  productHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  productName: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+    flex: 1,
+  },
+  barcodeLabel: {
+    fontSize: 12,
+    color: '#666',
+    marginLeft: 10,
+  },
+  productDetails: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 10,
+  },
+  priceRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  priceLabel: {
+    fontSize: 14,
+    color: '#666',
+  },
+  priceInputRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  priceInput: {
+    flex: 1,
+    backgroundColor: '#f9f9f9',
+    borderRadius: 8,
+    padding: 10,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  inputDark: {
+    backgroundColor: '#1a1a1a',
+    borderColor: '#444',
+    color: '#fff',
+  },
+  confirmButton: {
+    backgroundColor: '#4CAF50',
+    borderRadius: 8,
+    width: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  confirmButtonDisabled: {
+    backgroundColor: '#ccc',
+    opacity: 0.5,
+  },
+  confirmButtonText: {
+    color: '#fff',
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+});

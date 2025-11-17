@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { initDatabase } from './src/services/database';
 import DashboardScreen from './src/screens/DashboardScreen';
 import TrackingScreen from './src/screens/TrackingScreen';
+import SearchScreen from './src/screens/SearchScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 
 const Tab = createBottomTabNavigator();
@@ -101,11 +102,23 @@ export default function App() {
           name="Tracking" 
           component={TrackingScreen}
           options={{ 
-            title: 'Tracking',
-            tabBarLabel: 'Tracking',
-            tabBarAccessibilityLabel: 'Tracking Tab',
+            title: 'Artikel',
+            tabBarLabel: 'Artikel',
+            tabBarAccessibilityLabel: 'Artikel Tab',
             tabBarIcon: ({ color, size }) => (
               <Ionicons name="list" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tab.Screen 
+          name="Search" 
+          component={SearchScreen}
+          options={{ 
+            title: 'Suche',
+            tabBarLabel: 'Suche',
+            tabBarAccessibilityLabel: 'Suche Tab',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="search" size={size} color={color} />
             ),
           }}
         />

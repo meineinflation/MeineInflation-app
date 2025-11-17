@@ -16,7 +16,6 @@ export default function DashboardScreen() {
   const loadData = async () => {
     try {
       const settings = await require('../services/database').getSettings();
-      console.log('Dashboard: Loaded country setting:', settings.country);
       setCountry(settings.country);
       
       const prods = await getProducts();
@@ -59,8 +58,6 @@ export default function DashboardScreen() {
   };
 
 
-  console.log('Dashboard render - country state:', country);
-  
   return (
     <ScrollView 
       style={[styles.container, isDark && styles.containerDark]}
@@ -81,7 +78,7 @@ export default function DashboardScreen() {
           {inflationData ? `${inflationData.personalRate.toFixed(1)}%` : '—'}
         </Text>
         <Text style={[styles.officialRate, isDark && styles.textDark]}>
-          Offiziell {country}: {inflationData ? `${inflationData.officialRate.toFixed(1)}%` : '—'}
+          Offiziell {inflationData?.country || 'AT'}: {inflationData ? `${inflationData.officialRate.toFixed(1)}%` : '—'}
         </Text>
       </View>
 

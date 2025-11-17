@@ -24,21 +24,18 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Dashboard',
-          tabBarLabel: 'Dashboard',
         }}
       />
       <Tabs.Screen
         name="tracking"
         options={{
           title: 'Tracking',
-          tabBarLabel: 'Tracking',
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: 'Einstellungen',
-          tabBarLabel: 'Einstellungen',
         }}
       />
     </Tabs>

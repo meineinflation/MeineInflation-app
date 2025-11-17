@@ -1,10 +1,10 @@
 # MeineInflation - React Native Expo App
 
-Eine vollständige React Native App mit Expo zur Verfolgung persönlicher Inflationsraten in Österreich.
+Eine vollständige React Native App mit Expo zur Verfolgung persönlicher Inflationsraten in Österreich und Deutschland.
 
 ## Überblick
 
-MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tracken und mit der offiziellen österreichischen Inflationsrate zu vergleichen. Die App unterstützt ein Freemium-Modell mit erweiterten Premium-Features.
+MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tracken und mit der offiziellen Inflationsrate (AT oder DE) zu vergleichen. Die App unterstützt Länderauswahl (Österreich/Deutschland) und ein Freemium-Modell mit erweiterten Premium-Features.
 
 **Version:** 1.0.0  
 **Expo SDK:** 54+  
@@ -32,7 +32,8 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 - **Dark Mode Support** (useColorScheme)
 
 ### APIs
-- Statistik Austria API für offizielle Inflationsraten
+- **Statistik Austria API** für offizielle österreichische Inflationsraten
+- **Destatis GENESIS API** für offizielle deutsche Inflationsraten (61111-0004)
 
 ## Projektstruktur
 
@@ -44,10 +45,11 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 │   ├── screens/                 # Screen Components
 │   │   ├── DashboardScreen.js  # Dashboard Screen
 │   │   ├── TrackingScreen.js   # Tracking Screen
-│   │   └── SettingsScreen.js   # Settings Screen
+│   │   └── SettingsScreen.js   # Settings Screen (mit Country Toggle)
 │   ├── services/
 │   │   ├── database.ts          # SQLite Service
-│   │   ├── inflation.ts         # Inflationsberechnung
+│   │   ├── genesis.ts           # GENESIS API Service (DE)
+│   │   ├── inflation.ts         # Inflationsberechnung (Dual-API)
 │   │   └── notifications.ts     # Push-Benachrichtigungen
 │   ├── types/
 │   │   └── index.ts             # TypeScript Typen
@@ -64,13 +66,18 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 
 ### Free-Version
 - ✅ Tracking bis zu 5 Produkte
-- ✅ Vorgefertigte AT-Standard-Produkte (Milch, Bananen, Butter, Faschiertes, Brot)
+- ✅ Länderauswahl (Österreich/Deutschland) in Settings
+- ✅ Vorgefertigte Standard-Produkte:
+  - **AT**: Milch, Bananen, Butter, Faschiertes, Brot
+  - **DE**: Milch, Bananen, Butter, Hackfleisch, Brot
 - ✅ Einfache Line-Charts für Preistrends
-- ✅ Manuelle Preis-Eingabe
+- ✅ Manuelle Preis-Eingabe mit grünem ✓ Bestätigungs-Button
 - ✅ Monatliche Push-Notifications als Reminders
 - ✅ Gewichteter Inflations-Score im Dashboard
-- ✅ Vergleich mit offizieller AT-Rate (Statistik Austria API)
-- ✅ Basic Text-Sharing
+- ✅ Vergleich mit offizieller Inflationsrate:
+  - **AT**: Statistik Austria API (~4.0%)
+  - **DE**: Destatis GENESIS API (~2.3%)
+- ✅ Basic Text-Sharing (länderspezifisch)
 - ✅ Upsell-Popups bei Limit-Erreichen
 
 ### Premium-Version (9,99€/Jahr)
@@ -136,18 +143,35 @@ CREATE TABLE products (
 ```sql
 CREATE TABLE settings (
   key TEXT PRIMARY KEY,
-  value TEXT NOT NULL  -- JSON String von UserSettings
+  value TEXT NOT NULL  -- JSON String von UserSettings (inkl. country: 'AT' | 'DE')
 );
 ```
 
 ## API-Integration
 
-### Statistik Austria API
+### Statistik Austria API (Österreich)
 **Endpoint**: `https://www.statistik.at/json-cgi/JSONP.fcgi?service=STATISTIK&levels=1&reg_domaingroup=1000&node_id=1000`
 
 **Verwendung**: Abruf der offiziellen österreichischen Inflationsrate für Vergleich
 
-**Fallback**: 4.2% bei Offline-Modus oder API-Fehler
+**Fallback**: 4.0% bei Offline-Modus oder API-Fehler
+
+**Update-Frequenz**: Monatlich (Mitte des Monats für Vormonat)
+
+### Destatis GENESIS API (Deutschland)
+**Endpoint**: `https://www-genesis.destatis.de/genesisWS/rest/2020/data/tablefile`
+
+**Tabelle**: 61111-0004 (Verbraucherpreisindex, Jahresrate)
+
+**Verwendung**: Abruf der offiziellen deutschen Inflationsrate für Vergleich
+
+**Authentifizierung**: GENESIS_USERNAME und GENESIS_PASSWORD als Query-Parameter (keine Basic Auth)
+
+**Fallback**: 2.3% bei fehlenden Credentials, Offline-Modus oder API-Fehler
+
+**Update-Frequenz**: Monatlich (Mitte des Monats für Vormonat)
+
+**Wichtig**: GENESIS API verwendet Query-Parameter für Credentials (nicht Basic Auth Header). Credentials werden sicher in Replit Secrets gespeichert.
 
 ## Benachrichtigungen
 
@@ -203,6 +227,14 @@ npx expo build:android  # Für Android .apk
 
 ## Architektur-Entscheidungen
 
+### 2025-11-17: Dual-API Support für AT/DE Inflationsdaten
+- **GENESIS API Integration**: Destatis GENESIS API für deutsche Inflationsraten (Tabelle 61111-0004)
+- **Dual-API Service**: inflation.ts unterstützt dynamische API-Auswahl basierend auf Country-Setting
+- **Country Selection**: Toggle in Settings-Screen für Länderauswahl (AT/DE)
+- **Länderspezifische Defaults**: Verschiedene Standard-Produkte für AT vs DE
+- **Bugfix**: Entfernung von Buffer.from() in genesis.ts (React Native kompatibel)
+- **Credentials**: GENESIS_USERNAME und GENESIS_PASSWORD sicher in Replit Secrets gespeichert
+
 ### 2025-11-17: React Navigation statt Expo Router
 - **Migration Grund**: Expo Router 6.0.14 hat Inkompatibilität mit React Native New Architecture (immer aktiv in Expo Go SDK 54)
 - Bottom Tabs Navigation für einfache 3-Tab-Struktur
@@ -231,3 +263,5 @@ npx expo build:android  # Für Android .apk
 - Datum-Format: ISO 8601 Strings
 - Gewichtungen als Prozentsätze (0-100)
 - Kategorien: `lebensmittel`, `energie`, `benzin`
+- Länder: `AT` (Österreich) oder `DE` (Deutschland)
+- Country-Defaults: Neue User starten mit 'AT', bestehende User behalten 'AT' bis manueller Wechsel

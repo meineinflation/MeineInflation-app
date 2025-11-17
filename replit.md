@@ -75,10 +75,8 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 - ✅ **Barcode-Scanner** mit OpenFoodFacts API Integration (vollständig funktional)
 - ✅ **Artikelsuche** mit Filter nach Name, Kategorie und Barcode (verhindert Duplikate)
 - ✅ **4-Tab Navigation**: Dashboard, Artikel, Suche, Einstellungen
-- ✅ Länderauswahl (Österreich/Deutschland) in Settings mit Side-by-Side-Buttons
-- ✅ Vorgefertigte Standard-Produkte:
-  - **AT**: Milch, Bananen, Butter, Faschiertes, Brot
-  - **DE**: Milch, Bananen, Butter, Hackfleisch, Brot
+- ✅ Länderauswahl (Österreich/Deutschland) in Settings - integriert in weißes Feld mit | Trenner
+- ✅ Sauberes Onboarding - Nutzer starten mit leerer Artikelliste (kein Auto-Seeding)
 - ✅ Einfache Line-Charts für Preistrends
 - ✅ Manuelle Preis-Eingabe mit grünem ✓ Bestätigungs-Button
 - ✅ **Deutsche Komma-Unterstützung** (3,49 wird korrekt als 3.49 gespeichert)
@@ -240,6 +238,13 @@ npx expo build:android  # Für Android .apk
 
 ## Architektur-Entscheidungen
 
+### 2025-11-17: Clean Onboarding & Design-Verbesserungen
+- **Onboarding**: Nutzer starten mit leerer Artikelliste (kein Auto-Seeding von Standard-Produkten)
+- **Button-Design**: "Produkt hinzufügen" und "Barcode" vertikal zentriert untereinander (ohne + und 📷 Emojis)
+- **Hinweistext**: "Füge deinen ersten Artikel hinzu" erscheint nur wenn Liste leer ist
+- **Settings**: Land-Auswahl in ein weißes Feld integriert mit "🇦🇹 Österreich | 🇩🇪 Deutschland"
+- **Aktives Land**: Rot (#FF6B6B) und bold hervorgehoben
+
 ### 2025-11-17: Artikelsuche und 4-Tab Navigation
 - **Feature**: Neuer "Suche"-Tab mit Echtzeit-Filterung (Name, Kategorie, Barcode)
 - **Duplikats-Prävention**: Scanner erkennt bereits gescannte Barcodes und zeigt Hinweis
@@ -291,3 +296,4 @@ npx expo build:android  # Für Android .apk
 - Kategorien: `lebensmittel`, `energie`, `benzin`
 - Länder: `AT` (Österreich) oder `DE` (Deutschland)
 - Country-Defaults: Neue User starten mit 'AT', bestehende User behalten 'AT' bis manueller Wechsel
+- Kein Auto-Seeding: Nutzer starten mit leerer Datenbank und fügen eigene Produkte hinzu

@@ -1,8 +1,9 @@
 import { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, Alert } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
-import { getProducts } from '../services/database';
-import { CATEGORIES } from '../types';
+import { getProducts, addProduct, getSettings } from '../services/database';
+import { CATEGORIES, DEFAULT_PRODUCTS_AT, DEFAULT_PRODUCTS_DE } from '../types';
 import i18n from '../utils/i18n';
 
 export default function TrackingScreen({ navigation }) {
@@ -25,9 +26,80 @@ export default function TrackingScreen({ navigation }) {
     }
   };
 
+  const loadExampleExpenses = async () => {
+    try {
+      const settings = await getSettings();
+      const country = settings?.country || 'AT';
+      const defaultProducts = country === 'DE' ? DEFAULT_PRODUCTS_DE : DEFAULT_PRODUCTS_AT;
+      
+      const now = new Date().toISOString();
+      
+      for (const template of defaultProducts) {
+        // Build complete Product object with all required fields
+        const product = {
+          id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+          name: template.name,
+          category: template.category,
+          unit: template.unit,
+          startPrice: template.startPrice,
+          currentPrice: template.startPrice, // Initial price = start price
+          weight: template.weight,
+          history: [{
+            date: now,
+            price: template.startPrice
+          }],
+          createdAt: now,
+          updatedAt: now,
+          barcode: template.barcode || null
+        };
+        await addProduct(product);
+      }
+      
+      await loadData();
+      Alert.alert('Fertig!', `${defaultProducts.length} Beispiel-Ausgaben wurden hinzugefügt.`);
+    } catch (error) {
+      console.error('Error loading examples:', error);
+      Alert.alert('Fehler', 'Beispiel-Ausgaben konnten nicht geladen werden.');
+    }
+  };
+
+  const checkOnboarding = async () => {
+    try {
+      const hasSeenOnboarding = await AsyncStorage.getItem('hasSeenOnboarding');
+      const prods = await getProducts();
+      
+      // Show onboarding only if user hasn't seen it AND has no products
+      if (!hasSeenOnboarding && prods.length === 0) {
+        Alert.alert(
+          'Willkommen! 👋',
+          'Möchtest du mit Beispiel-Ausgaben starten, um die App kennenzulernen?\n\nDu kannst sie später jederzeit bearbeiten oder löschen.',
+          [
+            {
+              text: 'Nein, selbst eingeben',
+              onPress: async () => {
+                await AsyncStorage.setItem('hasSeenOnboarding', 'true');
+              },
+              style: 'cancel'
+            },
+            {
+              text: 'Ja, Beispiele laden',
+              onPress: async () => {
+                await AsyncStorage.setItem('hasSeenOnboarding', 'true');
+                await loadExampleExpenses();
+              }
+            }
+          ]
+        );
+      }
+    } catch (error) {
+      console.error('Error checking onboarding:', error);
+    }
+  };
+
   useFocusEffect(
     useCallback(() => {
       loadData();
+      checkOnboarding();
     }, [])
   );
 

@@ -75,7 +75,7 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 - ✅ **Barcode-Scanner** mit OpenFoodFacts API Integration (vollständig funktional)
 - ✅ **Artikelsuche** mit Filter nach Name, Kategorie und Barcode (verhindert Duplikate)
 - ✅ **4-Tab Navigation**: Dashboard, Artikel, Suche, Einstellungen
-- ✅ Länderauswahl (Österreich/Deutschland) in Settings - integriert in weißes Feld mit | Trenner
+- ✅ Länderauswahl (AT/DE) in Settings - integriert in weißes Feld mit | Trenner
 - ✅ Sauberes Onboarding - Nutzer starten mit leerer Artikelliste (kein Auto-Seeding)
 - ✅ Einfache Line-Charts für Preistrends
 - ✅ Manuelle Preis-Eingabe mit grünem ✓ Bestätigungs-Button
@@ -242,7 +242,7 @@ npx expo build:android  # Für Android .apk
 - **Onboarding**: Nutzer starten mit leerer Artikelliste (kein Auto-Seeding von Standard-Produkten)
 - **Button-Design**: "Produkt hinzufügen" und "Barcode" vertikal zentriert untereinander (ohne + und 📷 Emojis)
 - **Hinweistext**: "Füge deinen ersten Artikel hinzu" erscheint nur wenn Liste leer ist
-- **Settings**: Land-Auswahl in ein weißes Feld integriert mit "🇦🇹 Österreich | 🇩🇪 Deutschland"
+- **Settings**: Land-Auswahl in ein weißes Feld integriert mit "AT | DE"
 - **Aktives Land**: Rot (#FF6B6B) und bold hervorgehoben
 
 ### 2025-11-17: Artikelsuche und 4-Tab Navigation

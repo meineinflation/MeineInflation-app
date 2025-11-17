@@ -139,7 +139,7 @@ export default function SettingsScreen() {
                 isDark && styles.textDark,
                 settings.country === 'AT' && styles.countryOptionActive
               ]}>
-                🇦🇹 Österreich
+                AT
               </Text>
             </TouchableOpacity>
             
@@ -151,7 +151,7 @@ export default function SettingsScreen() {
                 isDark && styles.textDark,
                 settings.country === 'DE' && styles.countryOptionActive
               ]}>
-                🇩🇪 Deutschland
+                DE
               </Text>
             </TouchableOpacity>
           </View>

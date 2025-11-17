@@ -12,6 +12,7 @@ export default function TrackingScreen() {
   const [isPremium, setIsPremium] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [priceInputs, setPriceInputs] = useState({});
   const [newProduct, setNewProduct] = useState({
     name: '',
     unit: '',
@@ -87,7 +88,10 @@ export default function TrackingScreen() {
 
   const handleUpdatePrice = async (product, newPrice) => {
     const price = parseFloat(newPrice);
-    if (isNaN(price) || price <= 0) return;
+    if (isNaN(price) || price <= 0) {
+      Alert.alert('Fehler', 'Bitte gib einen gültigen Preis ein');
+      return;
+    }
 
     const updated = {
       ...product,
@@ -98,9 +102,12 @@ export default function TrackingScreen() {
 
     try {
       await updateProduct(updated);
+      setPriceInputs({ ...priceInputs, [product.id]: '' });
       await loadData();
+      Alert.alert('Erfolg', `Preis für ${product.name} aktualisiert!`);
     } catch (error) {
       console.error('Error updating product:', error);
+      Alert.alert('Fehler', 'Preis konnte nicht aktualisiert werden');
     }
   };
 
@@ -206,13 +213,22 @@ export default function TrackingScreen() {
                 Aktuell: €{product.currentPrice.toFixed(2)}
               </Text>
             </View>
-            <TextInput
-              style={[styles.input, isDark && styles.inputDark]}
-              placeholder="Neuer Preis eingeben..."
-              placeholderTextColor={isDark ? '#666' : '#999'}
-              keyboardType="decimal-pad"
-              onSubmitEditing={(e) => handleUpdatePrice(product, e.nativeEvent.text)}
-            />
+            <View style={styles.priceInputRow}>
+              <TextInput
+                style={[styles.priceInput, isDark && styles.inputDark]}
+                placeholder="Neuer Preis..."
+                placeholderTextColor={isDark ? '#666' : '#999'}
+                keyboardType="decimal-pad"
+                value={priceInputs[product.id] || ''}
+                onChangeText={(text) => setPriceInputs({ ...priceInputs, [product.id]: text })}
+              />
+              <TouchableOpacity
+                style={styles.confirmButton}
+                onPress={() => handleUpdatePrice(product, priceInputs[product.id])}
+              >
+                <Text style={styles.confirmButtonText}>✓</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         ))}
       </View>
@@ -376,6 +392,32 @@ const styles = StyleSheet.create({
   inputDark: {
     backgroundColor: '#2a2a2a',
     color: '#e0e0e0',
+  },
+  priceInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 5,
+  },
+  priceInput: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 16,
+    marginRight: 10,
+  },
+  confirmButton: {
+    backgroundColor: '#4CAF50',
+    borderRadius: 8,
+    width: 50,
+    height: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  confirmButtonText: {
+    color: '#fff',
+    fontSize: 24,
+    fontWeight: 'bold',
   },
   modalContainer: {
     flex: 1,

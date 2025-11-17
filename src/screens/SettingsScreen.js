@@ -64,8 +64,10 @@ export default function SettingsScreen() {
       ...settings,
       country: newCountry,
     };
+    console.log('[Settings] Changing country to:', newCountry);
     setSettings(newSettings);
     await saveSettings(newSettings);
+    console.log('[Settings] Country saved successfully');
     
     Alert.alert(
       'Land geändert',

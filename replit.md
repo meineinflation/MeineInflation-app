@@ -39,18 +39,22 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 
 ```
 /
-├── App.js                       # Main App Component (React Navigation)
+├── App.js                       # Main App Component (4-Tab Navigation)
 ├── index.js                     # Entry Point
 ├── src/
 │   ├── screens/                 # Screen Components
 │   │   ├── DashboardScreen.js  # Dashboard Screen
-│   │   ├── TrackingScreen.js   # Tracking Screen
+│   │   ├── TrackingScreen.js   # Artikel Screen
+│   │   ├── SearchScreen.js     # Suche Screen (neu)
 │   │   └── SettingsScreen.js   # Settings Screen (mit Country Toggle)
+│   ├── components/
+│   │   └── BarcodeScanner.js   # Barcode Scanner Component
 │   ├── services/
 │   │   ├── database.ts          # SQLite Service
 │   │   ├── genesis.ts           # GENESIS API Service (DE)
 │   │   ├── inflation.ts         # Inflationsberechnung (Dual-API)
-│   │   └── notifications.ts     # Push-Benachrichtigungen
+│   │   ├── notifications.ts     # Push-Benachrichtigungen
+│   │   └── openfoodfacts.ts    # OpenFoodFacts API Service
 │   ├── types/
 │   │   └── index.ts             # TypeScript Typen
 │   ├── utils/
@@ -69,6 +73,8 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
 ### Aktuelle Features (alle kostenlos verfügbar)
 - ✅ **Unbegrenzte Produkte** (kein 5-Produkte-Limit)
 - ✅ **Barcode-Scanner** mit OpenFoodFacts API Integration (vollständig funktional)
+- ✅ **Artikelsuche** mit Filter nach Name, Kategorie und Barcode (verhindert Duplikate)
+- ✅ **4-Tab Navigation**: Dashboard, Artikel, Suche, Einstellungen
 - ✅ Länderauswahl (Österreich/Deutschland) in Settings mit Side-by-Side-Buttons
 - ✅ Vorgefertigte Standard-Produkte:
   - **AT**: Milch, Bananen, Butter, Faschiertes, Brot
@@ -83,6 +89,7 @@ MeineInflation ermöglicht es Benutzern, ihre persönliche Inflationsrate zu tra
   - **DE**: Destatis GENESIS API (Fallback: 2.3%)
 - ✅ Basic Text-Sharing (länderspezifisch)
 - ✅ Sauberes Dashboard ohne redundante Vergleichs-Box
+- ✅ Robuste Fehlerbehandlung für malformed data
 
 ### Geplante Premium-Features (noch zu entscheiden)
 - 🔒 Erweiterte Pie-Charts pro Kategorie
@@ -232,6 +239,13 @@ npx expo build:android  # Für Android .apk
 *Keine spezifischen Präferenzen dokumentiert*
 
 ## Architektur-Entscheidungen
+
+### 2025-11-17: Artikelsuche und 4-Tab Navigation
+- **Feature**: Neuer "Suche"-Tab mit Echtzeit-Filterung (Name, Kategorie, Barcode)
+- **Duplikats-Prävention**: Scanner erkennt bereits gescannte Barcodes und zeigt Hinweis
+- **Defensive Coding**: Robuste Fehlerbehandlung für malformed data (String-Preise, fehlende Felder)
+- **UX**: Disabled Button State für leere Preis-Eingaben
+- **Navigation**: Dashboard → Artikel → Suche → Einstellungen
 
 ### 2025-11-17: Deutsche Komma-Unterstützung für Preiseingabe
 - **Problem**: Deutsche Nutzer verwenden Komma (3,49) statt Punkt (3.49) als Dezimaltrennzeichen

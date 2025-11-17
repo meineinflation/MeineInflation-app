@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useCol
 import { useFocusEffect } from '@react-navigation/native';
 import { getProducts, addProduct, updateProduct, deleteProduct, getSettings } from '../services/database';
 import { DEFAULT_PRODUCTS_AT, DEFAULT_PRODUCTS_DE } from '../types';
+import BarcodeScanner from '../components/BarcodeScanner';
 import i18n from '../utils/i18n';
 
 const FREE_PRODUCT_LIMIT = 5;
@@ -12,6 +13,7 @@ export default function TrackingScreen() {
   const [isPremium, setIsPremium] = useState(false);
   const [country, setCountry] = useState('AT');
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [priceInputs, setPriceInputs] = useState({});
   const [newProduct, setNewProduct] = useState({
@@ -20,6 +22,7 @@ export default function TrackingScreen() {
     price: '',
     weight: '',
     category: 'lebensmittel',
+    barcode: '',
   });
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -76,11 +79,12 @@ export default function TrackingScreen() {
       history: [{ price, date: new Date().toISOString() }],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
+      ...(newProduct.barcode && { barcode: newProduct.barcode }),
     };
 
     try {
       await addProduct(product);
-      setNewProduct({ name: '', unit: '', price: '', weight: '', category: 'lebensmittel' });
+      setNewProduct({ name: '', unit: '', price: '', weight: '', category: 'lebensmittel', barcode: '' });
       setShowAddForm(false);
       await loadData();
     } catch (error) {
@@ -136,6 +140,27 @@ export default function TrackingScreen() {
     );
   };
 
+  const handleProductScanned = (scannedData) => {
+    // Pre-fill form with scanned product data (leave fields empty if not found for manual entry)
+    setNewProduct({
+      name: scannedData.name || '',
+      unit: scannedData.unit || '',
+      price: '',
+      weight: '',
+      category: 'lebensmittel',
+      barcode: scannedData.barcode || '',
+    });
+    setShowAddForm(true);
+  };
+  
+  const handleCloseScan = () => {
+    setShowScanner(false);
+  };
+  
+  const handleOpenScan = () => {
+    setShowScanner(true);
+  };
+
   const loadDefaultProducts = async () => {
     // Premium-Limit deaktiviert für Testphase
     // if (!isPremium && products.length >= FREE_PRODUCT_LIMIT) {
@@ -186,12 +211,21 @@ export default function TrackingScreen() {
         </TouchableOpacity>
       )}
 
-      <TouchableOpacity 
-        style={styles.addButton}
-        onPress={() => setShowAddForm(true)}
-      >
-        <Text style={styles.addButtonText}>+ {i18n.t('tracking.addProduct')}</Text>
-      </TouchableOpacity>
+      <View style={styles.buttonRow}>
+        <TouchableOpacity 
+          style={[styles.addButton, styles.addButtonHalf]}
+          onPress={() => setShowAddForm(true)}
+        >
+          <Text style={styles.addButtonText}>+ {i18n.t('tracking.addProduct')}</Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity 
+          style={[styles.scanButton, styles.addButtonHalf]}
+          onPress={handleOpenScan}
+        >
+          <Text style={styles.scanButtonText}>📷 Barcode</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Limit-Anzeige ausgeblendet für Testphase */}
       {/* {!isPremium && (
@@ -299,6 +333,21 @@ export default function TrackingScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* Barcode Scanner Modal */}
+      {showScanner && (
+        <Modal
+          visible={true}
+          animationType="slide"
+          onRequestClose={handleCloseScan}
+        >
+          <BarcodeScanner
+            key={Date.now()}
+            onClose={handleCloseScan}
+            onProductScanned={handleProductScanned}
+          />
+        </Modal>
+      )}
     </ScrollView>
   );
 }
@@ -324,15 +373,33 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
   },
+  buttonRow: {
+    flexDirection: 'row',
+    marginHorizontal: 20,
+    marginBottom: 10,
+    gap: 10,
+  },
   addButton: {
     backgroundColor: '#FF6B6B',
-    margin: 20,
-    marginBottom: 10,
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
   },
+  addButtonHalf: {
+    flex: 1,
+  },
   addButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  scanButton: {
+    backgroundColor: '#4CAF50',
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  scanButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',

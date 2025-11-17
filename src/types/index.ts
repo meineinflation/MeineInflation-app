@@ -9,6 +9,7 @@ export interface Product {
   history: PriceHistory[];
   createdAt: string;
   updatedAt: string;
+  barcode?: string;
 }
 
 export interface PriceHistory {

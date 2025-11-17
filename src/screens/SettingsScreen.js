@@ -64,10 +64,8 @@ export default function SettingsScreen() {
       ...settings,
       country: newCountry,
     };
-    console.log('[Settings] Changing country to:', newCountry);
     setSettings(newSettings);
     await saveSettings(newSettings);
-    console.log('[Settings] Country saved successfully');
     
     Alert.alert(
       'Land geändert',
@@ -189,7 +187,8 @@ export default function SettingsScreen() {
         </View>
       </View>
 
-      <View style={styles.section}>
+      {/* Premium Features Sektion ausgeblendet für Testphase */}
+      {/* <View style={styles.section}>
         <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
           {i18n.t('settings.premiumFeatures')}
         </Text>
@@ -246,7 +245,7 @@ export default function SettingsScreen() {
             {i18n.t('settings.upgradeToPremium')}
           </Text>
         </TouchableOpacity>
-      )}
+      )} */}
 
       <View style={styles.footer}>
         <Text style={[styles.footerText, isDark && styles.textDark]}>

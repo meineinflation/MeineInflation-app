@@ -137,19 +137,19 @@ export default function TrackingScreen() {
   };
 
   const loadDefaultProducts = async () => {
-    if (!isPremium && products.length >= FREE_PRODUCT_LIMIT) {
-      Alert.alert(
-        i18n.t('tracking.limitReached'),
-        i18n.t('tracking.limitMessage')
-      );
-      return;
-    }
+    // Premium-Limit deaktiviert für Testphase
+    // if (!isPremium && products.length >= FREE_PRODUCT_LIMIT) {
+    //   Alert.alert(
+    //     i18n.t('tracking.limitReached'),
+    //     i18n.t('tracking.limitMessage')
+    //   );
+    //   return;
+    // }
 
     try {
       const defaultProducts = country === 'AT' ? DEFAULT_PRODUCTS_AT : DEFAULT_PRODUCTS_DE;
-      const productsToAdd = !isPremium 
-        ? defaultProducts.slice(0, FREE_PRODUCT_LIMIT - products.length)
-        : defaultProducts;
+      // Alle Standard-Produkte laden (kein Limit für Testphase)
+      const productsToAdd = defaultProducts;
       
       const now = new Date().toISOString();
       
@@ -193,11 +193,12 @@ export default function TrackingScreen() {
         <Text style={styles.addButtonText}>+ {i18n.t('tracking.addProduct')}</Text>
       </TouchableOpacity>
 
-      {!isPremium && (
+      {/* Limit-Anzeige ausgeblendet für Testphase */}
+      {/* {!isPremium && (
         <Text style={[styles.limitText, isDark && styles.textDark]}>
           {products.length}/{FREE_PRODUCT_LIMIT} Produkte (Free Version)
         </Text>
-      )}
+      )} */}
 
       <View style={styles.productsList}>
         {products.map(product => (

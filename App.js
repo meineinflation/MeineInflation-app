@@ -139,6 +139,11 @@ export default function App() {
               <Ionicons name="wallet" size={size} color={color} />
             ),
           }}
+          listeners={({ navigation }) => ({
+            tabPress: (e) => {
+              navigation.navigate('Ausgaben', { screen: 'Categories' });
+            },
+          })}
         />
         <Tab.Screen 
           name="Search" 

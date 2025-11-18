@@ -228,6 +228,130 @@ export default function HelpScreen() {
         </View>
       )}
 
+      <TouchableOpacity
+        style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
+        onPress={() => toggleSection('abrechnungen')}
+      >
+        <View style={styles.sectionHeaderContent}>
+          <Ionicons 
+            name="receipt-outline" 
+            size={24} 
+            color="#FF6B6B" 
+            style={styles.sectionIcon}
+          />
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Vorauszahlungen & Jahresabrechnungen
+          </Text>
+        </View>
+        <Ionicons 
+          name={expandedSections.abrechnungen ? "chevron-up" : "chevron-down"} 
+          size={24} 
+          color={isDark ? '#999' : '#666'} 
+        />
+      </TouchableOpacity>
+
+      {expandedSections.abrechnungen && (
+        <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Das Problem: Doppelzählung
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Wenn du monatliche Vorauszahlungen einträgst (z. B. 50€) UND die volle Jahresabrechnung (z. B. 700€), wird dein Inflations-Score verzerrt – die Vorauszahlungen würden "doppelt" gezählt.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Die Lösung: Nur die Differenz eingeben
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Trage bei der Jahresabrechnung nur die <Text style={styles.highlight}>Nach- oder Rückzahlung</Text> ein – das korrigiert deinen tatsächlichen Verbrauch.{'\n\n'}
+              <Text style={styles.formula}>Differenz = Abrechnung - (Vorauszahlung × 12)</Text>
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Beispiel: Strom-Abrechnung
+            </Text>
+            <View style={styles.stepsList}>
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>1</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Monatlich tracken</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    50€ Vorauszahlung × 12 Monate = 600€
+                  </Text>
+                </View>
+              </View>
+              
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>2</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Jahresabrechnung kommt</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Tatsächlicher Verbrauch: 700€{'\n'}
+                    Differenz: 700€ - 600€ = <Text style={styles.highlight}>+100€ Nachzahlung</Text>
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>3</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Nur Differenz eingeben</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Gib nur die 100€ Nachzahlung als "Preisupdate" ein{'\n'}
+                    → Dein echter Monatsschnitt: (600€ + 100€) / 12 = <Text style={styles.formula}>58,33€/Monat</Text>
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Warum nur die Differenz?
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="ellipse" size={8} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Präzision:</Text> Vorauszahlungen sind Schätzungen – die Abrechnung ist der echte Wert
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="ellipse" size={8} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Reale Inflation:</Text> Siehst du echte Veränderungen (z. B. +15% durch höheren Verbrauch)
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="ellipse" size={8} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Vermeide Fehler:</Text> Ohne das würde die App fiktive Monatswerte summieren
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
+            <Ionicons name="bulb" size={20} color="#FF9800" style={styles.tipIcon} />
+            <Text style={[styles.tipText, isDark && styles.textDark]}>
+              <Text style={styles.tipTitle}>Tipp: </Text>
+              Bei Rückzahlungen (z. B. -50€) gib einen negativen Wert ein – so wird dein Jahresverbrauch nach unten korrigiert!
+            </Text>
+          </View>
+        </View>
+      )}
+
       <View style={styles.footer}>
         <Text style={[styles.footerText, isDark && styles.textDark]}>
           Weitere Hilfethemen folgen in Kürze!

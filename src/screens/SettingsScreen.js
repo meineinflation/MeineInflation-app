@@ -2,8 +2,10 @@ import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, Alert, Switch } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { getSettings, saveSettings } from '../services/database';
+import { getSettings, saveSettings, getProducts } from '../services/database';
 import { scheduleMonthlyNotification, cancelMonthlyNotification, requestNotificationPermissions } from '../services/notifications';
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import i18n from '../utils/i18n';
 
 export default function SettingsScreen({ navigation }) {
@@ -91,6 +93,58 @@ export default function SettingsScreen({ navigation }) {
         },
       ]
     );
+  };
+
+  const handleExportCSV = async () => {
+    try {
+      const products = await getProducts();
+      
+      if (products.length === 0) {
+        Alert.alert('Keine Daten', 'Du hast noch keine Ausgaben zum Exportieren.');
+        return;
+      }
+
+      // CSV Header
+      const header = 'Name,Kategorie,Unterkategorie,Startpreis (€),Aktueller Preis (€),Gewichtung (%),Erstellt am\n';
+      
+      // CSV Rows
+      const rows = products.map(product => {
+        const name = `"${product.name.replace(/"/g, '""')}"`;
+        const category = product.category;
+        const subCategory = product.subCategory || '';
+        const startPrice = product.startPrice.toFixed(2);
+        const currentPrice = product.currentPrice.toFixed(2);
+        const weight = product.weight.toFixed(1);
+        const createdAt = new Date(product.createdAt).toLocaleDateString('de-DE');
+        
+        return `${name},${category},${subCategory},${startPrice},${currentPrice},${weight},${createdAt}`;
+      }).join('\n');
+
+      const csvContent = header + rows;
+      
+      // Save to file
+      const fileName = `meineinflation_export_${new Date().toISOString().split('T')[0]}.csv`;
+      const fileUri = FileSystem.documentDirectory + fileName;
+      
+      await FileSystem.writeAsStringAsync(fileUri, csvContent, {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
+
+      // Share the file
+      const canShare = await Sharing.isAvailableAsync();
+      if (canShare) {
+        await Sharing.shareAsync(fileUri, {
+          mimeType: 'text/csv',
+          dialogTitle: 'Ausgaben exportieren',
+        });
+      } else {
+        Alert.alert('Erfolg', `Daten exportiert nach:\n${fileUri}`);
+      }
+      
+    } catch (error) {
+      console.error('Export error:', error);
+      Alert.alert('Fehler', 'Export fehlgeschlagen. Bitte versuche es erneut.');
+    }
   };
 
   return (
@@ -186,6 +240,30 @@ export default function SettingsScreen({ navigation }) {
             trackColor={{ false: '#ccc', true: '#FF6B6B' }}
           />
         </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+          Daten
+        </Text>
+        
+        <TouchableOpacity 
+          style={[styles.exportButton, isDark && styles.exportButtonDark]}
+          onPress={handleExportCSV}
+        >
+          <View style={styles.exportButtonContent}>
+            <Ionicons name="download-outline" size={24} color="#FF6B6B" style={styles.exportIcon} />
+            <View style={styles.exportTextContainer}>
+              <Text style={[styles.exportButtonTitle, isDark && styles.textDark]}>
+                Daten exportieren (CSV)
+              </Text>
+              <Text style={[styles.exportButtonSubtitle, isDark && styles.textDarkMuted]}>
+                Alle Ausgaben als Tabelle herunterladen
+              </Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
+        </TouchableOpacity>
       </View>
 
       {/* Premium Features Sektion ausgeblendet für Testphase */}
@@ -444,5 +522,42 @@ const styles = StyleSheet.create({
   },
   textDarkMuted: {
     color: '#999',
+  },
+  exportButton: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    padding: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  exportButtonDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  exportButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  exportIcon: {
+    marginRight: 12,
+  },
+  exportTextContainer: {
+    flex: 1,
+  },
+  exportButtonTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 2,
+  },
+  exportButtonSubtitle: {
+    fontSize: 14,
+    color: '#666',
   },
 });

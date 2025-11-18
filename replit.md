@@ -41,11 +41,17 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Country Selection**: Users can choose between Austria (AT) and Germany (DE) in settings, which dictates the official inflation data source, default example expenses, and weight suggestions.
 - **Official Inflation Comparison**: Fetches official rates from Statistik Austria API for AT and Destatis GENESIS API for DE, with defined fallbacks for offline or API errors.
 - **Sharing**: Basic text sharing functionality is included.
+- **CSV Export**: Users can export all their expense data as a CSV file from the Settings screen, including name, category, subcategory, start price, current price, weight, and creation date. The file can be shared via the system share dialog and opened in Excel or Google Sheets.
 - **Smart Weight Management**:
   - Default suggestions based on product name and category (60+ keyword patterns)
   - Automatic recalculation after 10 price updates
   - User can override suggestions at any time
   - Inline help tooltip explaining weight concept
+- **Payment Frequency**:
+  - Lebensmittel & Gesundheit: Only monthly (no frequency selection)
+  - Energie: Monthly or yearly (no quarterly)
+  - All other categories: Monthly, quarterly, or yearly
+- **Differential Price Updates**: For energy expenses, users can enter price changes as differentials (e.g., "+100" for surcharge, "-50" for refund) in addition to absolute values, making annual bill reconciliation easier
 
 ## External Dependencies
 - **Statistik Austria API**: Used to retrieve official Austrian inflation rates.
@@ -57,5 +63,7 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Victory Native**: For rendering charts.
 - **i18n-js**: For German localization.
 - **Expo Notifications**: For push notifications.
+- **Expo File System**: For creating and managing CSV export files.
+- **Expo Sharing**: For sharing CSV export files via the system share dialog.
 - **React Native Share**: For sharing text content.
 - **@expo/vector-icons (Ionicons)**: For UI icons.

@@ -2,6 +2,7 @@ export interface Product {
   id: string;
   name: string;
   category: Category;
+  subCategory?: EnergySubCategory;
   unit: string;
   startPrice: number;
   currentPrice: number;
@@ -18,7 +19,9 @@ export interface PriceHistory {
   date: string;
 }
 
-export type Category = 'wohnen' | 'lebensmittel' | 'mobilitaet' | 'versicherungen' | 'freizeit' | 'gesundheit' | 'sonstiges';
+export type Category = 'wohnen' | 'lebensmittel' | 'mobilitaet' | 'versicherungen' | 'freizeit' | 'gesundheit' | 'sonstiges' | 'energie';
+
+export type EnergySubCategory = 'strom' | 'gas' | 'netzgebuehren';
 
 export interface CategoryInfo {
   id: Category;
@@ -47,6 +50,7 @@ export interface UserSettings {
 
 export const CATEGORIES: CategoryInfo[] = [
   { id: 'wohnen', name: 'Wohnen', iconName: 'home', color: '#FF6B6B' },
+  { id: 'energie', name: 'Energie', iconName: 'flash', color: '#FFC107' },
   { id: 'lebensmittel', name: 'Lebensmittel', iconName: 'nutrition', color: '#4CAF50' },
   { id: 'mobilitaet', name: 'Mobilität', iconName: 'car', color: '#2196F3' },
   { id: 'versicherungen', name: 'Versicherungen', iconName: 'shield-checkmark', color: '#9C27B0' },
@@ -57,7 +61,8 @@ export const CATEGORIES: CategoryInfo[] = [
 
 // Default-Gewichtungen basierend auf AT/DE-Durchschnittshaushalten
 export const CATEGORY_DEFAULT_WEIGHTS: Record<Category, number> = {
-  wohnen: 8,          // Durchschnitt für einzelne Wohnen-Ausgabe (z.B. Strom, Wasser)
+  wohnen: 8,          // Durchschnitt für einzelne Wohnen-Ausgabe (z.B. Wasser)
+  energie: 8,         // Durchschnitt für Energie-Ausgabe (wird durch Sub-Type verfeinert)
   lebensmittel: 5,    // Durchschnitt für einzelne Lebensmittel-Ausgabe (z.B. Milch, Brot)
   mobilitaet: 6,      // Durchschnitt für einzelne Mobilitäts-Ausgabe (z.B. Treibstoff)
   versicherungen: 2,  // Durchschnitt für einzelne Versicherung
@@ -65,6 +70,13 @@ export const CATEGORY_DEFAULT_WEIGHTS: Record<Category, number> = {
   gesundheit: 2,      // Durchschnitt für einzelne Gesundheits-Ausgabe
   sonstiges: 2,       // Durchschnitt für einzelne Sonstige-Ausgabe
 };
+
+// Energie-Sub-Kategorien mit Details
+export const ENERGY_SUBCATEGORIES = [
+  { id: 'strom' as EnergySubCategory, name: 'Strom (Arbeitspreis)', defaultWeight: 9 },
+  { id: 'gas' as EnergySubCategory, name: 'Gas (Arbeitspreis)', defaultWeight: 7 },
+  { id: 'netzgebuehren' as EnergySubCategory, name: 'Netzgebühren (Fix)', defaultWeight: 4 },
+];
 
 // Smart-Vorschläge basierend auf Produktnamen (case-insensitive)
 export const PRODUCT_WEIGHT_SUGGESTIONS: Record<string, number> = {
@@ -120,10 +132,13 @@ export const PRODUCT_WEIGHT_SUGGESTIONS: Record<string, number> = {
 export const DEFAULT_PRODUCTS_AT: Omit<Product, 'id' | 'currentPrice' | 'history' | 'createdAt' | 'updatedAt'>[] = [
   // Wohnen
   { name: 'Miete/Kreditrate', category: 'wohnen', unit: 'Monat', startPrice: 800, weight: 30 },
-  { name: 'Strom/Gas', category: 'wohnen', unit: 'Monat', startPrice: 120, weight: 8 },
-  { name: 'Netzgebühren', category: 'wohnen', unit: 'Monat', startPrice: 25, weight: 2 },
   { name: 'Heizung', category: 'wohnen', unit: 'Monat', startPrice: 80, weight: 5 },
   { name: 'Wasser', category: 'wohnen', unit: 'Monat', startPrice: 30, weight: 2 },
+  
+  // Energie
+  { name: 'Strom', category: 'energie', subCategory: 'strom', unit: 'Monat', startPrice: 80, weight: 9 },
+  { name: 'Gas', category: 'energie', subCategory: 'gas', unit: 'Monat', startPrice: 60, weight: 7 },
+  { name: 'Netzgebühren', category: 'energie', subCategory: 'netzgebuehren', unit: 'Monat', startPrice: 35, weight: 4 },
   
   // Lebensmittel (converted to monthly: weekly * 4.33)
   { name: 'Wocheneinkauf', category: 'lebensmittel', unit: 'Monat', startPrice: 346, weight: 15 },
@@ -155,10 +170,13 @@ export const DEFAULT_PRODUCTS_AT: Omit<Product, 'id' | 'currentPrice' | 'history
 export const DEFAULT_PRODUCTS_DE: Omit<Product, 'id' | 'currentPrice' | 'history' | 'createdAt' | 'updatedAt'>[] = [
   // Wohnen
   { name: 'Miete/Kreditrate', category: 'wohnen', unit: 'Monat', startPrice: 750, weight: 30 },
-  { name: 'Strom/Gas', category: 'wohnen', unit: 'Monat', startPrice: 110, weight: 8 },
-  { name: 'Netzgebühren', category: 'wohnen', unit: 'Monat', startPrice: 20, weight: 2 },
   { name: 'Heizung', category: 'wohnen', unit: 'Monat', startPrice: 75, weight: 5 },
   { name: 'Wasser', category: 'wohnen', unit: 'Monat', startPrice: 25, weight: 2 },
+  
+  // Energie
+  { name: 'Strom', category: 'energie', subCategory: 'strom', unit: 'Monat', startPrice: 75, weight: 9 },
+  { name: 'Gas', category: 'energie', subCategory: 'gas', unit: 'Monat', startPrice: 55, weight: 7 },
+  { name: 'Netzgebühren', category: 'energie', subCategory: 'netzgebuehren', unit: 'Monat', startPrice: 30, weight: 4 },
   
   // Lebensmittel (converted to monthly: weekly * 4.33)
   { name: 'Wocheneinkauf', category: 'lebensmittel', unit: 'Monat', startPrice: 325, weight: 15 },

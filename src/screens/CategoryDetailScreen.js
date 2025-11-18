@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { getProducts, addProduct, updateProduct, deleteProduct, getSettings } from '../services/database';
 import { CATEGORIES } from '../types';
@@ -275,7 +276,19 @@ export default function CategoryDetailScreen({ route, navigation }) {
               onChangeText={(text) => setNewProduct({ ...newProduct, price: text })}
             />
             
-            <Text style={[styles.label, isDark && styles.textDark]}>Gewichtung (%)</Text>
+            <View style={styles.labelWithHelp}>
+              <Text style={[styles.label, isDark && styles.textDark]}>Gewichtung (%)</Text>
+              <TouchableOpacity 
+                onPress={() => Alert.alert(
+                  'Gewichtung',
+                  'Gewichtung = Dein Budget-Anteil! Z. B. Miete 30% (600€ von 2.000€ Ausgaben). Wir passen\'s auto an.',
+                  [{ text: 'OK' }]
+                )}
+                style={styles.helpIcon}
+              >
+                <Ionicons name="help-circle-outline" size={20} color={isDark ? '#999' : '#666'} />
+              </TouchableOpacity>
+            </View>
             <TextInput
               style={[styles.input, isDark && styles.inputDark]}
               placeholder="z.B. 10"
@@ -483,11 +496,19 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     color: '#333',
   },
+  labelWithHelp: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 10,
+    gap: 6,
+  },
   label: {
     fontSize: 14,
     fontWeight: '600',
     color: '#333',
-    marginTop: 10,
+  },
+  helpIcon: {
+    padding: 2,
   },
   modalButtons: {
     flexDirection: 'row',

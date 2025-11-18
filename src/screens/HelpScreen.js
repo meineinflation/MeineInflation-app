@@ -163,7 +163,7 @@ export default function HelpScreen() {
         <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
           <View style={styles.subsection}>
             <Text style={[styles.text, isDark && styles.textDark]}>
-              In deiner persönlichen Inflationsberechnung lohnt es sich, Energie (Arbeitspreis) und Netzgebühren (Fixkosten) getrennt zu tracken – so siehst du genau, wo die Inflation "wehtut" und kannst gezielt sparen.
+              In deiner persönlichen Inflationsberechnung lohnt es sich, Energie (Arbeitspreis) und Netzgebühren getrennt zu tracken – so siehst du genau, wo die Inflation "wehtut" und kannst gezielt sparen.
             </Text>
           </View>
 
@@ -211,7 +211,7 @@ export default function HelpScreen() {
               <View style={styles.exampleItem}>
                 <Ionicons name="ellipse" size={8} color="#FF6B6B" style={styles.bullet} />
                 <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Netzgebühren:</Text> 30-40% (ca. 60€) – fix und reguliert.{'\n'}
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Netzgebühren:</Text> 30-40% (ca. 60€) – verbrauchsabhängig und reguliert.{'\n'}
                   <Text style={styles.formula}>Tipp: Jährlich prüfen, oft unbemerkt</Text>
                 </Text>
               </View>

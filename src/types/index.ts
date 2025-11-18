@@ -75,7 +75,7 @@ export const CATEGORY_DEFAULT_WEIGHTS: Record<Category, number> = {
 export const ENERGY_SUBCATEGORIES = [
   { id: 'strom' as EnergySubCategory, name: 'Strom (Arbeitspreis)', defaultWeight: 9 },
   { id: 'gas' as EnergySubCategory, name: 'Gas (Arbeitspreis)', defaultWeight: 7 },
-  { id: 'netzgebuehren' as EnergySubCategory, name: 'Netzgebühren (Fix)', defaultWeight: 4 },
+  { id: 'netzgebuehren' as EnergySubCategory, name: 'Netzgebühren', defaultWeight: 4 },
 ];
 
 // Smart-Vorschläge basierend auf Produktnamen (case-insensitive)

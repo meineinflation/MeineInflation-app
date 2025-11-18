@@ -209,8 +209,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#1a1a1a',
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
+    fontSize: 26,
+    fontWeight: '600',
     color: '#333',
     marginBottom: 20,
   },

@@ -383,8 +383,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 26,
+    fontWeight: '600',
     color: '#333',
     marginBottom: 10,
   },

@@ -52,10 +52,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
   useEffect(() => {
     if (newProduct.name && newProduct.weight === '') {
-      const suggested = suggestWeight(newProduct.name, categoryInfo.id);
+      const suggested = suggestWeight(newProduct.name, categoryInfo.id, newProduct.subCategory);
       setNewProduct(prev => ({ ...prev, weight: suggested.toString() }));
     }
-  }, [newProduct.name, categoryInfo.id]);
+  }, [newProduct.name, categoryInfo.id, newProduct.subCategory]);
 
   const convertToMonthlyPrice = (price, frequency) => {
     switch (frequency) {
@@ -277,7 +277,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               </TouchableOpacity>
             </View>
             <Text style={[styles.productDetails, isDark && styles.textDark]}>
-              {product.unit} • Gewichtung: {product.weight}%
+              {product.subCategory ? `${ENERGY_SUBCATEGORIES.find(e => e.id === product.subCategory)?.name || product.subCategory} • ` : ''}{product.unit} • Gewichtung: {product.weight}%
             </Text>
             <View style={styles.priceRow}>
               <Text style={[styles.priceLabel, isDark && styles.textDark]}>

@@ -125,7 +125,7 @@ export default function DashboardScreen({ navigation }) {
 
       <View style={styles.breakdown}>
         <Text style={[styles.breakdownTitle, isDark && styles.textDark]}>
-          Kategorien-Übersicht
+          Übersicht
         </Text>
         {categoryData.length === 0 ? (
           <Text style={[styles.noProducts, isDark && styles.textDark]}>
@@ -197,8 +197,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   scoreLabel: {
-    fontSize: 18,
-    color: '#666',
+    fontSize: 26,
+    fontWeight: '600',
+    color: '#333',
     marginBottom: 10,
   },
   scoreValue: {
@@ -286,10 +287,11 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   breakdownTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: 18,
+    fontWeight: '600',
     marginBottom: 15,
-    color: '#333',
+    color: '#666',
+    textAlign: 'center',
   },
   noProducts: {
     fontSize: 16,

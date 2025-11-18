@@ -1,11 +1,12 @@
 import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, Alert, Switch } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { getSettings, saveSettings } from '../services/database';
 import { scheduleMonthlyNotification, cancelMonthlyNotification, requestNotificationPermissions } from '../services/notifications';
 import i18n from '../utils/i18n';
 
-export default function SettingsScreen() {
+export default function SettingsScreen({ navigation }) {
   const [settings, setSettings] = useState({
     isPremium: false,
     hasCompletedOnboarding: true,
@@ -121,6 +122,24 @@ export default function SettingsScreen() {
           </Text>
         </View>
       </View> */}
+
+      <TouchableOpacity 
+        style={[styles.helpButton, isDark && styles.helpButtonDark]}
+        onPress={() => navigation.navigate('Help')}
+      >
+        <View style={styles.helpButtonContent}>
+          <Ionicons name="help-circle" size={24} color="#FF6B6B" style={styles.helpIcon} />
+          <View style={styles.helpTextContainer}>
+            <Text style={[styles.helpButtonTitle, isDark && styles.textDark]}>
+              Hilfe & Tipps
+            </Text>
+            <Text style={[styles.helpButtonSubtitle, isDark && styles.textDarkMuted]}>
+              Alles über Gewichtung, Tracking & mehr
+            </Text>
+          </View>
+        </View>
+        <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
+      </TouchableOpacity>
 
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
@@ -383,5 +402,47 @@ const styles = StyleSheet.create({
   countrySeparator: {
     fontSize: 14,
     color: '#ccc',
+  },
+  helpButton: {
+    backgroundColor: '#fff',
+    marginHorizontal: 20,
+    marginTop: 20,
+    padding: 16,
+    borderRadius: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  helpButtonDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  helpButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  helpIcon: {
+    marginRight: 12,
+  },
+  helpTextContainer: {
+    flex: 1,
+  },
+  helpButtonTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 2,
+  },
+  helpButtonSubtitle: {
+    fontSize: 14,
+    color: '#666',
+  },
+  textDarkMuted: {
+    color: '#999',
   },
 });

@@ -125,10 +125,10 @@ export const DEFAULT_PRODUCTS_AT: Omit<Product, 'id' | 'currentPrice' | 'history
   { name: 'Heizung', category: 'wohnen', unit: 'Monat', startPrice: 80, weight: 5 },
   { name: 'Wasser', category: 'wohnen', unit: 'Monat', startPrice: 30, weight: 2 },
   
-  // Lebensmittel
-  { name: 'Wocheneinkauf', category: 'lebensmittel', unit: 'Woche', startPrice: 80, weight: 15 },
-  { name: 'Brot & Gebäck', category: 'lebensmittel', unit: 'Woche', startPrice: 10, weight: 2 },
-  { name: 'Fleisch & Wurst', category: 'lebensmittel', unit: 'Woche', startPrice: 25, weight: 3 },
+  // Lebensmittel (converted to monthly: weekly * 4.33)
+  { name: 'Wocheneinkauf', category: 'lebensmittel', unit: 'Monat', startPrice: 346, weight: 15 },
+  { name: 'Brot & Gebäck', category: 'lebensmittel', unit: 'Monat', startPrice: 43, weight: 2 },
+  { name: 'Fleisch & Wurst', category: 'lebensmittel', unit: 'Monat', startPrice: 108, weight: 3 },
   
   // Mobilität
   { name: 'Treibstoff', category: 'mobilitaet', unit: 'Monat', startPrice: 120, weight: 8 },
@@ -160,10 +160,10 @@ export const DEFAULT_PRODUCTS_DE: Omit<Product, 'id' | 'currentPrice' | 'history
   { name: 'Heizung', category: 'wohnen', unit: 'Monat', startPrice: 75, weight: 5 },
   { name: 'Wasser', category: 'wohnen', unit: 'Monat', startPrice: 25, weight: 2 },
   
-  // Lebensmittel
-  { name: 'Wocheneinkauf', category: 'lebensmittel', unit: 'Woche', startPrice: 75, weight: 15 },
-  { name: 'Brot & Gebäck', category: 'lebensmittel', unit: 'Woche', startPrice: 9, weight: 2 },
-  { name: 'Fleisch & Wurst', category: 'lebensmittel', unit: 'Woche', startPrice: 22, weight: 3 },
+  // Lebensmittel (converted to monthly: weekly * 4.33)
+  { name: 'Wocheneinkauf', category: 'lebensmittel', unit: 'Monat', startPrice: 325, weight: 15 },
+  { name: 'Brot & Gebäck', category: 'lebensmittel', unit: 'Monat', startPrice: 39, weight: 2 },
+  { name: 'Fleisch & Wurst', category: 'lebensmittel', unit: 'Monat', startPrice: 95, weight: 3 },
   
   // Mobilität
   { name: 'Treibstoff', category: 'mobilitaet', unit: 'Monat', startPrice: 110, weight: 8 },

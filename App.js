@@ -12,6 +12,7 @@ import TrackingScreen from './src/screens/TrackingScreen';
 import CategoryDetailScreen from './src/screens/CategoryDetailScreen';
 import SearchScreen from './src/screens/SearchScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import HelpScreen from './src/screens/HelpScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -106,6 +107,30 @@ export default function App() {
     );
   }
 
+  // Stack Navigator for Settings
+  function SettingsStack() {
+    return (
+      <Stack.Navigator>
+        <Stack.Screen 
+          name="SettingsMain" 
+          component={SettingsScreen}
+          options={{ 
+            title: 'Einstellungen',
+            headerShown: true,
+          }}
+        />
+        <Stack.Screen 
+          name="Help" 
+          component={HelpScreen}
+          options={{ 
+            title: 'Hilfe',
+            headerShown: true,
+          }}
+        />
+      </Stack.Navigator>
+    );
+  }
+
   return (
     <NavigationContainer theme={colorScheme === 'dark' ? CustomDarkTheme : CustomLightTheme}>
       <Tab.Navigator
@@ -155,7 +180,7 @@ export default function App() {
         />
         <Tab.Screen 
           name="Settings" 
-          component={SettingsScreen}
+          component={SettingsStack}
           options={{ 
             title: 'Einstellungen',
             tabBarLabel: 'Einstellungen',

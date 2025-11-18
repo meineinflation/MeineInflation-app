@@ -258,7 +258,7 @@ export default function HelpScreen() {
             </Text>
             <Text style={[styles.text, isDark && styles.textDark]}>
               Um deine Energie-Inflation präzise zu tracken, ohne Doppelzählung, folge diesem Ansatz:{'\n\n'}
-              Trage Vorauszahlungen monatlich ein und korrigiere am Jahresende mit der Differenz. Die App verteilt alles automatisch auf Monate – so bleibt dein Score realistisch.
+              Trage Vorauszahlungen monatlich ein und korrigiere am Jahresende mit der Differenz als Preis-Update – so bleibt dein Score realistisch.
             </Text>
           </View>
 
@@ -272,9 +272,9 @@ export default function HelpScreen() {
                   <Text style={styles.stepNumberText}>1</Text>
                 </View>
                 <View style={styles.stepContent}>
-                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Monatlich</Text>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Monatlich tracken</Text>
                   <Text style={[styles.text, isDark && styles.textDark]}>
-                    Gib deine Vorauszahlung ein (z. B. 50€ für Strom). Die App addiert das direkt zu deiner Kategorie.
+                    Gib deine Vorauszahlung ein (z. B. 50€ für Strom). Aktualisiere diesen Wert monatlich, wenn sich die Vorauszahlung ändert.
                   </Text>
                 </View>
               </View>
@@ -284,9 +284,10 @@ export default function HelpScreen() {
                   <Text style={styles.stepNumberText}>2</Text>
                 </View>
                 <View style={styles.stepContent}>
-                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Jahresabrechnung</Text>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Jahresabrechnung erhalten</Text>
                   <Text style={[styles.text, isDark && styles.textDark]}>
-                    Trage nur die <Text style={styles.highlight}>Differenz</Text> ein – also Nachzahlung (+100€) oder Rückzahlung (-50€).
+                    Berechne die Differenz zwischen tatsächlichem Verbrauch und deinen Vorauszahlungen.{'\n'}
+                    Formel: <Text style={styles.formula}>Differenz = Jahresabrechnung - (Vorauszahlung × 12)</Text>
                   </Text>
                 </View>
               </View>
@@ -296,9 +297,9 @@ export default function HelpScreen() {
                   <Text style={styles.stepNumberText}>3</Text>
                 </View>
                 <View style={styles.stepContent}>
-                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Automatische Verteilung</Text>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Nur Differenz eingeben</Text>
                   <Text style={[styles.text, isDark && styles.textDark]}>
-                    Die App teilt die Differenz auf 12 Monate (z. B. +100€ = +8,33€/Monat). Dein Score updatet rückwirkend – ohne Aufwand!
+                    Gib die Differenz als Preis-Update ein: Bei Nachzahlung (+100€) erhöhst du den monatlichen Preis, bei Rückzahlung (-50€) senkst du ihn. Deine Inflationsrate passt sich entsprechend an.
                   </Text>
                 </View>
               </View>
@@ -313,19 +314,20 @@ export default function HelpScreen() {
               <View style={styles.exampleItem}>
                 <Ionicons name="ellipse" size={8} color="#4CAF50" style={styles.bullet} />
                 <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Monatlich:</Text> 50€ × 12 = 600€ (eingetragen)
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Monatlich getrackt:</Text> 50€ Vorauszahlung pro Monat
                 </Text>
               </View>
               <View style={styles.exampleItem}>
                 <Ionicons name="ellipse" size={8} color="#4CAF50" style={styles.bullet} />
                 <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Abrechnung:</Text> Gesamt 700€ (tatsächlicher Verbrauch) → Differenz +100€
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Jahresabrechnung kommt:</Text> Gesamt 700€ Verbrauch{'\n'}
+                  Differenz: 700€ - (50€ × 12) = +100€ Nachzahlung
                 </Text>
               </View>
               <View style={styles.exampleItem}>
                 <Ionicons name="ellipse" size={8} color="#4CAF50" style={styles.bullet} />
                 <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>App-Ergebnis:</Text> Monatlicher Durchschnitt = 50€ + (100€ / 12) = <Text style={styles.formula}>58,33€</Text>. Dein Score zeigt +17% Inflation (angepasst).
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Preis-Update:</Text> Erhöhe den monatlichen Preis von 50€ auf ca. 58€ (= 700€ / 12 Monate). Deine Inflationsrate zeigt nun <Text style={styles.formula}>+16% Steigerung</Text>.
                 </Text>
               </View>
             </View>

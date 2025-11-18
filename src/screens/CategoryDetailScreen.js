@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useCol
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { getProducts, addProduct, updateProduct, deleteProduct, getSettings } from '../services/database';
-import { CATEGORIES } from '../types';
+import { CATEGORIES, ENERGY_SUBCATEGORIES } from '../types';
 import BarcodeScanner from '../components/BarcodeScanner';
 import i18n from '../utils/i18n';
 import { suggestWeight } from '../utils/weightSuggestions';
@@ -25,6 +25,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
     price: '',
     weight: '',
     barcode: '',
+    subCategory: categoryInfo.id === 'energie' ? 'strom' : undefined,
   });
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -73,6 +74,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
       Alert.alert('Fehler', 'Bitte fülle alle Felder aus');
       return;
     }
+    
+    if (categoryInfo.id === 'energie' && !newProduct.subCategory) {
+      Alert.alert('Fehler', 'Bitte wähle einen Energie-Typ aus');
+      return;
+    }
 
     const price = parseFloat(newProduct.price.replace(',', '.'));
     const weight = parseFloat(newProduct.weight.replace(',', '.'));
@@ -93,6 +99,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       id: Date.now().toString(),
       name: newProduct.name,
       category: categoryInfo.id,
+      ...(categoryInfo.id === 'energie' && { subCategory: newProduct.subCategory }),
       unit: 'Monat',
       startPrice: monthlyPrice,
       currentPrice: monthlyPrice,
@@ -105,7 +112,15 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
     try {
       await addProduct(product);
-      setNewProduct({ name: '', unit: 'Monat', frequency: 'monthly', price: '', weight: '', barcode: '' });
+      setNewProduct({ 
+        name: '', 
+        unit: 'Monat', 
+        frequency: 'monthly', 
+        price: '', 
+        weight: '', 
+        barcode: '',
+        subCategory: categoryInfo.id === 'energie' ? 'strom' : undefined,
+      });
       setShowAddForm(false);
       await loadData();
     } catch (error) {
@@ -305,6 +320,36 @@ export default function CategoryDetailScreen({ route, navigation }) {
               value={newProduct.name}
               onChangeText={(text) => setNewProduct({ ...newProduct, name: text })}
             />
+            
+            {categoryInfo.id === 'energie' && (
+              <>
+                <Text style={[styles.label, isDark && styles.textDark]}>Energie-Typ</Text>
+                <View style={styles.energyTypeContainer}>
+                  {ENERGY_SUBCATEGORIES.map((subCat) => (
+                    <TouchableOpacity
+                      key={subCat.id}
+                      style={[
+                        styles.energyTypeButton,
+                        isDark && styles.energyTypeButtonDark,
+                        newProduct.subCategory === subCat.id && styles.energyTypeButtonActive,
+                        newProduct.subCategory === subCat.id && { backgroundColor: categoryInfo.color }
+                      ]}
+                      onPress={() => {
+                        setNewProduct({ ...newProduct, subCategory: subCat.id, weight: subCat.defaultWeight.toString() });
+                      }}
+                    >
+                      <Text style={[
+                        styles.energyTypeButtonText,
+                        isDark && styles.energyTypeButtonTextDark,
+                        newProduct.subCategory === subCat.id && styles.energyTypeButtonTextActive
+                      ]}>
+                        {subCat.name}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </>
+            )}
             
             {categoryInfo.id !== 'lebensmittel' && (
               <>
@@ -584,6 +629,39 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   frequencyButtonTextActive: {
+    color: '#fff',
+    fontWeight: '600',
+  },
+  energyTypeContainer: {
+    gap: 8,
+    marginTop: 5,
+    marginBottom: 5,
+  },
+  energyTypeButton: {
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    backgroundColor: '#fff',
+    marginBottom: 8,
+  },
+  energyTypeButtonDark: {
+    backgroundColor: '#2a2a2a',
+    borderColor: '#444',
+  },
+  energyTypeButtonActive: {
+    borderColor: 'transparent',
+  },
+  energyTypeButtonText: {
+    fontSize: 14,
+    color: '#666',
+    fontWeight: '500',
+  },
+  energyTypeButtonTextDark: {
+    color: '#999',
+  },
+  energyTypeButtonTextActive: {
     color: '#fff',
     fontWeight: '600',
   },

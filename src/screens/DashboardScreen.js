@@ -1,15 +1,18 @@
 import { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, RefreshControl, Share } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, RefreshControl, Share, Dimensions } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { VictoryPie } from 'victory-native';
 import { getProducts } from '../services/database';
 import { getInflationData, getInflationColor } from '../services/inflation';
+import { CATEGORIES } from '../types';
 import i18n from '../utils/i18n';
 
-export default function DashboardScreen() {
+export default function DashboardScreen({ navigation }) {
   const [products, setProducts] = useState([]);
   const [inflationData, setInflationData] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [country, setCountry] = useState('AT');
+  const [categoryData, setCategoryData] = useState([]);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -24,6 +27,21 @@ export default function DashboardScreen() {
       if (prods.length > 0) {
         const data = await getInflationData(prods, settings.country);
         setInflationData(data);
+        
+        // Calculate category breakdown
+        const catData = CATEGORIES.map(cat => {
+          const categoryProducts = prods.filter(p => p.category === cat.id);
+          const totalWeight = categoryProducts.reduce((sum, p) => sum + (parseFloat(p.weight) || 0), 0);
+          return {
+            category: cat,
+            weight: totalWeight,
+            count: categoryProducts.length
+          };
+        }).filter(item => item.weight > 0); // Only show categories with weight > 0
+        
+        setCategoryData(catData);
+      } else {
+        setCategoryData([]);
       }
     } catch (error) {
       console.error('Error loading dashboard data:', error);
@@ -101,29 +119,70 @@ export default function DashboardScreen() {
 
       <View style={styles.breakdown}>
         <Text style={[styles.breakdownTitle, isDark && styles.textDark]}>
-          {i18n.t('dashboard.breakdown')}
+          Kategorien-Übersicht
         </Text>
-        {products.length === 0 ? (
+        {categoryData.length === 0 ? (
           <Text style={[styles.noProducts, isDark && styles.textDark]}>
             {i18n.t('dashboard.noProducts')}
           </Text>
         ) : (
-          products.map(product => {
-            const inflation = ((product.currentPrice / product.startPrice) - 1) * 100;
-            return (
-              <View key={product.id} style={[styles.productItem, isDark && styles.productItemDark]}>
-                <View style={styles.productInfo}>
-                  <Text style={[styles.productName, isDark && styles.textDark]}>{product.name}</Text>
-                  <Text style={[styles.productPrice, isDark && styles.textDark]}>
-                    €{product.currentPrice.toFixed(2)} ({product.unit})
+          <>
+            <View style={styles.pieContainer}>
+              <VictoryPie
+                data={categoryData.map(item => ({
+                  x: item.category.name,
+                  y: item.weight,
+                  category: item.category
+                }))}
+                colorScale={categoryData.map(item => item.category.color)}
+                width={Dimensions.get('window').width - 40}
+                height={280}
+                innerRadius={60}
+                labelRadius={({ innerRadius }) => innerRadius + 40}
+                style={{
+                  labels: { 
+                    fontSize: 14, 
+                    fill: isDark ? '#e0e0e0' : '#333',
+                    fontWeight: 'bold'
+                  }
+                }}
+                labels={({ datum }) => `${datum.x}\n${datum.y.toFixed(0)}%`}
+                events={[{
+                  target: "data",
+                  eventHandlers: {
+                    onPress: (event, props) => {
+                      const category = categoryData[props.index].category;
+                      navigation.navigate('Ausgaben', {
+                        screen: 'CategoryDetail',
+                        params: { category }
+                      });
+                      return [];
+                    }
+                  }
+                }]}
+              />
+            </View>
+            <View style={styles.legendContainer}>
+              {categoryData.map((item, index) => (
+                <TouchableOpacity
+                  key={item.category.id}
+                  style={[styles.legendItem, isDark && styles.legendItemDark]}
+                  onPress={() => navigation.navigate('Ausgaben', {
+                    screen: 'CategoryDetail',
+                    params: { category: item.category }
+                  })}
+                >
+                  <View style={[styles.legendColor, { backgroundColor: item.category.color }]} />
+                  <Text style={[styles.legendText, isDark && styles.textDark]}>
+                    {item.category.icon} {item.category.name}
                   </Text>
-                </View>
-                <Text style={[styles.productInflation, { color: getInflationColor(inflation) }]}>
-                  {inflation >= 0 ? '+' : ''}{inflation.toFixed(1)}%
-                </Text>
-              </View>
-            );
-          })
+                  <Text style={[styles.legendWeight, isDark && styles.textDark]}>
+                    {item.weight.toFixed(0)}% ({item.count})
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </>
         )}
       </View>
     </ScrollView>
@@ -239,33 +298,39 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 20,
   },
-  productItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  pieContainer: {
     alignItems: 'center',
-    padding: 15,
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    marginBottom: 10,
+    marginVertical: 10,
   },
-  productItemDark: {
+  legendContainer: {
+    marginTop: 20,
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+  legendItemDark: {
     backgroundColor: '#1e1e1e',
   },
-  productInfo: {
+  legendColor: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    marginRight: 12,
+  },
+  legendText: {
     flex: 1,
-  },
-  productName: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 15,
     color: '#333',
-    marginBottom: 4,
+    fontWeight: '500',
   },
-  productPrice: {
+  legendWeight: {
     fontSize: 14,
     color: '#666',
-  },
-  productInflation: {
-    fontSize: 18,
     fontWeight: 'bold',
   },
 });

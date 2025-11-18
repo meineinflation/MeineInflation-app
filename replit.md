@@ -21,18 +21,31 @@ MeineInflation is a React Native Expo app designed to help users track their per
 ### Technical Implementations
 - **Core Technology**: React Native with Expo SDK (targeting iOS & Android via Expo Go).
 - **State Management & Persistence**: Local data storage primarily uses Expo SQLite for structured data and AsyncStorage for other state persistence.
-- **Data Model**: Products table stores `id`, `name`, `category`, `unit`, `startPrice`, `currentPrice`, `weight`, `history` (JSON array of `PriceHistory`), `createdAt`, `updatedAt`, and an optional `barcode`. The settings table stores `key` and `value` (JSON string, including `country`). Automatic database migrations are supported.
+- **Data Model**: Products table stores `id`, `name`, `category`, `unit`, `startPrice`, `currentPrice`, `weight`, `history` (JSON array of `PriceHistory`), `createdAt`, `updatedAt`, `updateCount` (tracking counter), and an optional `barcode`. The settings table stores `key` and `value` (JSON string, including `country`). Automatic database migrations are supported.
 - **Inflation Calculation**: Personal inflation is calculated as a weighted average: `weighted_inflation = sum(weight_i * ((current_price_i / start_price_i) - 1) * 100) / sum(weight_i)`.
-- **Notifications**: Monthly push notifications are used as reminders for price updates, with permissions requested automatically and a toggle in settings.
-- **Barcode Scanning**: Integrated with OpenFoodFacts API for the "Lebensmittel" (Food) category, including product data retrieval and error handling.
+- **Auto-Gewichtung System**:
+  - **Smart Suggestions**: Default weight suggestions based on AT/DE averages (e.g., Miete 30%, Strom 8%, Milch 3%)
+  - **Auto-fill**: Weight field auto-fills when user types product name (e.g., "Miete" → 30%)
+  - **Tracking Counter**: Each price update increments `updateCount` for that product
+  - **Auto-Recalculation**: After 10 total price updates across all products, weights are recalculated based on actual spending: `weight = (product_price / category_total) × (category_total / grand_total) × 100`
+  - **Reset Cycle**: After recalculation, all `updateCount` reset to 0, starting a new 10-update cycle
+  - **Notifications**: Alert + Expo Notification when weights are recalculated, showing biggest change
+  - **Help Tooltip**: ❓ icon next to weight field explains "Gewichtung = Budget-Anteil"
+- **Notifications**: Monthly push notifications for price update reminders + immediate notifications for weight recalculations. Permissions requested automatically with toggle in settings.
+- **Barcode Scanning**: Integrated with OpenFoodFacts API for the "Lebensmittel" (Food) category, including product data retrieval, auto-weight suggestions, and error handling.
 - **Search Functionality**: Real-time filtering of expenses by name, category (with icon), and barcode.
 - **Error Handling**: Robust error handling for malformed data and API failures.
 
 ### Feature Specifications
 - **7 Main Categories**: Wohnen (Housing), Lebensmittel (Food), Mobilität (Mobility), Versicherungen (Insurance), Freizeit & Bildung (Leisure & Education), Gesundheit (Health), Sonstiges (Other).
-- **Country Selection**: Users can choose between Austria (AT) and Germany (DE) in settings, which dictates the official inflation data source and default example expenses.
+- **Country Selection**: Users can choose between Austria (AT) and Germany (DE) in settings, which dictates the official inflation data source, default example expenses, and weight suggestions.
 - **Official Inflation Comparison**: Fetches official rates from Statistik Austria API for AT and Destatis GENESIS API for DE, with defined fallbacks for offline or API errors.
 - **Sharing**: Basic text sharing functionality is included.
+- **Smart Weight Management**:
+  - Default suggestions based on product name and category (60+ keyword patterns)
+  - Automatic recalculation after 10 price updates
+  - User can override suggestions at any time
+  - Inline help tooltip explaining weight concept
 
 ## External Dependencies
 - **Statistik Austria API**: Used to retrieve official Austrian inflation rates.

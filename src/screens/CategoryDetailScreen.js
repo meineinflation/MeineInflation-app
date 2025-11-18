@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -6,6 +6,8 @@ import { getProducts, addProduct, updateProduct, deleteProduct, getSettings } fr
 import { CATEGORIES } from '../types';
 import BarcodeScanner from '../components/BarcodeScanner';
 import i18n from '../utils/i18n';
+import { suggestWeight } from '../utils/weightSuggestions';
+import { checkAndRecalculateWeights } from '../utils/autoRecalculation';
 
 export default function CategoryDetailScreen({ route, navigation }) {
   const { category } = route.params;
@@ -45,6 +47,13 @@ export default function CategoryDetailScreen({ route, navigation }) {
       loadData();
     }, [categoryInfo.id])
   );
+
+  useEffect(() => {
+    if (newProduct.name && newProduct.weight === '') {
+      const suggested = suggestWeight(newProduct.name, categoryInfo.id);
+      setNewProduct(prev => ({ ...prev, weight: suggested.toString() }));
+    }
+  }, [newProduct.name, categoryInfo.id]);
 
   const handleAddProduct = async () => {
     if (!newProduct.name || !newProduct.price || !newProduct.weight) {
@@ -97,18 +106,34 @@ export default function CategoryDetailScreen({ route, navigation }) {
       return;
     }
 
+    const newUpdateCount = (product.updateCount || 0) + 1;
+    
     const updated = {
       ...product,
       currentPrice: price,
       history: [...product.history, { price, date: new Date().toISOString() }],
       updatedAt: new Date().toISOString(),
+      updateCount: newUpdateCount,
     };
 
     try {
       await updateProduct(updated);
       setPriceInputs({ ...priceInputs, [product.id]: '' });
+      
+      const recalcResult = await checkAndRecalculateWeights();
+      
       await loadData();
-      Alert.alert('Erfolg', `Preis für ${product.name} aktualisiert!`);
+      
+      if (recalcResult.recalculated && recalcResult.changes.length > 0) {
+        const topChange = recalcResult.changes[0];
+        Alert.alert(
+          '✨ Gewichtungen aktualisiert!',
+          `Basierend auf deinen letzten 10 Updates haben wir die Gewichtungen angepasst.\n\n${topChange.productName}: ${topChange.oldWeight}% → ${topChange.newWeight}%`,
+          [{ text: 'Super!' }]
+        );
+      } else {
+        Alert.alert('Erfolg', `Preis für ${product.name} aktualisiert!`);
+      }
     } catch (error) {
       console.error('Error updating product:', error);
       Alert.alert('Fehler', 'Preis konnte nicht aktualisiert werden');
@@ -150,11 +175,13 @@ export default function CategoryDetailScreen({ route, navigation }) {
       return;
     }
     
+    const suggestedWeight = suggestWeight(scannedData.name || '', categoryInfo.id);
+    
     setNewProduct({
       name: scannedData.name || '',
       unit: scannedData.unit || '',
       price: '',
-      weight: '',
+      weight: suggestedWeight.toString(),
       barcode: scannedData.barcode || '',
     });
     setShowAddForm(true);

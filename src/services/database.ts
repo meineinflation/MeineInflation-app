@@ -31,7 +31,8 @@ export const initDatabase = async (): Promise<void> => {
         history TEXT NOT NULL,
         createdAt TEXT NOT NULL,
         updatedAt TEXT NOT NULL,
-        barcode TEXT
+        barcode TEXT,
+        updateCount INTEGER DEFAULT 0
       );
       
       CREATE TABLE IF NOT EXISTS settings (
@@ -44,6 +45,14 @@ export const initDatabase = async (): Promise<void> => {
     try {
       await db.execAsync(`ALTER TABLE products ADD COLUMN barcode TEXT;`);
       console.log('Barcode column added successfully');
+    } catch (error) {
+      // Column already exists, ignore error
+    }
+    
+    // Migration: Add updateCount column if it doesn't exist
+    try {
+      await db.execAsync(`ALTER TABLE products ADD COLUMN updateCount INTEGER DEFAULT 0;`);
+      console.log('UpdateCount column added successfully');
     } catch (error) {
       // Column already exists, ignore error
     }
@@ -64,6 +73,7 @@ export const getProducts = async (): Promise<Product[]> => {
     return result.map((row: any) => ({
       ...row,
       history: JSON.parse(row.history),
+      updateCount: row.updateCount || 0,
     }));
   } catch (error) {
     console.error('Error getting products:', error);
@@ -77,8 +87,8 @@ export const addProduct = async (product: Product): Promise<void> => {
   
   try {
     await db!.runAsync(
-      `INSERT INTO products (id, name, category, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO products (id, name, category, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode, updateCount)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         product.id,
         product.name,
@@ -91,6 +101,7 @@ export const addProduct = async (product: Product): Promise<void> => {
         product.createdAt,
         product.updatedAt,
         product.barcode || null,
+        0,
       ]
     );
   } catch (error) {
@@ -106,7 +117,7 @@ export const updateProduct = async (product: Product): Promise<void> => {
   try {
     await db!.runAsync(
       `UPDATE products 
-       SET name = ?, category = ?, unit = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?
+       SET name = ?, category = ?, unit = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?, updateCount = ?
        WHERE id = ?`,
       [
         product.name,
@@ -117,6 +128,7 @@ export const updateProduct = async (product: Product): Promise<void> => {
         JSON.stringify(product.history),
         product.updatedAt,
         product.barcode || null,
+        product.updateCount || 0,
         product.id,
       ]
     );

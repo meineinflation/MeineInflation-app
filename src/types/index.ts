@@ -10,6 +10,7 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
   barcode?: string;
+  updateCount?: number;
 }
 
 export interface PriceHistory {
@@ -53,6 +54,68 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: 'gesundheit', name: 'Gesundheit', icon: '💊', color: '#E91E63' },
   { id: 'sonstiges', name: 'Sonstiges', icon: '📦', color: '#607D8B' },
 ];
+
+// Default-Gewichtungen basierend auf AT/DE-Durchschnittshaushalten
+export const CATEGORY_DEFAULT_WEIGHTS: Record<Category, number> = {
+  wohnen: 8,          // Durchschnitt für einzelne Wohnen-Ausgabe (z.B. Strom, Wasser)
+  lebensmittel: 5,    // Durchschnitt für einzelne Lebensmittel-Ausgabe (z.B. Milch, Brot)
+  mobilitaet: 6,      // Durchschnitt für einzelne Mobilitäts-Ausgabe (z.B. Treibstoff)
+  versicherungen: 2,  // Durchschnitt für einzelne Versicherung
+  freizeit: 2,        // Durchschnitt für einzelne Freizeit-Ausgabe
+  gesundheit: 2,      // Durchschnitt für einzelne Gesundheits-Ausgabe
+  sonstiges: 2,       // Durchschnitt für einzelne Sonstige-Ausgabe
+};
+
+// Smart-Vorschläge basierend auf Produktnamen (case-insensitive)
+export const PRODUCT_WEIGHT_SUGGESTIONS: Record<string, number> = {
+  // Wohnen - große Positionen
+  'miete': 30,
+  'kreditrate': 30,
+  'hypothek': 30,
+  'strom': 8,
+  'gas': 8,
+  'heizung': 5,
+  'wasser': 2,
+  'müll': 1,
+  
+  // Lebensmittel
+  'wocheneinkauf': 15,
+  'einkauf': 10,
+  'milch': 3,
+  'brot': 2,
+  'fleisch': 3,
+  'gemüse': 4,
+  'obst': 4,
+  
+  // Mobilität
+  'treibstoff': 8,
+  'benzin': 8,
+  'diesel': 8,
+  'öffi': 3,
+  'ticket': 3,
+  'kfz': 4,
+  'auto': 4,
+  
+  // Versicherungen
+  'hausrat': 2,
+  'haftpflicht': 1,
+  'zusatzversicherung': 3,
+  
+  // Freizeit
+  'streaming': 2,
+  'netflix': 2,
+  'fitness': 2,
+  'gym': 2,
+  
+  // Gesundheit
+  'medikamente': 1,
+  'arzt': 2,
+  
+  // Sonstiges
+  'internet': 2,
+  'telefon': 2,
+  'kleidung': 3,
+};
 
 export const DEFAULT_PRODUCTS_AT: Omit<Product, 'id' | 'currentPrice' | 'history' | 'createdAt' | 'updatedAt'>[] = [
   // Wohnen

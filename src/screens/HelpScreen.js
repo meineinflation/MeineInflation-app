@@ -137,6 +137,97 @@ export default function HelpScreen() {
         </View>
       )}
 
+      <TouchableOpacity
+        style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
+        onPress={() => toggleSection('energie')}
+      >
+        <View style={styles.sectionHeaderContent}>
+          <Ionicons 
+            name="flash-outline" 
+            size={24} 
+            color="#FF6B6B" 
+            style={styles.sectionIcon}
+          />
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Warum Energie und Netzgebühren trennen?
+          </Text>
+        </View>
+        <Ionicons 
+          name={expandedSections.energie ? "chevron-up" : "chevron-down"} 
+          size={24} 
+          color={isDark ? '#999' : '#666'} 
+        />
+      </TouchableOpacity>
+
+      {expandedSections.energie && (
+        <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
+          <View style={styles.subsection}>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              In deiner persönlichen Inflationsberechnung lohnt es sich, Energie (Arbeitspreis) und Netzgebühren (Fixkosten) getrennt zu tracken – so siehst du genau, wo die Inflation "wehtut" und kannst gezielt sparen.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Unterschiedliche Einflüsse
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="ellipse" size={8} color="#FF6B6B" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Energie (z. B. kWh-Preis):</Text> Schwankt stark durch Marktpreise (z. B. +15-30%/Jahr bei Gas-Krise)
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="ellipse" size={8} color="#FF6B6B" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Netzgebühren:</Text> Reguliert (E-Control in AT), steigen langsamer (+5-10%/Jahr), machen aber 30-40% deiner Rechnung aus
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Präziser Score
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Getrennt erkennst du Trends (z. B. Energie +25% vs. Netz +8%) und bekommst Tipps (z. B. "Tarifwechsel für Energie spart 20%!").
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Beispiel (bei 200€ monatlicher Rechnung)
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="ellipse" size={8} color="#FF6B6B" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Energie:</Text> 50-60% (ca. 100€) – hoch volatil, Markt-abhängig.{'\n'}
+                  <Text style={styles.formula}>Tipp: Vergleiche Anbieter via Verivox</Text>
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="ellipse" size={8} color="#FF6B6B" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Netzgebühren:</Text> 30-40% (ca. 60€) – fix und reguliert.{'\n'}
+                  <Text style={styles.formula}>Tipp: Jährlich prüfen, oft unbemerkt</Text>
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
+            <Ionicons name="bulb" size={20} color="#FF9800" style={styles.tipIcon} />
+            <Text style={[styles.tipText, isDark && styles.textDark]}>
+              <Text style={styles.tipTitle}>In der App: </Text>
+              Trage sie aus deiner Rechnung separat ein (z. B. via Scan) – die Gewichtung passt sich auto an. So ist dein Score genauer als offizielle Zahlen!
+            </Text>
+          </View>
+        </View>
+      )}
+
       <View style={styles.footer}>
         <Text style={[styles.footerText, isDark && styles.textDark]}>
           Weitere Hilfethemen folgen in Kürze!

@@ -20,7 +20,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [priceInputs, setPriceInputs] = useState({});
   const [newProduct, setNewProduct] = useState({
     name: '',
-    unit: '',
+    unit: 'Monat',
+    frequency: 'monthly',
     price: '',
     weight: '',
     barcode: '',
@@ -55,6 +56,18 @@ export default function CategoryDetailScreen({ route, navigation }) {
     }
   }, [newProduct.name, categoryInfo.id]);
 
+  const convertToMonthlyPrice = (price, frequency) => {
+    switch (frequency) {
+      case 'quarterly':
+        return price / 3;
+      case 'yearly':
+        return price / 12;
+      case 'monthly':
+      default:
+        return price;
+    }
+  };
+
   const handleAddProduct = async () => {
     if (!newProduct.name || !newProduct.price || !newProduct.weight) {
       Alert.alert('Fehler', 'Bitte fülle alle Felder aus');
@@ -74,15 +87,17 @@ export default function CategoryDetailScreen({ route, navigation }) {
       return;
     }
 
+    const monthlyPrice = convertToMonthlyPrice(price, newProduct.frequency);
+
     const product = {
       id: Date.now().toString(),
       name: newProduct.name,
       category: categoryInfo.id,
-      unit: newProduct.unit || 'Monat',
-      startPrice: price,
-      currentPrice: price,
+      unit: 'Monat',
+      startPrice: monthlyPrice,
+      currentPrice: monthlyPrice,
       weight,
-      history: [{ price, date: new Date().toISOString() }],
+      history: [{ price: monthlyPrice, date: new Date().toISOString() }],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       ...(newProduct.barcode && { barcode: newProduct.barcode }),
@@ -90,7 +105,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
     try {
       await addProduct(product);
-      setNewProduct({ name: '', unit: '', price: '', weight: '', barcode: '' });
+      setNewProduct({ name: '', unit: 'Monat', frequency: 'monthly', price: '', weight: '', barcode: '' });
       setShowAddForm(false);
       await loadData();
     } catch (error) {
@@ -179,7 +194,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
     
     setNewProduct({
       name: scannedData.name || '',
-      unit: scannedData.unit || '',
+      unit: 'Monat',
+      frequency: 'monthly',
       price: '',
       weight: suggestedWeight.toString(),
       barcode: scannedData.barcode || '',
@@ -284,19 +300,72 @@ export default function CategoryDetailScreen({ route, navigation }) {
               onChangeText={(text) => setNewProduct({ ...newProduct, name: text })}
             />
             
-            <Text style={[styles.label, isDark && styles.textDark]}>Einheit</Text>
-            <TextInput
-              style={[styles.input, isDark && styles.inputDark]}
-              placeholder="z.B. Monat, Woche..."
-              placeholderTextColor={isDark ? '#666' : '#999'}
-              value={newProduct.unit}
-              onChangeText={(text) => setNewProduct({ ...newProduct, unit: text })}
-            />
+            <Text style={[styles.label, isDark && styles.textDark]}>Zahlungsfrequenz</Text>
+            <View style={styles.frequencyContainer}>
+              <TouchableOpacity
+                style={[
+                  styles.frequencyButton,
+                  newProduct.frequency === 'monthly' && styles.frequencyButtonActive,
+                  newProduct.frequency === 'monthly' && { backgroundColor: categoryInfo.color }
+                ]}
+                onPress={() => setNewProduct({ ...newProduct, frequency: 'monthly' })}
+              >
+                <Text style={[
+                  styles.frequencyButtonText,
+                  newProduct.frequency === 'monthly' && styles.frequencyButtonTextActive
+                ]}>
+                  Monatlich
+                </Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={[
+                  styles.frequencyButton,
+                  newProduct.frequency === 'quarterly' && styles.frequencyButtonActive,
+                  newProduct.frequency === 'quarterly' && { backgroundColor: categoryInfo.color }
+                ]}
+                onPress={() => setNewProduct({ ...newProduct, frequency: 'quarterly' })}
+              >
+                <Text style={[
+                  styles.frequencyButtonText,
+                  newProduct.frequency === 'quarterly' && styles.frequencyButtonTextActive
+                ]}>
+                  Vierteljährlich
+                </Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={[
+                  styles.frequencyButton,
+                  newProduct.frequency === 'yearly' && styles.frequencyButtonActive,
+                  newProduct.frequency === 'yearly' && { backgroundColor: categoryInfo.color }
+                ]}
+                onPress={() => setNewProduct({ ...newProduct, frequency: 'yearly' })}
+              >
+                <Text style={[
+                  styles.frequencyButtonText,
+                  newProduct.frequency === 'yearly' && styles.frequencyButtonTextActive
+                ]}>
+                  Jährlich
+                </Text>
+              </TouchableOpacity>
+            </View>
             
-            <Text style={[styles.label, isDark && styles.textDark]}>Preis (€)</Text>
+            <Text style={[styles.label, isDark && styles.textDark]}>
+              Preis (€)
+              {newProduct.frequency !== 'monthly' && (
+                <Text style={styles.conversionHint}>
+                  {' '}• Wird automatisch auf Monat umgerechnet
+                </Text>
+              )}
+            </Text>
             <TextInput
               style={[styles.input, isDark && styles.inputDark]}
-              placeholder="z.B. 3,49"
+              placeholder={
+                newProduct.frequency === 'monthly' ? 'z.B. 50' :
+                newProduct.frequency === 'quarterly' ? 'z.B. 150 (→ 50/Monat)' :
+                'z.B. 600 (→ 50/Monat)'
+              }
               placeholderTextColor={isDark ? '#666' : '#999'}
               keyboardType="decimal-pad"
               value={newProduct.price}
@@ -475,6 +544,34 @@ const styles = StyleSheet.create({
     backgroundColor: '#2a2a2a',
     color: '#e0e0e0',
   },
+  frequencyContainer: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 5,
+    marginBottom: 5,
+  },
+  frequencyButton: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    backgroundColor: '#fff',
+    alignItems: 'center',
+  },
+  frequencyButtonActive: {
+    borderColor: 'transparent',
+  },
+  frequencyButtonText: {
+    fontSize: 13,
+    color: '#666',
+    fontWeight: '500',
+  },
+  frequencyButtonTextActive: {
+    color: '#fff',
+    fontWeight: '600',
+  },
   priceInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -536,6 +633,11 @@ const styles = StyleSheet.create({
   },
   helpIcon: {
     padding: 2,
+  },
+  conversionHint: {
+    fontSize: 12,
+    color: '#999',
+    fontWeight: '400',
   },
   modalButtons: {
     flexDirection: 'row',

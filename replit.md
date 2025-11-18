@@ -15,7 +15,7 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Onboarding**: An optional dialog at first launch allows users to load approximately 20 realistic, country-specific example expenses.
 - **Dark Mode Support**: Automatic adaptation based on system settings using `useColorScheme()` and dynamic color palettes.
 - **Localization**: German language support via `i18n-js`.
-- **Input Handling**: German comma support for decimal input (e.g., "3,49" automatically converted to "3.49").
+- **Input Handling**: German comma support for decimal input (e.g., "3,49" automatically converted to "3.49"). Zahlungsfrequenz-Dropdown mit automatischer Umrechnung auf Monatsbasis (monatlich, vierteljährlich, jährlich).
 - **Visuals**: Simple line charts for price trends using Victory Native. Country selection in settings is a compact "AT | DE" format, with the active country highlighted.
 
 ### Technical Implementations

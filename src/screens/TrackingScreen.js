@@ -6,7 +6,7 @@ import { getProducts, addProduct, getSettings } from '../services/database';
 import { CATEGORIES, DEFAULT_PRODUCTS_AT, DEFAULT_PRODUCTS_DE } from '../types';
 import i18n from '../utils/i18n';
 
-export default function TrackingScreen({ navigation }) {
+export default function TrackingScreen({ navigation, route }) {
   const [productCounts, setProductCounts] = useState({});
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -100,7 +100,19 @@ export default function TrackingScreen({ navigation }) {
     useCallback(() => {
       loadData();
       checkOnboarding();
-    }, [])
+      
+      // Auto-navigate to category detail if openCategoryId is set (from Dashboard)
+      const openCategoryId = route.params?.openCategoryId;
+      if (openCategoryId) {
+        const category = CATEGORIES.find(cat => cat.id === openCategoryId);
+        if (category) {
+          // Clear the param first to avoid re-navigation
+          navigation.setParams({ openCategoryId: undefined });
+          // Navigate to detail
+          navigation.navigate('CategoryDetail', { category });
+        }
+      }
+    }, [route.params?.openCategoryId])
   );
 
   const handleCategoryPress = (category) => {

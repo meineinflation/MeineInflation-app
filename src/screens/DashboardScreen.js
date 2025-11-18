@@ -147,8 +147,8 @@ export default function DashboardScreen({ navigation }) {
                   key={item.category.id}
                   style={[styles.legendItem, isDark && styles.legendItemDark]}
                   onPress={() => navigation.navigate('Ausgaben', {
-                    screen: 'CategoryDetail',
-                    params: { category: item.category }
+                    screen: 'Categories',
+                    params: { openCategoryId: item.category.id }
                   })}
                 >
                   <View style={[styles.legendColor, { backgroundColor: item.category.color }]} />

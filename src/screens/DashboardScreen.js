@@ -184,7 +184,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#121212',
   },
   scoreContainer: {
-    padding: 30,
+    paddingTop: 60,
+    paddingBottom: 30,
+    paddingHorizontal: 30,
     alignItems: 'center',
     backgroundColor: '#fff',
     marginBottom: 20,

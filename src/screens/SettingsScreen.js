@@ -370,8 +370,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#1e1e1e',
   },
   settingLabel: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 17,
     color: '#333',
   },
   settingLabelContainer: {

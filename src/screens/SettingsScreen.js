@@ -149,57 +149,7 @@ export default function SettingsScreen({ navigation }) {
 
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
-      {/* Premium-Banner deaktiviert für Testphase */}
-      {/* {!settings.isPremium && (
-        <TouchableOpacity style={styles.premiumBanner} onPress={handleUpgrade}>
-          <Text style={styles.premiumBannerTitle}>🌟 {i18n.t('settings.upgradeToPremium')}</Text>
-          <Text style={styles.premiumBannerSubtitle}>{i18n.t('settings.pricePerYear')}</Text>
-        </TouchableOpacity>
-      )}
-
-      {settings.isPremium && (
-        <View style={[styles.premiumActive, isDark && styles.premiumActiveDark]}>
-          <Text style={styles.premiumActiveText}>✓ Premium Aktiv</Text>
-        </View>
-      )} */}
-
-      {/* Status-Bereich ausgeblendet für Testphase */}
-      {/* <View style={styles.section}>
-        <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-          {i18n.t('settings.account')}
-        </Text>
-        
-        <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
-          <Text style={[styles.settingLabel, isDark && styles.textDark]}>Status</Text>
-          <Text style={[styles.settingValue, isDark && styles.textDark]}>
-            {settings.isPremium ? 'Premium' : 'Kostenlos'}
-          </Text>
-        </View>
-      </View> */}
-
-      <TouchableOpacity 
-        style={[styles.helpButton, isDark && styles.helpButtonDark]}
-        onPress={() => navigation.navigate('Help')}
-      >
-        <View style={styles.helpButtonContent}>
-          <Ionicons name="help-circle" size={24} color="#FF6B6B" style={styles.helpIcon} />
-          <View style={styles.helpTextContainer}>
-            <Text style={[styles.helpButtonTitle, isDark && styles.textDark]}>
-              Hilfe & Tipps
-            </Text>
-            <Text style={[styles.helpButtonSubtitle, isDark && styles.textDarkMuted]}>
-              Alles über Gewichtung, Tracking & mehr
-            </Text>
-          </View>
-        </View>
-        <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
-      </TouchableOpacity>
-
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-          Einstellungen
-        </Text>
-        
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <Text style={[styles.settingLabel, isDark && styles.textDark]}>
             Land
@@ -243,10 +193,6 @@ export default function SettingsScreen({ navigation }) {
       </View>
 
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-          Daten
-        </Text>
-        
         <TouchableOpacity 
           style={[styles.exportButton, isDark && styles.exportButtonDark]}
           onPress={handleExportCSV}
@@ -259,6 +205,26 @@ export default function SettingsScreen({ navigation }) {
               </Text>
               <Text style={[styles.exportButtonSubtitle, isDark && styles.textDarkMuted]}>
                 Alle Ausgaben als Tabelle herunterladen
+              </Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.section}>
+        <TouchableOpacity 
+          style={[styles.helpButton, isDark && styles.helpButtonDark]}
+          onPress={() => navigation.navigate('Help')}
+        >
+          <View style={styles.helpButtonContent}>
+            <Ionicons name="help-circle" size={24} color="#FF6B6B" style={styles.helpIcon} />
+            <View style={styles.helpTextContainer}>
+              <Text style={[styles.helpButtonTitle, isDark && styles.textDark]}>
+                Hilfe & Tipps
+              </Text>
+              <Text style={[styles.helpButtonSubtitle, isDark && styles.textDarkMuted]}>
+                Alles über Gewichtung, Tracking & mehr
               </Text>
             </View>
           </View>
@@ -404,7 +370,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#1e1e1e',
   },
   settingLabel: {
-    fontSize: 16,
+    fontSize: 18,
+    fontWeight: '600',
     color: '#333',
   },
   settingLabelContainer: {
@@ -511,7 +478,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   helpButtonTitle: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '600',
     color: '#333',
     marginBottom: 2,
@@ -551,7 +518,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   exportButtonTitle: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '600',
     color: '#333',
     marginBottom: 2,

@@ -37,6 +37,7 @@ export interface InflationData {
   officialRate: number;
   lastUpdated: string;
   country: Country;
+  dataDate: string;
 }
 
 export interface UserSettings {

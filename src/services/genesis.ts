@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { saveOfficialInflation, getCachedInflation } from './inflationCache';
 
 const GENESIS_API_BASE = 'https://www-genesis.destatis.de/genesisWS/rest/2020';
 const CPI_TABLE = '61111-0004';
@@ -19,8 +20,9 @@ export const fetchGermanInflation = async (): Promise<number> => {
   const credentials = getCredentials();
   
   if (!credentials) {
-    console.warn('GENESIS credentials not found, using fallback German inflation rate (2.3%)');
-    return 2.3;
+    console.warn('GENESIS credentials not found, using cached data');
+    const cached = await getCachedInflation('DE');
+    return cached ? cached.value : 2.3;
   }
 
   try {
@@ -56,8 +58,9 @@ export const fetchGermanInflation = async (): Promise<number> => {
     });
 
     if (!response.ok) {
-      console.warn(`GENESIS API error: ${response.status}, using fallback`);
-      return 2.3;
+      console.warn(`GENESIS API error: ${response.status}, using cached data`);
+      const cached = await getCachedInflation('DE');
+      return cached ? cached.value : 2.3;
     }
 
     const data = await response.json();
@@ -74,6 +77,7 @@ export const fetchGermanInflation = async (): Promise<number> => {
             const valueStr = columns[1].replace(',', '.');
             const value = parseFloat(valueStr);
             if (!isNaN(value)) {
+              await saveOfficialInflation('DE', value);
               return value;
             }
           }
@@ -81,10 +85,12 @@ export const fetchGermanInflation = async (): Promise<number> => {
       }
     }
     
-    console.warn('Could not parse GENESIS data, using fallback');
-    return 2.3;
+    console.warn('Could not parse GENESIS data, using cached data');
+    const cached = await getCachedInflation('DE');
+    return cached ? cached.value : 2.3;
   } catch (error) {
-    console.warn('Could not fetch German inflation from GENESIS API, using fallback rate (2.3%)');
-    return 2.3;
+    console.warn('Could not fetch German inflation from GENESIS API, using cached data');
+    const cached = await getCachedInflation('DE');
+    return cached ? cached.value : 2.3;
   }
 };

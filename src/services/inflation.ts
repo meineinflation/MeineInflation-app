@@ -1,5 +1,6 @@
 import { Product, InflationData, Country } from '../types';
 import { fetchGermanInflation } from './genesis';
+import { saveOfficialInflation, getCachedInflation } from './inflationCache';
 
 const STATISTIK_AUSTRIA_API = 'https://www.statistik.at/json-cgi/JSONP.fcgi?service=STATISTIK&levels=1&reg_domaingroup=1000&node_id=1000';
 
@@ -25,20 +26,25 @@ export const fetchAustrianInflation = async (): Promise<number> => {
     
     const jsonMatch = text.match(/\{.*\}/);
     if (!jsonMatch) {
-      console.warn('Could not parse Statistik Austria response, using fallback');
-      return 4.0;
+      console.warn('Could not parse Statistik Austria response, using cached data');
+      const cached = await getCachedInflation('AT');
+      return cached ? cached.value : 4.0;
     }
     
     const data = JSON.parse(jsonMatch[0]);
     
     if (data && data.results && data.results[0] && data.results[0].value) {
-      return parseFloat(data.results[0].value);
+      const value = parseFloat(data.results[0].value);
+      await saveOfficialInflation('AT', value);
+      return value;
     }
     
-    return 4.0;
+    const cached = await getCachedInflation('AT');
+    return cached ? cached.value : 4.0;
   } catch (error) {
-    console.error('Error fetching Austrian inflation:', error);
-    return 4.0;
+    console.warn('Error fetching Austrian inflation, using cached data');
+    const cached = await getCachedInflation('AT');
+    return cached ? cached.value : 4.0;
   }
 };
 
@@ -54,11 +60,14 @@ export const getInflationData = async (products: Product[], country: Country): P
   const personalRate = calculatePersonalInflation(products);
   const officialRate = await fetchOfficialInflation(country);
   
+  const cached = await getCachedInflation(country);
+  
   return {
     personalRate,
     officialRate,
     lastUpdated: new Date().toISOString(),
     country,
+    dataDate: cached?.date || new Date().toISOString(),
   };
 };
 

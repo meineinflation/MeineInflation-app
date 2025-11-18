@@ -99,6 +99,11 @@ export default function DashboardScreen({ navigation }) {
         <Text style={[styles.officialRate, isDark && styles.textDark]}>
           Offiziell {country}: {inflationData ? `${inflationData.officialRate.toFixed(1)}%` : '—'}
         </Text>
+        {inflationData && inflationData.dataDate && (
+          <Text style={[styles.dataDate, isDark && styles.textDark]}>
+            Stand: {new Date(inflationData.dataDate).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+          </Text>
+        )}
         {inflationData && (
           <Text style={[styles.differenceText, isDark && styles.textDark]}>
             {inflationData.personalRate > inflationData.officialRate 
@@ -204,6 +209,12 @@ const styles = StyleSheet.create({
   officialRate: {
     fontSize: 16,
     color: '#999',
+  },
+  dataDate: {
+    fontSize: 13,
+    color: '#aaa',
+    marginTop: 4,
+    fontStyle: 'italic',
   },
   textDark: {
     color: '#e0e0e0',

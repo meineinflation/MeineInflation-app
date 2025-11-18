@@ -388,7 +388,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               <TouchableOpacity 
                 onPress={() => Alert.alert(
                   'Gewichtung',
-                  'Gewichtung = Dein Budget-Anteil! Z. B. Miete 30% (600€ von 2.000€ Ausgaben). Wir passen\'s auto an.',
+                  'Gewichtung = Dein Budget-Anteil! Z. B. Miete 30% (600€ von 2.000€ Ausgaben).\n\nNach 10 Preisaktualisierungen wird die Gewichtung automatisch angepasst.',
                   [{ text: 'OK' }]
                 )}
                 style={styles.helpIcon}

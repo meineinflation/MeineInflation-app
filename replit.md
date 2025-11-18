@@ -10,6 +10,7 @@ MeineInflation is a React Native Expo app designed to help users track their per
 
 ### UI/UX Decisions
 - **4-Tab Navigation**: Dashboard, Ausgaben (Expenses), Suche (Search), Einstellungen (Settings).
+- **Consistent Header Design**: All three main tabs (Ausgaben, Suche, Einstellungen) use Stack Navigators with native headers (white bar, centered title) for consistent UX.
 - **Category-based Navigation**: TrackingScreen features a 2-column grid of category tiles with icons, names, and badges indicating item counts.
 - **Stack Navigation**: Implemented for drill-down functionality (e.g., from category tiles to detailed category views).
 - **Onboarding**: An optional dialog at first launch allows users to load approximately 20 realistic, country-specific example expenses.
@@ -17,6 +18,7 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Localization**: German language support via `i18n-js`.
 - **Input Handling**: German comma support for decimal input (e.g., "3,49" automatically converted to "3.49"). Zahlungsfrequenz-Dropdown mit automatischer Umrechnung auf Monatsbasis (monatlich, vierteljährlich, jährlich).
 - **Visuals**: Simple line charts for price trends using Victory Native. Country selection in settings is a compact "AT | DE" format, with the active country highlighted.
+- **Modal UX**: All add/edit forms use scrollable modals (maxHeight: 85%) to ensure full content accessibility on all screen sizes, especially for complex forms like Energie category.
 
 ### Technical Implementations
 - **Core Technology**: React Native with Expo SDK (targeting iOS & Android via Expo Go).
@@ -39,7 +41,7 @@ MeineInflation is a React Native Expo app designed to help users track their per
 ### Feature Specifications
 - **7 Main Categories**: Wohnen (Housing), Lebensmittel (Food), Mobilität (Mobility), Versicherungen (Insurance), Freizeit & Bildung (Leisure & Education), Gesundheit (Health), Sonstiges (Other).
 - **Country Selection**: Users can choose between Austria (AT) and Germany (DE) in settings, which dictates the official inflation data source, default example expenses, and weight suggestions.
-- **Official Inflation Comparison**: Fetches official rates from Statistik Austria API for AT and Destatis GENESIS API for DE, with defined fallbacks for offline or API errors.
+- **Official Inflation Comparison**: Fetches official rates from Statistik Austria API for AT and Destatis GENESIS API for DE, with defined fallbacks for offline or API errors. Official inflation data is always displayed on Dashboard (even without user products), showing the app is current and functional from first launch.
 - **Sharing**: Basic text sharing functionality is included.
 - **CSV Export**: Users can export all their expense data as a CSV file from the Settings screen, including name, category, subcategory, start price, current price, weight, and creation date. The file can be shared via the system share dialog and opened in Excel or Google Sheets.
 - **Smart Weight Management**:

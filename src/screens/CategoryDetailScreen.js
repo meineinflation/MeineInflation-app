@@ -378,6 +378,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
           <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
             <Text style={[styles.modalTitle, isDark && styles.textDark]}>Neue Ausgabe</Text>
             
+            <ScrollView style={styles.modalScrollView} showsVerticalScrollIndicator={false}>
             <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
             <TextInput
               style={[styles.input, isDark && styles.inputDark]}
@@ -539,6 +540,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               value={newProduct.weight}
               onChangeText={(text) => setNewProduct({ ...newProduct, weight: text })}
             />
+            </ScrollView>
             
             <View style={styles.modalButtons}>
               <TouchableOpacity
@@ -837,9 +839,13 @@ const styles = StyleSheet.create({
     padding: 20,
     width: '90%',
     maxWidth: 400,
+    maxHeight: '85%',
   },
   modalContentDark: {
     backgroundColor: '#1e1e1e',
+  },
+  modalScrollView: {
+    maxHeight: '100%',
   },
   modalTitle: {
     fontSize: 20,

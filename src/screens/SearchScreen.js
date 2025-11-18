@@ -80,10 +80,6 @@ export default function SearchScreen() {
 
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
-      <Text style={[styles.title, isDark && styles.textDark]}>
-        {i18n.t('search.title')}
-      </Text>
-      
       <TextInput
         style={[styles.searchInput, isDark && styles.searchInputDark]}
         placeholder={i18n.t('search.placeholder')}

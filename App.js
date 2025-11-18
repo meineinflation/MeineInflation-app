@@ -107,6 +107,22 @@ export default function App() {
     );
   }
 
+  // Stack Navigator for Search
+  function SearchStack() {
+    return (
+      <Stack.Navigator>
+        <Stack.Screen 
+          name="SearchMain" 
+          component={SearchScreen}
+          options={{ 
+            title: 'Suche',
+            headerShown: true,
+          }}
+        />
+      </Stack.Navigator>
+    );
+  }
+
   // Stack Navigator for Settings
   function SettingsStack() {
     return (
@@ -167,7 +183,7 @@ export default function App() {
         />
         <Tab.Screen 
           name="Search" 
-          component={SearchScreen}
+          component={SearchStack}
           options={{ 
             title: 'Suche',
             tabBarLabel: 'Suche',

@@ -57,6 +57,14 @@ export const initDatabase = async (): Promise<void> => {
       // Column already exists, ignore error
     }
     
+    // Migration: Add subCategory column if it doesn't exist
+    try {
+      await db.execAsync(`ALTER TABLE products ADD COLUMN subCategory TEXT;`);
+      console.log('SubCategory column added successfully');
+    } catch (error) {
+      // Column already exists, ignore error
+    }
+    
     console.log('Database initialized successfully');
   } catch (error) {
     console.error('Error initializing database:', error);
@@ -74,6 +82,7 @@ export const getProducts = async (): Promise<Product[]> => {
       ...row,
       history: JSON.parse(row.history),
       updateCount: row.updateCount || 0,
+      subCategory: row.subCategory || undefined,
     }));
   } catch (error) {
     console.error('Error getting products:', error);
@@ -87,12 +96,13 @@ export const addProduct = async (product: Product): Promise<void> => {
   
   try {
     await db!.runAsync(
-      `INSERT INTO products (id, name, category, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode, updateCount)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO products (id, name, category, subCategory, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode, updateCount)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         product.id,
         product.name,
         product.category,
+        product.subCategory || null,
         product.unit,
         product.startPrice,
         product.currentPrice,
@@ -117,11 +127,12 @@ export const updateProduct = async (product: Product): Promise<void> => {
   try {
     await db!.runAsync(
       `UPDATE products 
-       SET name = ?, category = ?, unit = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?, updateCount = ?
+       SET name = ?, category = ?, subCategory = ?, unit = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?, updateCount = ?
        WHERE id = ?`,
       [
         product.name,
         product.category,
+        product.subCategory || null,
         product.unit,
         product.currentPrice,
         product.weight,

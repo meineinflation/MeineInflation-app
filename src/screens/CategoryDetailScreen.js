@@ -355,10 +355,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     <Text style={[styles.energyInfoTitle, isDark && styles.textDark]}>Vorauszahlungen & Abrechnung</Text>
                   </View>
                   <Text style={[styles.energyInfoText, isDark && styles.textDark]}>
-                    Trage monatlich deine Vorauszahlung ein. Bei der Jahresabrechnung nur die Differenz (Nach- oder Rückzahlung) eingeben!
+                    Trage monatlich deine Vorauszahlung ein. Bei der Jahresabrechnung aktualisiere den Preis basierend auf deinem tatsächlichen Verbrauch.
                   </Text>
                   <Text style={[styles.energyInfoExample, isDark && styles.textDark]}>
-                    Beispiel: 12× 50€ Vorauszahlung + 100€ Nachzahlung = 700€ Jahresverbrauch
+                    Beispiel: 700€ Jahresverbrauch ÷ 12 = 58€ neuer monatlicher Preis
                   </Text>
                 </View>
               </>

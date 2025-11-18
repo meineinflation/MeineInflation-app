@@ -381,7 +381,16 @@ export default function CategoryDetailScreen({ route, navigation }) {
             <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
             <TextInput
               style={[styles.input, isDark && styles.inputDark]}
-              placeholder="z.B. Miete, Treibstoff..."
+              placeholder={
+                categoryInfo.id === 'wohnen' ? 'z.B. Miete, Kreditrate...' :
+                categoryInfo.id === 'lebensmittel' ? 'z.B. Milch, Brot...' :
+                categoryInfo.id === 'mobilitaet' ? 'z.B. Treibstoff, Ticket...' :
+                categoryInfo.id === 'versicherungen' ? 'z.B. Krankenversicherung, KFZ...' :
+                categoryInfo.id === 'freizeit' ? 'z.B. Fitness, Netflix...' :
+                categoryInfo.id === 'gesundheit' ? 'z.B. Medikamente, Arzt...' :
+                categoryInfo.id === 'energie' ? 'z.B. Strom, Gas...' :
+                'z.B. Kleidung, Handy...'
+              }
               placeholderTextColor={isDark ? '#666' : '#999'}
               value={newProduct.name}
               onChangeText={(text) => setNewProduct({ ...newProduct, name: text })}

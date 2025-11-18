@@ -86,7 +86,11 @@ export default function App() {
   // Stack Navigator for Ausgaben
   function AusgabenStack() {
     return (
-      <Stack.Navigator>
+      <Stack.Navigator
+        screenOptions={{
+          headerBackTitleVisible: false,
+        }}
+      >
         <Stack.Screen 
           name="Categories" 
           component={TrackingScreen}
@@ -128,9 +132,7 @@ export default function App() {
     return (
       <Stack.Navigator
         screenOptions={{
-          headerBackTitleStyle: {
-            fontSize: 14,
-          },
+          headerBackTitleVisible: false,
         }}
       >
         <Stack.Screen 

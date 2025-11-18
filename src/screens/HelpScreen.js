@@ -45,7 +45,7 @@ export default function HelpScreen() {
       {expandedSections.gewichtung && (
         <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
           <View style={styles.subsection}>
-            <Text style={[styles.subsectionTitle, isDark && styles.textDark]}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
               Definition
             </Text>
             <Text style={[styles.text, isDark && styles.textDark]}>
@@ -55,7 +55,7 @@ export default function HelpScreen() {
           </View>
 
           <View style={styles.subsection}>
-            <Text style={[styles.subsectionTitle, isDark && styles.textDark]}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
               Warum?
             </Text>
             <Text style={[styles.text, isDark && styles.textDark]}>
@@ -65,39 +65,39 @@ export default function HelpScreen() {
           </View>
 
           <View style={styles.subsection}>
-            <Text style={[styles.subsectionTitle, isDark && styles.textDark]}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
               Beispiele (für AT-Haushalt)
             </Text>
             <View style={styles.examplesList}>
               <View style={styles.exampleItem}>
                 <Ionicons name="ellipse" size={8} color="#FF6B6B" style={styles.bullet} />
                 <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={styles.exampleProduct}>Milch:</Text> 3-5% (täglich, ~80-100€/Monat)
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Milch:</Text> 3-5% (täglich, ~80-100€/Monat)
                 </Text>
               </View>
               <View style={styles.exampleItem}>
                 <Ionicons name="ellipse" size={8} color="#FF6B6B" style={styles.bullet} />
                 <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={styles.exampleProduct}>Butter:</Text> 1-2% (wöchentlich, ~20-40€/Monat)
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Butter:</Text> 1-2% (wöchentlich, ~20-40€/Monat)
                 </Text>
               </View>
               <View style={styles.exampleItem}>
                 <Ionicons name="ellipse" size={8} color="#FF6B6B" style={styles.bullet} />
                 <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={styles.exampleProduct}>Strom:</Text> 8-12% (Rechnung, 150€/Monat)
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Strom:</Text> 8-12% (Rechnung, 150€/Monat)
                 </Text>
               </View>
               <View style={styles.exampleItem}>
                 <Ionicons name="ellipse" size={8} color="#FF6B6B" style={styles.bullet} />
                 <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={styles.exampleProduct}>Benzin:</Text> 5-7% (Tank, 80€/Woche)
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Benzin:</Text> 5-7% (Tank, 80€/Woche)
                 </Text>
               </View>
             </View>
           </View>
 
           <View style={styles.subsection}>
-            <Text style={[styles.subsectionTitle, isDark && styles.textDark]}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
               Wie funktioniert's in der App?
             </Text>
             <View style={styles.stepsList}>
@@ -106,7 +106,7 @@ export default function HelpScreen() {
                   <Text style={styles.stepNumberText}>1</Text>
                 </View>
                 <View style={styles.stepContent}>
-                  <Text style={[styles.stepTitle, isDark && styles.textDark]}>Initial</Text>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Initial</Text>
                   <Text style={[styles.text, isDark && styles.textDark]}>
                     Schätze grob (Vorschlag: 5% für Milch) oder "Auto" (basierend auf AT-Durchschnitt)
                   </Text>
@@ -118,7 +118,7 @@ export default function HelpScreen() {
                   <Text style={styles.stepNumberText}>2</Text>
                 </View>
                 <View style={styles.stepContent}>
-                  <Text style={[styles.stepTitle, isDark && styles.textDark]}>Dynamisch</Text>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Dynamisch</Text>
                   <Text style={[styles.text, isDark && styles.textDark]}>
                     Passt sich an nach 10 Trackings (z. B. "Milch jetzt 6% – Notification!")
                   </Text>
@@ -217,6 +217,9 @@ const styles = StyleSheet.create({
     color: '#333',
     marginBottom: 8,
   },
+  subsectionTitleDark: {
+    color: '#e0e0e0',
+  },
   text: {
     fontSize: 15,
     color: '#666',
@@ -250,6 +253,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#333',
   },
+  exampleProductDark: {
+    color: '#e0e0e0',
+  },
   stepsList: {
     marginTop: 8,
   },
@@ -280,6 +286,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#333',
     marginBottom: 4,
+  },
+  stepTitleDark: {
+    color: '#e0e0e0',
   },
   tipBox: {
     flexDirection: 'row',

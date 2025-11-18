@@ -69,6 +69,62 @@ export default function CategoryDetailScreen({ route, navigation }) {
     }
   };
 
+  // Parse price input: supports absolute ("55"), differential ("+10", "-5")
+  const parsePriceInput = (input, currentPrice) => {
+    if (!input || typeof input !== 'string') {
+      return { valid: false, error: 'Keine Eingabe' };
+    }
+
+    const trimmed = input.trim().replace(',', '.');
+    
+    // Check for differential input (+/-)
+    const isDifferential = /^[+-]/.test(trimmed);
+    
+    // Strict validation: must be a valid number with optional +/- prefix
+    const validNumberPattern = /^[+-]?\d+(\.\d+)?$/;
+    if (!validNumberPattern.test(trimmed)) {
+      return { 
+        valid: false, 
+        error: 'Ungültige Eingabe. Nutze nur Zahlen (z.B. 55, +10, -5)'
+      };
+    }
+    
+    if (isDifferential) {
+      // Parse as differential
+      const delta = parseFloat(trimmed);
+      if (isNaN(delta)) {
+        return { valid: false, error: 'Ungültige Differenz (z.B. +10 oder -5)' };
+      }
+      
+      const newPrice = currentPrice + delta;
+      
+      if (newPrice <= 0) {
+        return { valid: false, error: `Ergebnis wäre ${newPrice.toFixed(2)}€ - Preis muss positiv bleiben` };
+      }
+      
+      return { 
+        valid: true, 
+        price: newPrice, 
+        isDifferential: true,
+        delta,
+        rawInput: input.trim()
+      };
+    } else {
+      // Parse as absolute price
+      const price = parseFloat(trimmed);
+      if (isNaN(price) || price <= 0) {
+        return { valid: false, error: 'Bitte gib einen gültigen Preis ein (z.B. 55 oder +10)' };
+      }
+      
+      return { 
+        valid: true, 
+        price, 
+        isDifferential: false,
+        rawInput: input.trim()
+      };
+    }
+  };
+
   const handleAddProduct = async () => {
     if (!newProduct.name || !newProduct.price || !newProduct.weight) {
       Alert.alert('Fehler', 'Bitte fülle alle Felder aus');
@@ -129,13 +185,15 @@ export default function CategoryDetailScreen({ route, navigation }) {
     }
   };
 
-  const handleUpdatePrice = async (product, newPrice) => {
-    const price = parseFloat(newPrice.replace(',', '.'));
-    if (isNaN(price) || price <= 0) {
-      Alert.alert('Fehler', 'Bitte gib einen gültigen Preis ein');
+  const handleUpdatePrice = async (product, newPriceInput) => {
+    const parseResult = parsePriceInput(newPriceInput, product.currentPrice);
+    
+    if (!parseResult.valid) {
+      Alert.alert('Fehler', parseResult.error);
       return;
     }
 
+    const { price, isDifferential, delta } = parseResult;
     const newUpdateCount = (product.updateCount || 0) + 1;
     
     const updated = {
@@ -162,7 +220,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
           [{ text: 'Super!' }]
         );
       } else {
-        Alert.alert('Erfolg', `Preis für ${product.name} aktualisiert!`);
+        const message = isDifferential 
+          ? `Preis für ${product.name} ${delta > 0 ? 'erhöht' : 'gesenkt'} (${delta > 0 ? '+' : ''}${delta.toFixed(2)}€ → ${price.toFixed(2)}€)`
+          : `Preis für ${product.name} aktualisiert auf ${price.toFixed(2)}€`;
+        Alert.alert('Erfolg', message);
       }
     } catch (error) {
       console.error('Error updating product:', error);
@@ -287,21 +348,26 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 Aktuell: €{product.currentPrice.toFixed(2)}
               </Text>
             </View>
-            <View style={styles.priceInputRow}>
-              <TextInput
-                style={[styles.priceInput, isDark && styles.inputDark]}
-                placeholder="Neuer Preis..."
-                placeholderTextColor={isDark ? '#666' : '#999'}
-                keyboardType="decimal-pad"
-                value={priceInputs[product.id] || ''}
-                onChangeText={(text) => setPriceInputs({ ...priceInputs, [product.id]: text })}
-              />
-              <TouchableOpacity
-                style={styles.confirmButton}
-                onPress={() => handleUpdatePrice(product, priceInputs[product.id])}
-              >
-                <Text style={styles.confirmButtonText}>✓</Text>
-              </TouchableOpacity>
+            <View style={styles.priceUpdateContainer}>
+              <Text style={[styles.priceUpdateHint, isDark && styles.textDark]}>
+                z.B. 55 oder +10 / -5
+              </Text>
+              <View style={styles.priceInputRow}>
+                <TextInput
+                  style={[styles.priceInput, isDark && styles.inputDark]}
+                  placeholder="Neuer Preis..."
+                  placeholderTextColor={isDark ? '#666' : '#999'}
+                  keyboardType="decimal-pad"
+                  value={priceInputs[product.id] || ''}
+                  onChangeText={(text) => setPriceInputs({ ...priceInputs, [product.id]: text })}
+                />
+                <TouchableOpacity
+                  style={styles.confirmButton}
+                  onPress={() => handleUpdatePrice(product, priceInputs[product.id])}
+                >
+                  <Text style={styles.confirmButtonText}>✓</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         ))}
@@ -714,10 +780,18 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     lineHeight: 16,
   },
+  priceUpdateContainer: {
+    marginTop: 8,
+  },
+  priceUpdateHint: {
+    fontSize: 11,
+    color: '#888',
+    marginBottom: 4,
+    fontStyle: 'italic',
+  },
   priceInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 5,
   },
   priceInput: {
     flex: 1,

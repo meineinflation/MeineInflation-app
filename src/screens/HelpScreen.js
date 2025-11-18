@@ -163,7 +163,7 @@ export default function HelpScreen() {
         <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
           <View style={styles.subsection}>
             <Text style={[styles.text, isDark && styles.textDark]}>
-              In deiner persönlichen Inflationsberechnung lohnt es sich, Energie (Arbeitspreis) und Netzgebühren getrennt zu tracken – so siehst du genau, wo die Inflation "wehtut" und kannst gezielt sparen.
+              In deiner persönlichen Inflationsberechnung lohnt es sich, Energie und Netzgebühren getrennt zu tracken – so siehst du genau, wo die Inflation "wehtut" und kannst gezielt sparen.
             </Text>
           </View>
 

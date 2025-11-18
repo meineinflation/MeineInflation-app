@@ -73,8 +73,8 @@ export const CATEGORY_DEFAULT_WEIGHTS: Record<Category, number> = {
 
 // Energie-Sub-Kategorien mit Details
 export const ENERGY_SUBCATEGORIES = [
-  { id: 'strom' as EnergySubCategory, name: 'Strom (Arbeitspreis)', defaultWeight: 9 },
-  { id: 'gas' as EnergySubCategory, name: 'Gas (Arbeitspreis)', defaultWeight: 7 },
+  { id: 'strom' as EnergySubCategory, name: 'Strom', defaultWeight: 9 },
+  { id: 'gas' as EnergySubCategory, name: 'Gas', defaultWeight: 7 },
   { id: 'netzgebuehren' as EnergySubCategory, name: 'Netzgebühren', defaultWeight: 4 },
 ];
 

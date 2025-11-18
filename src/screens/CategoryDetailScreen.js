@@ -306,60 +306,64 @@ export default function CategoryDetailScreen({ route, navigation }) {
               onChangeText={(text) => setNewProduct({ ...newProduct, name: text })}
             />
             
-            <Text style={[styles.label, isDark && styles.textDark]}>Zahlungsfrequenz</Text>
-            <View style={styles.frequencyContainer}>
-              <TouchableOpacity
-                style={[
-                  styles.frequencyButton,
-                  newProduct.frequency === 'monthly' && styles.frequencyButtonActive,
-                  newProduct.frequency === 'monthly' && { backgroundColor: categoryInfo.color }
-                ]}
-                onPress={() => setNewProduct({ ...newProduct, frequency: 'monthly' })}
-              >
-                <Text style={[
-                  styles.frequencyButtonText,
-                  newProduct.frequency === 'monthly' && styles.frequencyButtonTextActive
-                ]}>
-                  Monatlich
-                </Text>
-              </TouchableOpacity>
-              
-              <TouchableOpacity
-                style={[
-                  styles.frequencyButton,
-                  newProduct.frequency === 'quarterly' && styles.frequencyButtonActive,
-                  newProduct.frequency === 'quarterly' && { backgroundColor: categoryInfo.color }
-                ]}
-                onPress={() => setNewProduct({ ...newProduct, frequency: 'quarterly' })}
-              >
-                <Text style={[
-                  styles.frequencyButtonText,
-                  newProduct.frequency === 'quarterly' && styles.frequencyButtonTextActive
-                ]}>
-                  Vierteljährlich
-                </Text>
-              </TouchableOpacity>
-              
-              <TouchableOpacity
-                style={[
-                  styles.frequencyButton,
-                  newProduct.frequency === 'yearly' && styles.frequencyButtonActive,
-                  newProduct.frequency === 'yearly' && { backgroundColor: categoryInfo.color }
-                ]}
-                onPress={() => setNewProduct({ ...newProduct, frequency: 'yearly' })}
-              >
-                <Text style={[
-                  styles.frequencyButtonText,
-                  newProduct.frequency === 'yearly' && styles.frequencyButtonTextActive
-                ]}>
-                  Jährlich
-                </Text>
-              </TouchableOpacity>
-            </View>
+            {categoryInfo.id !== 'lebensmittel' && (
+              <>
+                <Text style={[styles.label, isDark && styles.textDark]}>Zahlungsfrequenz</Text>
+                <View style={styles.frequencyContainer}>
+                  <TouchableOpacity
+                    style={[
+                      styles.frequencyButton,
+                      newProduct.frequency === 'monthly' && styles.frequencyButtonActive,
+                      newProduct.frequency === 'monthly' && { backgroundColor: categoryInfo.color }
+                    ]}
+                    onPress={() => setNewProduct({ ...newProduct, frequency: 'monthly' })}
+                  >
+                    <Text style={[
+                      styles.frequencyButtonText,
+                      newProduct.frequency === 'monthly' && styles.frequencyButtonTextActive
+                    ]}>
+                      Monatlich
+                    </Text>
+                  </TouchableOpacity>
+                  
+                  <TouchableOpacity
+                    style={[
+                      styles.frequencyButton,
+                      newProduct.frequency === 'quarterly' && styles.frequencyButtonActive,
+                      newProduct.frequency === 'quarterly' && { backgroundColor: categoryInfo.color }
+                    ]}
+                    onPress={() => setNewProduct({ ...newProduct, frequency: 'quarterly' })}
+                  >
+                    <Text style={[
+                      styles.frequencyButtonText,
+                      newProduct.frequency === 'quarterly' && styles.frequencyButtonTextActive
+                    ]}>
+                      Vierteljährlich
+                    </Text>
+                  </TouchableOpacity>
+                  
+                  <TouchableOpacity
+                    style={[
+                      styles.frequencyButton,
+                      newProduct.frequency === 'yearly' && styles.frequencyButtonActive,
+                      newProduct.frequency === 'yearly' && { backgroundColor: categoryInfo.color }
+                    ]}
+                    onPress={() => setNewProduct({ ...newProduct, frequency: 'yearly' })}
+                  >
+                    <Text style={[
+                      styles.frequencyButtonText,
+                      newProduct.frequency === 'yearly' && styles.frequencyButtonTextActive
+                    ]}>
+                      Jährlich
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
             
             <Text style={[styles.label, isDark && styles.textDark]}>
               Preis (€)
-              {newProduct.frequency !== 'monthly' && (
+              {categoryInfo.id !== 'lebensmittel' && newProduct.frequency !== 'monthly' && (
                 <Text style={styles.conversionHint}>
                   {' '}• Wird automatisch auf Monat umgerechnet
                 </Text>
@@ -368,6 +372,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
             <TextInput
               style={[styles.input, isDark && styles.inputDark]}
               placeholder={
+                categoryInfo.id === 'lebensmittel' ? 'z.B. 3,99' :
                 newProduct.frequency === 'monthly' ? 'z.B. 50' :
                 newProduct.frequency === 'quarterly' ? 'z.B. 150 (→ 50/Monat)' :
                 'z.B. 600 (→ 50/Monat)'

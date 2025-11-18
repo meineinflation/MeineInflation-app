@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme } 
 import { Ionicons } from '@expo/vector-icons';
 
 export default function HelpScreen() {
-  const [expandedSections, setExpandedSections] = useState({ gewichtung: true });
+  const [expandedSections, setExpandedSections] = useState({});
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 

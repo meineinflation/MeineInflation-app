@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, useColorScheme, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { getProducts, updateProduct } from '../services/database';
 import { CATEGORIES } from '../types';
 import i18n from '../utils/i18n';
@@ -128,19 +129,28 @@ export default function SearchScreen() {
               const safeCurrentPrice = Number.isFinite(currentPrice) ? currentPrice : 0;
               
               // Get category info
-              const categoryInfo = CATEGORIES.find(c => c.id === product.category) || { icon: '📦', name: 'Sonstiges' };
+              const categoryInfo = CATEGORIES.find(c => c.id === product.category) || { iconName: 'cube', name: 'Sonstiges', color: '#607D8B' };
               
               return (
                 <View key={product.id} style={[styles.productCard, isDark && styles.productCardDark]}>
                   <View style={styles.productHeader}>
                     <View style={styles.productNameRow}>
-                      <Text style={styles.categoryBadge}>{categoryInfo.icon}</Text>
+                      <View style={[styles.categoryIconWrapper, { backgroundColor: categoryInfo.color + '20' }]}>
+                        <Ionicons 
+                          name={categoryInfo.iconName} 
+                          size={16} 
+                          color={categoryInfo.color} 
+                        />
+                      </View>
                       <Text style={[styles.productName, isDark && styles.textDark]}>{product.name || 'Unbenannt'}</Text>
                     </View>
                     {product.barcode && (
-                      <Text style={[styles.barcodeLabel, isDark && styles.textDark]}>
-                        📦 {product.barcode}
-                      </Text>
+                      <View style={styles.barcodeRow}>
+                        <Ionicons name="barcode-outline" size={14} color={isDark ? '#999' : '#666'} />
+                        <Text style={[styles.barcodeLabel, isDark && styles.textDark]}>
+                          {product.barcode}
+                        </Text>
+                      </View>
                     )}
                   </View>
                   <Text style={[styles.categoryLabel, isDark && styles.textDark]}>
@@ -280,8 +290,12 @@ const styles = StyleSheet.create({
     gap: 8,
     flex: 1,
   },
-  categoryBadge: {
-    fontSize: 20,
+  categoryIconWrapper: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   productName: {
     fontSize: 18,
@@ -294,10 +308,14 @@ const styles = StyleSheet.create({
     color: '#999',
     marginBottom: 4,
   },
+  barcodeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   barcodeLabel: {
     fontSize: 12,
     color: '#666',
-    marginLeft: 10,
   },
   productDetails: {
     fontSize: 14,

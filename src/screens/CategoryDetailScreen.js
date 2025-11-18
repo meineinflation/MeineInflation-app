@@ -216,7 +216,13 @@ export default function CategoryDetailScreen({ route, navigation }) {
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
       <View style={styles.header}>
-        <Text style={styles.categoryIcon}>{categoryInfo.icon}</Text>
+        <View style={[styles.categoryIconContainer, { backgroundColor: categoryInfo.color + '20' }]}>
+          <Ionicons 
+            name={categoryInfo.iconName} 
+            size={40} 
+            color={categoryInfo.color} 
+          />
+        </View>
         <Text style={[styles.categoryTitle, isDark && styles.textDark]}>
           {categoryInfo.name}
         </Text>
@@ -443,9 +449,13 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 10,
   },
-  categoryIcon: {
-    fontSize: 60,
-    marginBottom: 10,
+  categoryIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 15,
   },
   categoryTitle: {
     fontSize: 24,

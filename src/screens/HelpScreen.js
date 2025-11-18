@@ -343,6 +343,116 @@ export default function HelpScreen() {
         </View>
       )}
 
+      <TouchableOpacity
+        style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
+        onPress={() => toggleSection('datenschutz')}
+      >
+        <View style={styles.sectionHeaderContent}>
+          <Ionicons 
+            name="shield-checkmark-outline" 
+            size={24} 
+            color="#FF6B6B" 
+            style={styles.sectionIcon}
+          />
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Datenschutz & Privatsphäre
+          </Text>
+        </View>
+        <Ionicons 
+          name={expandedSections.datenschutz ? "chevron-up" : "chevron-down"} 
+          size={24} 
+          color={isDark ? '#999' : '#666'} 
+        />
+      </TouchableOpacity>
+
+      {expandedSections.datenschutz && (
+        <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Alle Daten bleiben auf deinem Gerät
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Meine Inflation speichert <Text style={styles.highlight}>alle persönlichen Daten ausschließlich lokal</Text> auf deinem Smartphone. Es gibt keine Cloud-Speicherung, keine Nutzer-Accounts und keine Datenübertragung an Server.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Was wird lokal gespeichert?
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Ausgaben & Preise:</Text> Alle Produkte, Kategorien, Preisverlauf
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Gewichtungen:</Text> Automatische und manuelle Budget-Anteile
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Einstellungen:</Text> Land (AT/DE), Benachrichtigungen, Onboarding-Status
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Gecachte Daten:</Text> Letzte offizielle Inflationsraten (für Offline-Nutzung)
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Externe Verbindungen (ohne persönliche Daten)
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="cloud-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Offizielle Inflation:</Text> Abruf von Statistik Austria / Destatis (nur öffentliche Zahlen, keine deiner Daten)
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="barcode-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Barcode-Scanner:</Text> OpenFoodFacts-Abfrage (nur Barcode-Nummer, keine Preise)
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="notifications-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Push-Token:</Text> Expo Notifications (nur für lokale Erinnerungen, keine Inhalte)
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Offline-Funktionalität
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Die App funktioniert <Text style={styles.highlight}>komplett offline</Text>. Nur beim Abrufen der aktuellen offiziellen Inflationsraten ist eine Internetverbindung nötig – alle deine Ausgaben und Berechnungen bleiben davon unberührt.
+            </Text>
+          </View>
+
+          <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
+            <Ionicons name="information-circle" size={20} color="#2196F3" style={styles.tipIcon} />
+            <Text style={[styles.tipText, isDark && styles.textDark]}>
+              <Text style={styles.tipTitle}>Datenschutz by Design: </Text>
+              Keine Registrierung, keine Cloud, keine Weitergabe. Deine Finanzen bleiben privat.
+            </Text>
+          </View>
+        </View>
+      )}
+
       <View style={styles.footer}>
         <Text style={[styles.footerText, isDark && styles.textDark]}>
           Weitere Hilfethemen folgen in Kürze!

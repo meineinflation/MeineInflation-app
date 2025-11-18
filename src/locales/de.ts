@@ -15,7 +15,7 @@ export default {
   },
   dashboard: {
     title: 'Dashboard',
-    yourInflation: 'Deine Inflation',
+    yourInflation: 'Meine Inflation',
     officialRate: 'Offizielle AT-Rate',
     comparison: 'Vergleich',
     higherThanOfficial: 'Höher als offiziell um',

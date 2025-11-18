@@ -348,6 +348,19 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     </TouchableOpacity>
                   ))}
                 </View>
+                
+                <View style={[styles.energyInfoBox, isDark && styles.energyInfoBoxDark]}>
+                  <View style={styles.energyInfoHeader}>
+                    <Ionicons name="information-circle" size={20} color={categoryInfo.color} />
+                    <Text style={[styles.energyInfoTitle, isDark && styles.textDark]}>Vorauszahlungen & Abrechnung</Text>
+                  </View>
+                  <Text style={[styles.energyInfoText, isDark && styles.textDark]}>
+                    Trage monatlich deine Vorauszahlung ein. Bei der Jahresabrechnung nur die Differenz (Nach- oder Rückzahlung) eingeben!
+                  </Text>
+                  <Text style={[styles.energyInfoExample, isDark && styles.textDark]}>
+                    Beispiel: 12× 50€ Vorauszahlung + 100€ Nachzahlung = 700€ Jahresverbrauch
+                  </Text>
+                </View>
               </>
             )}
             
@@ -664,6 +677,42 @@ const styles = StyleSheet.create({
   energyTypeButtonTextActive: {
     color: '#fff',
     fontWeight: '600',
+  },
+  energyInfoBox: {
+    backgroundColor: '#f0f8ff',
+    borderRadius: 8,
+    padding: 12,
+    marginTop: 8,
+    marginBottom: 8,
+    borderLeftWidth: 3,
+    borderLeftColor: '#FFC107',
+  },
+  energyInfoBoxDark: {
+    backgroundColor: '#1a2a3a',
+    borderLeftColor: '#FFC107',
+  },
+  energyInfoHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 6,
+  },
+  energyInfoTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#333',
+  },
+  energyInfoText: {
+    fontSize: 13,
+    color: '#555',
+    lineHeight: 18,
+    marginBottom: 6,
+  },
+  energyInfoExample: {
+    fontSize: 12,
+    color: '#777',
+    fontStyle: 'italic',
+    lineHeight: 16,
   },
   priceInputRow: {
     flexDirection: 'row',

@@ -25,10 +25,11 @@ export default function DashboardScreen({ navigation }) {
       const prods = await getProducts();
       setProducts(prods);
       
+      // Always fetch inflation data (even without products, to show official rate)
+      const data = await getInflationData(prods, settings.country);
+      setInflationData(data);
+      
       if (prods.length > 0) {
-        const data = await getInflationData(prods, settings.country);
-        setInflationData(data);
-        
         // Calculate category breakdown
         const catData = CATEGORIES.map(cat => {
           const categoryProducts = prods.filter(p => p.category === cat.id);
@@ -91,10 +92,10 @@ export default function DashboardScreen({ navigation }) {
         <Text 
           style={[
             styles.scoreValue, 
-            { color: inflationData ? getInflationColor(inflationData.personalRate) : '#999' }
+            { color: inflationData && products.length > 0 ? getInflationColor(inflationData.personalRate) : '#999' }
           ]}
         >
-          {inflationData ? `${inflationData.personalRate.toFixed(1)}%` : '—'}
+          {inflationData && products.length > 0 ? `${inflationData.personalRate.toFixed(1)}%` : '—'}
         </Text>
         <Text style={[styles.officialRate, isDark && styles.textDark]}>
           Offiziell {country}: {inflationData ? `${inflationData.officialRate.toFixed(1)}%` : '—'}
@@ -104,7 +105,7 @@ export default function DashboardScreen({ navigation }) {
             Stand: {new Date(inflationData.dataDate).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
           </Text>
         )}
-        {inflationData && (
+        {inflationData && products.length > 0 && (
           <Text style={[styles.differenceText, isDark && styles.textDark]}>
             {inflationData.personalRate > inflationData.officialRate 
               ? `${i18n.t('dashboard.higherThanOfficial')} ${(inflationData.personalRate - inflationData.officialRate).toFixed(1)}%`

@@ -439,7 +439,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               </>
             )}
             
-            {categoryInfo.id !== 'lebensmittel' && (
+            {categoryInfo.id !== 'lebensmittel' && categoryInfo.id !== 'gesundheit' && (
               <>
                 <Text style={[styles.label, isDark && styles.textDark]}>Zahlungsfrequenz</Text>
                 <View style={styles.frequencyContainer}>
@@ -498,7 +498,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
             
             <Text style={[styles.label, isDark && styles.textDark]}>
               Preis (€)
-              {categoryInfo.id !== 'lebensmittel' && newProduct.frequency !== 'monthly' && (
+              {categoryInfo.id !== 'lebensmittel' && categoryInfo.id !== 'gesundheit' && newProduct.frequency !== 'monthly' && (
                 <Text style={styles.conversionHint}>
                   {' '}• Wird automatisch auf Monat umgerechnet
                 </Text>
@@ -507,7 +507,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
             <TextInput
               style={[styles.input, isDark && styles.inputDark]}
               placeholder={
-                categoryInfo.id === 'lebensmittel' ? 'z.B. 3,99' :
+                categoryInfo.id === 'lebensmittel' || categoryInfo.id === 'gesundheit' ? 'z.B. 15' :
                 newProduct.frequency === 'monthly' ? 'z.B. 50' :
                 newProduct.frequency === 'quarterly' ? 'z.B. 150 (→ 50/Monat)' :
                 'z.B. 600 (→ 50/Monat)'

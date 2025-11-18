@@ -84,7 +84,7 @@ export const fetchGermanInflation = async (): Promise<number> => {
     console.warn('Could not parse GENESIS data, using fallback');
     return 2.3;
   } catch (error) {
-    console.error('Error fetching German inflation from GENESIS:', error);
+    console.warn('Could not fetch German inflation from GENESIS API, using fallback rate (2.3%)');
     return 2.3;
   }
 };

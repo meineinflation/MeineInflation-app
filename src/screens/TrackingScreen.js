@@ -72,7 +72,7 @@ export default function TrackingScreen({ navigation, route }) {
       // Show onboarding only if user hasn't seen it AND has no products
       if (!hasSeenOnboarding && prods.length === 0) {
         Alert.alert(
-          'Willkommen! 👋',
+          'Willkommen!',
           'Möchtest du mit Beispiel-Ausgaben starten, um die App kennenzulernen?\n\nDu kannst sie später jederzeit bearbeiten oder löschen.',
           [
             {

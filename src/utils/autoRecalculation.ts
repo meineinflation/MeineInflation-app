@@ -100,7 +100,7 @@ async function sendRecalculationNotification(changes: { productName: string; old
     
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: 'Gewichtungen aktualisiert! ✨',
+        title: 'Gewichtungen aktualisiert!',
         body: `${topChange.productName} jetzt ${topChange.newWeight}% (vorher ${topChange.oldWeight}%)`,
         data: { changes },
       },

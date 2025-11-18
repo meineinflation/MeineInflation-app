@@ -142,7 +142,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       if (recalcResult.recalculated && recalcResult.changes.length > 0) {
         const topChange = recalcResult.changes[0];
         Alert.alert(
-          '✨ Gewichtungen aktualisiert!',
+          'Gewichtungen aktualisiert!',
           `Basierend auf deinen letzten 10 Updates haben wir die Gewichtungen angepasst.\n\n${topChange.productName}: ${topChange.oldWeight}% → ${topChange.newWeight}%`,
           [{ text: 'Super!' }]
         );

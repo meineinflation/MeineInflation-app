@@ -152,7 +152,7 @@ export default function DashboardScreen({ navigation }) {
                     params: { openCategoryId: item.category.id }
                   })}
                 >
-                  <View style={[styles.legendIconWrapper]}>
+                  <View style={[styles.legendIconWrapper, { backgroundColor: item.category.color + '20' }]}>
                     <Ionicons 
                       name={item.category.iconName} 
                       size={20} 
@@ -306,7 +306,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#f5f5f5',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,

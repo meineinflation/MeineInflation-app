@@ -76,7 +76,7 @@ export default function SettingsScreen() {
   const handleUpgrade = () => {
     Alert.alert(
       i18n.t('settings.upgradeToPremium'),
-      `Premium Features:\n\n✓ ${i18n.t('settings.unlimitedProducts')}\n✓ ${i18n.t('settings.barcodeScanner')}\n✓ ${i18n.t('settings.advancedCharts')}\n✓ ${i18n.t('settings.exportPDF')}\n✓ ${i18n.t('settings.personalizedTips')}\n\n${i18n.t('settings.pricePerYear')}`,
+      `Premium Features:\n\n• ${i18n.t('settings.unlimitedProducts')}\n• ${i18n.t('settings.barcodeScanner')}\n• ${i18n.t('settings.advancedCharts')}\n• ${i18n.t('settings.exportPDF')}\n• ${i18n.t('settings.personalizedTips')}\n\n${i18n.t('settings.pricePerYear')}`,
       [
         { text: i18n.t('common.cancel'), style: 'cancel' },
         { 

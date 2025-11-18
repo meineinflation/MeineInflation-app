@@ -59,7 +59,7 @@ export const scheduleMonthlyNotification = async (): Promise<string | null> => {
 
     const notificationId = await Notifications.scheduleNotificationAsync({
       content: {
-        title: 'Zeit für dein Inflation-Update! 📊',
+        title: 'Zeit für dein Inflation-Update!',
         body: 'Aktualisiere deine Produktpreise für diesen Monat.',
         data: { type: 'monthly-reminder' },
       },

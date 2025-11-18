@@ -450,21 +450,23 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     </Text>
                   </TouchableOpacity>
                   
-                  <TouchableOpacity
-                    style={[
-                      styles.frequencyButton,
-                      newProduct.frequency === 'quarterly' && styles.frequencyButtonActive,
-                      newProduct.frequency === 'quarterly' && { backgroundColor: categoryInfo.color }
-                    ]}
-                    onPress={() => setNewProduct({ ...newProduct, frequency: 'quarterly' })}
-                  >
-                    <Text style={[
-                      styles.frequencyButtonText,
-                      newProduct.frequency === 'quarterly' && styles.frequencyButtonTextActive
-                    ]}>
-                      Vierteljährlich
-                    </Text>
-                  </TouchableOpacity>
+                  {categoryInfo.id !== 'energie' && (
+                    <TouchableOpacity
+                      style={[
+                        styles.frequencyButton,
+                        newProduct.frequency === 'quarterly' && styles.frequencyButtonActive,
+                        newProduct.frequency === 'quarterly' && { backgroundColor: categoryInfo.color }
+                      ]}
+                      onPress={() => setNewProduct({ ...newProduct, frequency: 'quarterly' })}
+                    >
+                      <Text style={[
+                        styles.frequencyButtonText,
+                        newProduct.frequency === 'quarterly' && styles.frequencyButtonTextActive
+                      ]}>
+                        Vierteljährlich
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                   
                   <TouchableOpacity
                     style={[

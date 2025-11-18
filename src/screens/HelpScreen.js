@@ -16,10 +16,6 @@ export default function HelpScreen() {
 
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
-      <Text style={[styles.pageTitle, isDark && styles.textDark]}>
-        Hilfe & Tipps
-      </Text>
-
       <TouchableOpacity
         style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
         onPress={() => toggleSection('gewichtung')}
@@ -504,8 +500,8 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 17,
+    fontWeight: '600',
     color: '#333',
     flex: 1,
   },
@@ -529,7 +525,6 @@ const styles = StyleSheet.create({
   },
   subsectionTitle: {
     fontSize: 16,
-    fontWeight: '600',
     color: '#333',
     marginBottom: 8,
   },
@@ -599,7 +594,6 @@ const styles = StyleSheet.create({
   },
   stepTitle: {
     fontSize: 15,
-    fontWeight: '600',
     color: '#333',
     marginBottom: 4,
   },

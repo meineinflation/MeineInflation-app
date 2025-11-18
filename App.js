@@ -126,7 +126,13 @@ export default function App() {
   // Stack Navigator for Settings
   function SettingsStack() {
     return (
-      <Stack.Navigator>
+      <Stack.Navigator
+        screenOptions={{
+          headerBackTitleStyle: {
+            fontSize: 14,
+          },
+        }}
+      >
         <Stack.Screen 
           name="SettingsMain" 
           component={SettingsScreen}

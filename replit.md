@@ -4,7 +4,17 @@
 MeineInflation is a React Native Expo app designed to help users track their personal inflation rates across various spending categories and compare them against official inflation rates in Austria (AT) or Germany (DE). The app supports 7 main expense categories, country selection, and an optional onboarding process with example expenses. Its primary purpose is to provide users with a comprehensive understanding of their personal cost of living changes. The app is currently free during its testing phase, with potential premium features planned for the future.
 
 ## User Preferences
-*Keine spezifischen Präferenzen dokumentiert*
+- **Konsistentes Design**: Harmonisierte Schriftgrößen und -gewichte über alle Screens (inspiriert vom Dashboard "Meine Inflation"-Stil: 26px, fontWeight '600')
+- **Clean UI**: Keine doppelten Überschriften, klare Hierarchien, wichtige Actions hervorgehoben
+
+## Recent Changes (18. November 2024)
+- **UI/UX Verbesserungen**:
+  - Stack Navigator für Suche hinzugefügt → alle drei Tabs (Ausgaben, Suche, Einstellungen) haben jetzt konsistente native Headers
+  - Scrollbares Modal für "Ausgabe hinzufügen"-Formular (maxHeight: 85%) → funktioniert auf allen Bildschirmgrößen
+  - Dashboard zeigt offizielle Inflation auch ohne Benutzer-Ausgaben → App wirkt von Anfang an aktuell
+  - Einstellungen-Screen aufgeräumt: Hilfe nach unten verschoben, doppelte "Einstellungen"-Überschrift entfernt
+  - Hilfe-Screen harmonisiert: Page-Title entfernt (steht im Header), Texte nicht mehr fett, Back-Button kleiner (14px)
+  - Konsistente Schriftgrößen: Settings-Labels 17px normal, Action-Buttons 18px fontWeight '600'
 
 ## System Architecture
 

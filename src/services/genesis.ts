@@ -52,6 +52,7 @@ export const fetchGermanInflation = async (): Promise<number> => {
       headers: {
         'Accept': 'application/json',
       },
+      redirect: 'follow',
     });
 
     if (!response.ok) {

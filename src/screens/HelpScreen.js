@@ -297,9 +297,9 @@ export default function HelpScreen() {
                   <Text style={styles.stepNumberText}>3</Text>
                 </View>
                 <View style={styles.stepContent}>
-                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Nur Differenz eingeben</Text>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Differenz eintragen</Text>
                   <Text style={[styles.text, isDark && styles.textDark]}>
-                    Gib die Differenz als Preis-Update ein: Bei Nachzahlung (+100€) erhöhst du den monatlichen Preis, bei Rückzahlung (-50€) senkst du ihn. Deine Inflationsrate passt sich entsprechend an.
+                    Trage die Differenz als neuen Preis-Update-Betrag ein: Bei Nachzahlung gibst du +100€ ein, bei Rückzahlung -50€. Deine Inflationsrate passt sich automatisch an.
                   </Text>
                 </View>
               </View>
@@ -327,7 +327,7 @@ export default function HelpScreen() {
               <View style={styles.exampleItem}>
                 <Ionicons name="ellipse" size={8} color="#4CAF50" style={styles.bullet} />
                 <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Preis-Update:</Text> Erhöhe den monatlichen Preis von 50€ auf ca. 58€ (= 700€ / 12 Monate). Deine Inflationsrate zeigt nun <Text style={styles.formula}>+16% Steigerung</Text>.
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Preis-Update:</Text> Trage +100€ als neuen Preis ein (die Differenz). Die App berechnet deine Inflationsrate automatisch basierend auf der gesamten Historie.
                 </Text>
               </View>
             </View>

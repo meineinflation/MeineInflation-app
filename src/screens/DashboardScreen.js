@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, RefreshControl, Share, Dimensions } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { Pie, PolarChart } from 'victory-native';
 import { getProducts } from '../services/database';
 import { getInflationData, getInflationColor } from '../services/inflation';
@@ -151,9 +152,15 @@ export default function DashboardScreen({ navigation }) {
                     params: { openCategoryId: item.category.id }
                   })}
                 >
-                  <View style={[styles.legendColor, { backgroundColor: item.category.color }]} />
+                  <View style={[styles.legendIconWrapper]}>
+                    <Ionicons 
+                      name={item.category.iconName} 
+                      size={20} 
+                      color={item.category.color} 
+                    />
+                  </View>
                   <Text style={[styles.legendText, isDark && styles.textDark]}>
-                    {item.category.icon} {item.category.name}
+                    {item.category.name}
                   </Text>
                   <Text style={[styles.legendWeight, isDark && styles.textDark]}>
                     {item.weight.toFixed(0)}% ({item.count})
@@ -295,10 +302,13 @@ const styles = StyleSheet.create({
   legendItemDark: {
     backgroundColor: '#1e1e1e',
   },
-  legendColor: {
-    width: 20,
-    height: 20,
-    borderRadius: 4,
+  legendIconWrapper: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#f5f5f5',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 12,
   },
   legendText: {

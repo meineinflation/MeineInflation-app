@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { getProducts, addProduct, getSettings } from '../services/database';
 import { CATEGORIES, DEFAULT_PRODUCTS_AT, DEFAULT_PRODUCTS_DE } from '../types';
 import i18n from '../utils/i18n';
@@ -128,7 +129,13 @@ export default function TrackingScreen({ navigation, route }) {
             style={[styles.categoryCard, isDark && styles.categoryCardDark]}
             onPress={() => handleCategoryPress(category)}
           >
-            <Text style={styles.categoryIcon}>{category.icon}</Text>
+            <View style={[styles.iconContainer, { backgroundColor: category.color + '20' }]}>
+              <Ionicons 
+                name={category.iconName} 
+                size={32} 
+                color={category.color} 
+              />
+            </View>
             <Text style={[styles.categoryName, isDark && styles.textDark]}>
               {category.name}
             </Text>
@@ -167,21 +174,25 @@ const styles = StyleSheet.create({
   categoryCard: {
     width: '47%',
     backgroundColor: '#fff',
-    borderRadius: 15,
+    borderRadius: 20,
     padding: 20,
     alignItems: 'center',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 5,
   },
   categoryCardDark: {
     backgroundColor: '#1e1e1e',
   },
-  categoryIcon: {
-    fontSize: 48,
-    marginBottom: 10,
+  iconContainer: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
   },
   categoryName: {
     fontSize: 14,

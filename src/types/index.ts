@@ -24,6 +24,7 @@ export interface CategoryInfo {
   id: Category;
   name: string;
   icon: string;
+  iconName: string;
   color: string;
 }
 
@@ -46,13 +47,13 @@ export interface UserSettings {
 }
 
 export const CATEGORIES: CategoryInfo[] = [
-  { id: 'wohnen', name: 'Wohnen', icon: '🏠', color: '#FF6B6B' },
-  { id: 'lebensmittel', name: 'Lebensmittel', icon: '🍎', color: '#4CAF50' },
-  { id: 'mobilitaet', name: 'Mobilität', icon: '🚗', color: '#2196F3' },
-  { id: 'versicherungen', name: 'Versicherungen', icon: '🛡️', color: '#9C27B0' },
-  { id: 'freizeit', name: 'Freizeit & Bildung', icon: '🎭', color: '#FF9800' },
-  { id: 'gesundheit', name: 'Gesundheit', icon: '💊', color: '#E91E63' },
-  { id: 'sonstiges', name: 'Sonstiges', icon: '📦', color: '#607D8B' },
+  { id: 'wohnen', name: 'Wohnen', icon: '🏠', iconName: 'home', color: '#FF6B6B' },
+  { id: 'lebensmittel', name: 'Lebensmittel', icon: '🍎', iconName: 'nutrition', color: '#4CAF50' },
+  { id: 'mobilitaet', name: 'Mobilität', icon: '🚗', iconName: 'car', color: '#2196F3' },
+  { id: 'versicherungen', name: 'Versicherungen', icon: '🛡️', iconName: 'shield-checkmark', color: '#9C27B0' },
+  { id: 'freizeit', name: 'Freizeit & Bildung', icon: '🎭', iconName: 'game-controller', color: '#FF9800' },
+  { id: 'gesundheit', name: 'Gesundheit', icon: '💊', iconName: 'medkit', color: '#E91E63' },
+  { id: 'sonstiges', name: 'Sonstiges', icon: '📦', iconName: 'cube', color: '#607D8B' },
 ];
 
 // Default-Gewichtungen basierend auf AT/DE-Durchschnittshaushalten

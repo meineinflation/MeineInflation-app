@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, RefreshControl, Share, Dimensions } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { VictoryPie } from 'victory-native';
+import { Pie, PolarChart } from 'victory-native';
 import { getProducts } from '../services/database';
 import { getInflationData, getInflationColor } from '../services/inflation';
 import { CATEGORIES } from '../types';
@@ -128,39 +128,18 @@ export default function DashboardScreen({ navigation }) {
         ) : (
           <>
             <View style={styles.pieContainer}>
-              <VictoryPie
+              <PolarChart
                 data={categoryData.map(item => ({
-                  x: item.category.name,
-                  y: item.weight,
-                  category: item.category
+                  value: item.weight,
+                  color: item.category.color,
+                  label: `${item.category.name}\n${item.weight.toFixed(0)}%`
                 }))}
-                colorScale={categoryData.map(item => item.category.color)}
-                width={Dimensions.get('window').width - 40}
-                height={280}
-                innerRadius={60}
-                labelRadius={({ innerRadius }) => innerRadius + 40}
-                style={{
-                  labels: { 
-                    fontSize: 14, 
-                    fill: isDark ? '#e0e0e0' : '#333',
-                    fontWeight: 'bold'
-                  }
-                }}
-                labels={({ datum }) => `${datum.x}\n${datum.y.toFixed(0)}%`}
-                events={[{
-                  target: "data",
-                  eventHandlers: {
-                    onPress: (event, props) => {
-                      const category = categoryData[props.index].category;
-                      navigation.navigate('Ausgaben', {
-                        screen: 'CategoryDetail',
-                        params: { category }
-                      });
-                      return [];
-                    }
-                  }
-                }]}
-              />
+                labelKey="label"
+                valueKey="value"
+                colorKey="color"
+              >
+                <Pie.Chart innerRadius={60} />
+              </PolarChart>
             </View>
             <View style={styles.legendContainer}>
               {categoryData.map((item, index) => (

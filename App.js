@@ -89,6 +89,7 @@ export default function App() {
       <Stack.Navigator
         screenOptions={{
           headerBackTitleVisible: false,
+          headerBackTitle: '',
         }}
       >
         <Stack.Screen 
@@ -133,6 +134,7 @@ export default function App() {
       <Stack.Navigator
         screenOptions={{
           headerBackTitleVisible: false,
+          headerBackTitle: '',
         }}
       >
         <Stack.Screen 

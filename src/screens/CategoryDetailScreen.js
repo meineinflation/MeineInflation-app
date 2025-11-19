@@ -20,6 +20,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [currentBtcRate, setCurrentBtcRate] = useState(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const [scannedData, setScannedData] = useState(null);
+  const [selectedProductId, setSelectedProductId] = useState(null);
   const [priceInputs, setPriceInputs] = useState({});
   const [newProduct, setNewProduct] = useState({
     name: '',
@@ -317,17 +320,37 @@ export default function CategoryDetailScreen({ route, navigation }) {
     );
   };
 
-  const handleProductScanned = (scannedData) => {
-    const existingProduct = products.find(p => p.barcode === scannedData.barcode);
+  const handleProductScanned = (data) => {
+    setScannedData(data);
+    setShowScanner(false);
     
-    if (existingProduct) {
-      Alert.alert(
-        'Produkt gefunden!',
-        `"${existingProduct.name}" ist bereits in deiner Liste. Scrolle zum Produkt, um einen neuen Preis einzugeben.`,
-        [{ text: 'OK' }]
-      );
-      return;
+    // Set first product as default selection
+    if (products.length > 0) {
+      setSelectedProductId(products[0].id);
     }
+    
+    setShowAssignModal(true);
+  };
+  
+  const handleAssignToExisting = async () => {
+    if (!selectedProductId || !scannedData) return;
+    
+    const product = products.find(p => p.id === selectedProductId);
+    if (!product) return;
+    
+    // Extract price from scanned data and convert to string
+    const scannedPrice = scannedData.price?.toString() ?? '';
+    
+    // handlePriceUpdate will validate the price via parsePriceInput
+    await handlePriceUpdate(product, scannedPrice);
+    
+    setShowAssignModal(false);
+    setScannedData(null);
+    setSelectedProductId(null);
+  };
+  
+  const handleCreateNew = () => {
+    if (!scannedData) return;
     
     const suggestedWeight = suggestWeight(scannedData.name || '', categoryInfo.id);
     
@@ -335,10 +358,12 @@ export default function CategoryDetailScreen({ route, navigation }) {
       name: scannedData.name || '',
       unit: 'Monat',
       frequency: 'monthly',
-      price: '',
+      price: scannedData.price?.toString() ?? '',
       weight: suggestedWeight.toString(),
       barcode: scannedData.barcode || '',
     });
+    
+    setShowAssignModal(false);
     setShowAddForm(true);
   };
   
@@ -631,6 +656,105 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 <Text style={styles.saveButtonText}>Hinzufügen</Text>
               </TouchableOpacity>
             </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={showAssignModal} animationType="slide" transparent={true}>
+        <View style={styles.modalContainer}>
+          <View style={[styles.modalContent, isDark && styles.modalContentDark, { maxHeight: '60%' }]}>
+            <Text style={[styles.modalTitle, isDark && styles.textDark]}>
+              {scannedData?.name || 'Produkt'} gescannt
+            </Text>
+            
+            {scannedData?.price && (
+              <Text style={[styles.scannedPrice, isDark && styles.textDark]}>
+                Preis: {scannedData.price}€
+              </Text>
+            )}
+            
+            {products.length > 0 ? (
+              <>
+                <Text style={[styles.assignLabel, isDark && styles.textDark]}>
+                  Preis aktualisieren für:
+                </Text>
+                
+                <ScrollView style={styles.productSelectionList}>
+                  {products.map(product => (
+                    <TouchableOpacity
+                      key={product.id}
+                      style={[
+                        styles.productSelectionItem,
+                        isDark && styles.productSelectionItemDark,
+                        selectedProductId === product.id && styles.productSelectionItemSelected
+                      ]}
+                      onPress={() => setSelectedProductId(product.id)}
+                    >
+                      <View style={styles.radioButton}>
+                        {selectedProductId === product.id && (
+                          <View style={styles.radioButtonInner} />
+                        )}
+                      </View>
+                      <Text style={[styles.productSelectionText, isDark && styles.textDark]}>
+                        {product.name}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+                
+                <View style={styles.modalButtonContainer}>
+                  <TouchableOpacity
+                    style={[styles.modalButton, styles.cancelButton]}
+                    onPress={() => {
+                      setShowAssignModal(false);
+                      setScannedData(null);
+                      setSelectedProductId(null);
+                    }}
+                  >
+                    <Text style={styles.cancelButtonText}>Abbrechen</Text>
+                  </TouchableOpacity>
+                  
+                  <TouchableOpacity
+                    style={[styles.modalButton, styles.saveButton, { backgroundColor: categoryInfo.color }]}
+                    onPress={handleAssignToExisting}
+                  >
+                    <Text style={styles.saveButtonText}>Aktualisieren</Text>
+                  </TouchableOpacity>
+                </View>
+                
+                <TouchableOpacity
+                  style={[styles.createNewButton]}
+                  onPress={handleCreateNew}
+                >
+                  <Text style={styles.createNewButtonText}>Als neue Ausgabe anlegen</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                <Text style={[styles.noProductsText, isDark && styles.textDark]}>
+                  Du hast noch keine Ausgaben in dieser Kategorie. Lege das gescannte Produkt als neue Ausgabe an.
+                </Text>
+                
+                <View style={styles.modalButtonContainer}>
+                  <TouchableOpacity
+                    style={[styles.modalButton, styles.cancelButton]}
+                    onPress={() => {
+                      setShowAssignModal(false);
+                      setScannedData(null);
+                    }}
+                  >
+                    <Text style={styles.cancelButtonText}>Abbrechen</Text>
+                  </TouchableOpacity>
+                  
+                  <TouchableOpacity
+                    style={[styles.modalButton, styles.saveButton, { backgroundColor: categoryInfo.color }]}
+                    onPress={handleCreateNew}
+                  >
+                    <Text style={styles.saveButtonText}>Anlegen</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
           </View>
         </View>
       </Modal>
@@ -976,5 +1100,81 @@ const styles = StyleSheet.create({
   saveButtonText: {
     color: '#fff',
     fontWeight: 'bold',
+  },
+  scannedPrice: {
+    fontSize: 16,
+    color: '#4CAF50',
+    fontWeight: '600',
+    marginBottom: 15,
+    textAlign: 'center',
+  },
+  assignLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 10,
+  },
+  productSelectionList: {
+    maxHeight: 200,
+    marginBottom: 15,
+  },
+  productSelectionItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    backgroundColor: '#f5f5f5',
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+  productSelectionItemDark: {
+    backgroundColor: '#2a2a2a',
+  },
+  productSelectionItemSelected: {
+    backgroundColor: '#e3f2fd',
+  },
+  radioButton: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#666',
+    marginRight: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioButtonInner: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#4CAF50',
+  },
+  productSelectionText: {
+    fontSize: 16,
+    color: '#333',
+  },
+  modalButtonContainer: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 10,
+  },
+  createNewButton: {
+    marginTop: 15,
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    alignItems: 'center',
+  },
+  createNewButtonText: {
+    color: '#666',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  noProductsText: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 15,
+    textAlign: 'center',
+    lineHeight: 20,
   },
 });

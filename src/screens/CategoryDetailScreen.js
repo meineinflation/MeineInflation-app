@@ -403,14 +403,25 @@ export default function CategoryDetailScreen({ route, navigation }) {
             <Text style={[styles.productDetails, isDark && styles.textDark]}>
               {product.subCategory ? `${ENERGY_SUBCATEGORIES.find(e => e.id === product.subCategory)?.name || product.subCategory} • ` : ''}{product.unit} • Gewichtung: {product.weight}%
             </Text>
-            <View style={styles.priceRow}>
-              <Text style={[styles.priceLabel, isDark && styles.textDark]}>
-                Start: {formatPrice(product.startPrice, { btcRateAtCurrent: product.btcRateAtStart })}
-              </Text>
-              <Text style={[styles.priceLabel, isDark && styles.textDark]}>
-                Aktuell: {formatPrice(product.currentPrice, product)}
-              </Text>
-            </View>
+            {bitcoinMode ? (
+              <View style={styles.priceColumn}>
+                <Text style={[styles.priceLabel, isDark && styles.textDark]}>
+                  Start: {formatPrice(product.startPrice, { btcRateAtCurrent: product.btcRateAtStart })}
+                </Text>
+                <Text style={[styles.priceLabel, isDark && styles.textDark]}>
+                  Aktuell: {formatPrice(product.currentPrice, product)}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.priceRow}>
+                <Text style={[styles.priceLabel, isDark && styles.textDark]}>
+                  Start: {formatPrice(product.startPrice, { btcRateAtCurrent: product.btcRateAtStart })}
+                </Text>
+                <Text style={[styles.priceLabel, isDark && styles.textDark]}>
+                  Aktuell: {formatPrice(product.currentPrice, product)}
+                </Text>
+              </View>
+            )}
             <View style={styles.priceUpdateContainer}>
               <Text style={[styles.priceUpdateHint, isDark && styles.textDark]}>
                 z.B. 55 oder +10 / -5
@@ -742,6 +753,11 @@ const styles = StyleSheet.create({
   priceRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  priceColumn: {
+    flexDirection: 'column',
+    gap: 6,
     marginBottom: 10,
   },
   priceLabel: {

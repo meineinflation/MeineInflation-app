@@ -88,9 +88,16 @@ export default function DashboardScreen({ navigation }) {
       }
     >
       <View style={styles.scoreContainer}>
-        <Text style={[styles.scoreLabel, isDark && styles.textDark]}>
-          {bitcoinMode ? 'Deine Deflation (₿)' : i18n.t('dashboard.yourInflation')}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={[styles.scoreLabel, isDark && styles.textDark]}>
+            Meine Inflation
+          </Text>
+          {bitcoinMode && (
+            <Text style={[styles.scoreLabel, { color: '#F7931A', marginLeft: 8 }]}>
+              ₿
+            </Text>
+          )}
+        </View>
         <Text 
           style={[
             styles.scoreValue, 

@@ -18,6 +18,16 @@ export default function DashboardScreen({ navigation }) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
+  // Helper to format rate with explicit sign
+  const formatRate = (rate) => {
+    const formatted = rate.toFixed(1);
+    // Ensure negative values always show minus sign
+    if (rate < 0 && !formatted.includes('-')) {
+      return `-${formatted}`;
+    }
+    return formatted;
+  };
+
   const loadData = async () => {
     try {
       const settings = await require('../services/database').getSettings();
@@ -68,7 +78,7 @@ export default function DashboardScreen({ navigation }) {
     if (!inflationData) return;
     
     const countryLabel = country === 'AT' ? 'AT' : 'DE';
-    const shareText = `Meine persönliche Inflationsrate: ${inflationData.personalRate.toFixed(1)}%\nOffizielle ${countryLabel}-Rate: ${inflationData.officialRate.toFixed(1)}%\n\nTracke deine Inflation mit MeineInflation!`;
+    const shareText = `Meine persönliche Inflationsrate: ${formatRate(inflationData.personalRate)}%\nOffizielle ${countryLabel}-Rate: ${formatRate(inflationData.officialRate)}%\n\nTracke deine Inflation mit MeineInflation!`;
     
     try {
       await Share.share({
@@ -108,13 +118,11 @@ export default function DashboardScreen({ navigation }) {
           ]}
         >
           {inflationData && products.length > 0 
-            ? (bitcoinMode 
-              ? `${inflationData.personalRate.toFixed(1)}%` 
-              : `${inflationData.personalRate.toFixed(1)}%`)
+            ? `${formatRate(inflationData.personalRate)}%`
             : '—'}
         </Text>
         <Text style={[styles.officialRate, isDark && styles.textDark]}>
-          {bitcoinMode ? 'Euro-Inflation' : `Offiziell ${country}`}: {inflationData ? `${inflationData.officialRate.toFixed(1)}%` : '—'}
+          {bitcoinMode ? 'Euro-Inflation' : `Offiziell ${country}`}: {inflationData ? `${formatRate(inflationData.officialRate)}%` : '—'}
         </Text>
         {inflationData && inflationData.dataDate && (
           <Text style={[styles.dataDate, isDark && styles.textDark]}>
@@ -124,9 +132,9 @@ export default function DashboardScreen({ navigation }) {
         {inflationData && products.length > 0 && (
           <Text style={[styles.differenceText, isDark && styles.textDark]}>
             {inflationData.personalRate > inflationData.officialRate 
-              ? `${i18n.t('dashboard.higherThanOfficial')} ${(inflationData.personalRate - inflationData.officialRate).toFixed(1)}%`
+              ? `${i18n.t('dashboard.higherThanOfficial')} ${formatRate(inflationData.personalRate - inflationData.officialRate)}%`
               : inflationData.personalRate < inflationData.officialRate
-              ? `${i18n.t('dashboard.lowerThanOfficial')} ${(inflationData.officialRate - inflationData.personalRate).toFixed(1)}%`
+              ? `${i18n.t('dashboard.lowerThanOfficial')} ${formatRate(inflationData.officialRate - inflationData.personalRate)}%`
               : i18n.t('dashboard.sameAsOfficial')}
           </Text>
         )}

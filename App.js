@@ -90,7 +90,7 @@ export default function App() {
         screenOptions={{
           headerBackButtonDisplayMode: 'minimal',
           headerTitleStyle: {
-            fontSize: 20,
+            fontSize: 26,
             fontWeight: '600',
           },
         }}
@@ -121,7 +121,7 @@ export default function App() {
       <Stack.Navigator
         screenOptions={{
           headerTitleStyle: {
-            fontSize: 20,
+            fontSize: 26,
             fontWeight: '600',
           },
         }}
@@ -145,7 +145,7 @@ export default function App() {
         screenOptions={{
           headerBackButtonDisplayMode: 'minimal',
           headerTitleStyle: {
-            fontSize: 20,
+            fontSize: 26,
             fontWeight: '600',
           },
         }}

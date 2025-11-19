@@ -12,6 +12,8 @@ export interface Product {
   updatedAt: string;
   barcode?: string;
   updateCount?: number;
+  btcRateAtStart?: number;   // BTC/EUR rate when product was created
+  btcRateAtCurrent?: number;  // BTC/EUR rate at last price update
 }
 
 export interface PriceHistory {
@@ -47,6 +49,7 @@ export interface UserSettings {
   language: 'de';
   notificationsEnabled: boolean;
   country: Country;
+  bitcoinMode?: boolean;  // Bitcoin-Standard mode (display in Satoshis)
 }
 
 export const CATEGORIES: CategoryInfo[] = [

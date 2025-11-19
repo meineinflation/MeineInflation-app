@@ -16,6 +16,7 @@ export default function SettingsScreen({ navigation }) {
     language: 'de',
     notificationsEnabled: true,
     country: 'AT',
+    bitcoinMode: false,
   });
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -73,6 +74,24 @@ export default function SettingsScreen({ navigation }) {
     Alert.alert(
       'Land geändert',
       `Die offiziellen Inflationsdaten werden nun von ${newCountry === 'AT' ? 'Statistik Austria' : 'Destatis (Deutschland)'} abgerufen.`
+    );
+  };
+
+  const toggleBitcoinMode = async () => {
+    const newValue = !settings.bitcoinMode;
+    
+    const newSettings = {
+      ...settings,
+      bitcoinMode: newValue,
+    };
+    setSettings(newSettings);
+    await saveSettings(newSettings);
+    
+    Alert.alert(
+      newValue ? '₿ Bitcoin-Standard aktiviert' : 'Euro-Ansicht aktiviert',
+      newValue 
+        ? 'Alle Preise werden jetzt in Satoshis angezeigt. Die Inflation wird basierend auf Bitcoin berechnet.'
+        : 'Alle Preise werden wieder in Euro angezeigt.'
     );
   };
 
@@ -178,6 +197,23 @@ export default function SettingsScreen({ navigation }) {
               </Text>
             </TouchableOpacity>
           </View>
+        </View>
+        
+        <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
+          <View style={styles.settingLabelContainer}>
+            <Text style={[styles.settingLabel, isDark && styles.textDark]}>
+              Bitcoin-Standard
+            </Text>
+            <Text style={[styles.settingSubtitle, isDark && styles.textDarkMuted]}>
+              Preise in Satoshis anzeigen
+            </Text>
+          </View>
+          <Switch
+            value={settings.bitcoinMode}
+            onValueChange={toggleBitcoinMode}
+            trackColor={{ false: '#ccc', true: '#F7931A' }}
+            thumbColor={settings.bitcoinMode ? '#FF9500' : '#f4f3f4'}
+          />
         </View>
         
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
@@ -380,6 +416,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#999',
     marginTop: 2,
+  },
+  settingSubtitle: {
+    fontSize: 13,
+    color: '#999',
+    marginTop: 2,
+  },
+  textDarkMuted: {
+    color: '#666',
   },
   settingValue: {
     fontSize: 16,

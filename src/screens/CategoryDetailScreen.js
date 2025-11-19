@@ -8,6 +8,7 @@ import BarcodeScanner from '../components/BarcodeScanner';
 import i18n from '../utils/i18n';
 import { suggestWeight } from '../utils/weightSuggestions';
 import { checkAndRecalculateWeights } from '../utils/autoRecalculation';
+import { getBitcoinPrice } from '../services/bitcoin';
 
 export default function CategoryDetailScreen({ route, navigation }) {
   const { category } = route.params;
@@ -151,6 +152,14 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
     const monthlyPrice = convertToMonthlyPrice(price, newProduct.frequency);
 
+    // Get current Bitcoin price for tracking
+    let btcRate = null;
+    try {
+      btcRate = await getBitcoinPrice();
+    } catch (error) {
+      console.warn('Could not fetch Bitcoin price, continuing without BTC rate:', error);
+    }
+
     const product = {
       id: Date.now().toString(),
       name: newProduct.name,
@@ -164,6 +173,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       ...(newProduct.barcode && { barcode: newProduct.barcode }),
+      ...(btcRate && { btcRateAtStart: btcRate, btcRateAtCurrent: btcRate }),
     };
 
     try {
@@ -196,12 +206,21 @@ export default function CategoryDetailScreen({ route, navigation }) {
     const { price, isDifferential, delta } = parseResult;
     const newUpdateCount = (product.updateCount || 0) + 1;
     
+    // Get current Bitcoin price for tracking
+    let btcRate = null;
+    try {
+      btcRate = await getBitcoinPrice();
+    } catch (error) {
+      console.warn('Could not fetch Bitcoin price, continuing without BTC rate:', error);
+    }
+    
     const updated = {
       ...product,
       currentPrice: price,
       history: [...product.history, { price, date: new Date().toISOString() }],
       updatedAt: new Date().toISOString(),
       updateCount: newUpdateCount,
+      ...(btcRate && { btcRateAtCurrent: btcRate }),
     };
 
     try {

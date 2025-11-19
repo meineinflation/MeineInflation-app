@@ -65,6 +65,21 @@ export const initDatabase = async (): Promise<void> => {
       // Column already exists, ignore error
     }
     
+    // Migration: Add Bitcoin rate columns if they don't exist
+    try {
+      await db.execAsync(`ALTER TABLE products ADD COLUMN btcRateAtStart REAL;`);
+      console.log('btcRateAtStart column added successfully');
+    } catch (error) {
+      // Column already exists, ignore error
+    }
+    
+    try {
+      await db.execAsync(`ALTER TABLE products ADD COLUMN btcRateAtCurrent REAL;`);
+      console.log('btcRateAtCurrent column added successfully');
+    } catch (error) {
+      // Column already exists, ignore error
+    }
+    
     console.log('Database initialized successfully');
   } catch (error) {
     console.error('Error initializing database:', error);
@@ -83,6 +98,8 @@ export const getProducts = async (): Promise<Product[]> => {
       history: JSON.parse(row.history),
       updateCount: row.updateCount || 0,
       subCategory: row.subCategory || undefined,
+      btcRateAtStart: row.btcRateAtStart || undefined,
+      btcRateAtCurrent: row.btcRateAtCurrent || undefined,
     }));
   } catch (error) {
     console.error('Error getting products:', error);
@@ -96,8 +113,8 @@ export const addProduct = async (product: Product): Promise<void> => {
   
   try {
     await db!.runAsync(
-      `INSERT INTO products (id, name, category, subCategory, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode, updateCount)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO products (id, name, category, subCategory, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode, updateCount, btcRateAtStart, btcRateAtCurrent)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         product.id,
         product.name,
@@ -112,6 +129,8 @@ export const addProduct = async (product: Product): Promise<void> => {
         product.updatedAt,
         product.barcode || null,
         0,
+        product.btcRateAtStart || null,
+        product.btcRateAtCurrent || null,
       ]
     );
   } catch (error) {
@@ -127,7 +146,7 @@ export const updateProduct = async (product: Product): Promise<void> => {
   try {
     await db!.runAsync(
       `UPDATE products 
-       SET name = ?, category = ?, subCategory = ?, unit = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?, updateCount = ?
+       SET name = ?, category = ?, subCategory = ?, unit = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?, updateCount = ?, btcRateAtCurrent = ?
        WHERE id = ?`,
       [
         product.name,
@@ -140,6 +159,7 @@ export const updateProduct = async (product: Product): Promise<void> => {
         product.updatedAt,
         product.barcode || null,
         product.updateCount || 0,
+        product.btcRateAtCurrent || null,
         product.id,
       ]
     );
@@ -195,6 +215,7 @@ export const getSettings = async (): Promise<UserSettings> => {
       language: 'de',
       notificationsEnabled: true,
       country: 'AT',
+      bitcoinMode: false,
     };
     
     return defaultSettings;

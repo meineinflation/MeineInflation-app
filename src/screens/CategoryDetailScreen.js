@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { getProducts, addProduct, updateProduct, deleteProduct, getSettings } from '../services/database';
 import { CATEGORIES, ENERGY_SUBCATEGORIES } from '../types';
-import BarcodeScanner from '../components/BarcodeScanner';
+// import BarcodeScanner from '../components/BarcodeScanner'; // TEMPORARILY DISABLED FOR BUILD
 import i18n from '../utils/i18n';
 import { suggestWeight } from '../utils/weightSuggestions';
 import { checkAndRecalculateWeights } from '../utils/autoRecalculation';
@@ -375,7 +375,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
     setShowScanner(true);
   };
 
-  const showBarcodeScanner = categoryInfo?.id === 'lebensmittel';
+  const showBarcodeScanner = false; // categoryInfo?.id === 'lebensmittel'; // TEMPORARILY DISABLED FOR BUILD
 
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
@@ -759,6 +759,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
         </View>
       </Modal>
 
+      {/* BARCODE SCANNER TEMPORARILY DISABLED FOR BUILD
       {showScanner && (
         <Modal
           visible={true}
@@ -772,6 +773,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
           />
         </Modal>
       )}
+      */}
     </ScrollView>
   );
 }

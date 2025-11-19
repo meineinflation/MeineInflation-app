@@ -16,7 +16,7 @@ export default function SettingsScreen({ navigation }) {
     language: 'de',
     notificationsEnabled: true,
     country: 'AT',
-    bitcoinMode: false,
+    bitcoinStandard: false,
   });
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -78,11 +78,11 @@ export default function SettingsScreen({ navigation }) {
   };
 
   const toggleBitcoinMode = async () => {
-    const newValue = !settings.bitcoinMode;
+    const newValue = !settings.bitcoinStandard;
     
     const newSettings = {
       ...settings,
-      bitcoinMode: newValue,
+      bitcoinStandard: newValue,
     };
     setSettings(newSettings);
     await saveSettings(newSettings);
@@ -209,10 +209,10 @@ export default function SettingsScreen({ navigation }) {
             </Text>
           </View>
           <Switch
-            value={settings.bitcoinMode}
+            value={settings.bitcoinStandard}
             onValueChange={toggleBitcoinMode}
             trackColor={{ false: '#ccc', true: '#F7931A' }}
-            thumbColor={settings.bitcoinMode ? '#FF9500' : '#f4f3f4'}
+            thumbColor={settings.bitcoinStandard ? '#FF9500' : '#f4f3f4'}
           />
         </View>
         

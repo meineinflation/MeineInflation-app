@@ -38,9 +38,6 @@ export default {
       ]
     ],
     extra: {
-      eas: {
-        projectId: "your-project-id"
-      },
       GENESIS_USERNAME: process.env.GENESIS_USERNAME,
       GENESIS_PASSWORD: process.env.GENESIS_PASSWORD
     }

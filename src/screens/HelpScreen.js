@@ -226,6 +226,176 @@ export default function HelpScreen() {
 
       <TouchableOpacity
         style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
+        onPress={() => toggleSection('bitcoin')}
+      >
+        <View style={styles.sectionHeaderContent}>
+          <Ionicons 
+            name="logo-bitcoin" 
+            size={24} 
+            color="#F7931A" 
+            style={styles.sectionIcon}
+          />
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Bitcoin-Standard: Was ist das?
+          </Text>
+        </View>
+        <Ionicons 
+          name={expandedSections.bitcoin ? "chevron-up" : "chevron-down"} 
+          size={24} 
+          color={isDark ? '#999' : '#666'} 
+        />
+      </TouchableOpacity>
+
+      {expandedSections.bitcoin && (
+        <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Was ist der Bitcoin-Standard?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Der Bitcoin-Standard ist eine alternative Perspektive auf Inflation: Statt Preise nur in Euro (Fiat-Währung) zu betrachten, kannst du sie in <Text style={styles.highlight}>Satoshis (kleinste Bitcoin-Einheit)</Text> anzeigen lassen.{'\n\n'}
+              1 Bitcoin = 100.000.000 Satoshis (abgekürzt: 丰)
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Warum in Satoshis anzeigen?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Bitcoin ist auf 21 Millionen Coins begrenzt – es kann nicht beliebig nachgedruckt werden wie Fiat-Geld. Viele Nutzer beobachten daher:
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="trending-down" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Deflation statt Inflation:</Text> Preise in Satoshis sinken langfristig (z. B. Milch kostet weniger Sats als letztes Jahr), während EUR-Preise steigen.
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="shield-checkmark" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Kaufkraft-Schutz:</Text> Dein Bitcoin-Vermögen behält langfristig seine Kaufkraft besser als Sparguthaben in Euro.
+                </Text>
+              </View>
+            </View>
+            <Text style={[styles.text, isDark && styles.textDark, { marginTop: 10 }]}>
+              Der Bitcoin-Standard-Modus zeigt dir, <Text style={styles.highlight}>wie viel günstiger dein Leben in Sats wird</Text> – auch wenn EUR-Preise steigen.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Wie funktioniert's in der App?
+            </Text>
+            <View style={styles.stepsList}>
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>1</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Aktivierung</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Gehe zu "Einstellungen" → aktiviere "Bitcoin-Standard"-Toggle (orange). Die App speichert ab jetzt den BTC/EUR-Kurs bei jedem Preis-Update.
+                  </Text>
+                </View>
+              </View>
+              
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>2</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Anzeige</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Alle Preise werden jetzt in Satoshis (丰-Symbol) angezeigt. Deine Daten bleiben in Euro gespeichert – die App rechnet nur für die Anzeige um.
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>3</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Dashboard-Deflation</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Statt "Inflation" siehst du "Deflation (₿)" – grüne Zahlen zeigen, dass deine Ausgaben in Sats günstiger werden.
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Beispiel: Milch im Bitcoin-Standard
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="calendar-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Januar 2024:</Text> Milch kostet 1,50€{'\n'}
+                  BTC-Kurs: 40.000€/BTC → <Text style={styles.formula}>3,750 Sats</Text>
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="calendar-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>November 2024:</Text> Milch kostet 1,60€ (+6,7% Inflation){'\n'}
+                  BTC-Kurs: 80.000€/BTC → <Text style={styles.formula}>2,000 Sats (-46,7% Deflation!)</Text>
+                </Text>
+              </View>
+            </View>
+            <Text style={[styles.text, isDark && styles.textDark, { marginTop: 10 }]}>
+              Obwohl der EUR-Preis stieg, wurde Milch in Bitcoin <Text style={styles.highlight}>fast 50% günstiger</Text>. Das ist die Kraft des Bitcoin-Standards.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Technische Details
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="server-outline" size={20} color="#666" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Datenquelle:</Text> CoinGecko API (kostenlos, kein Account nötig)
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="time-outline" size={20} color="#666" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Caching:</Text> BTC-Kurs wird 1 Stunde zwischengespeichert (spart Daten & Rate-Limits)
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="shield-checkmark-outline" size={20} color="#666" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Datenschutz:</Text> Keine BTC-Wallets, keine persönlichen Daten – nur Umrechnung für Anzeige
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="cloud-offline-outline" size={20} color="#666" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Offline-Fallback:</Text> Bei API-Fehler wird letzter gespeicherter Kurs verwendet
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
+            <Ionicons name="bulb" size={20} color="#FF9800" style={styles.tipIcon} />
+            <Text style={[styles.tipText, isDark && styles.textDark]}>
+              <Text style={styles.tipTitle}>Wichtig: </Text>
+              Du kannst jederzeit zwischen EUR und Satoshis wechseln. Deine Daten bleiben immer in Euro gespeichert – der Bitcoin-Standard ist nur eine Anzeige-Option.
+            </Text>
+          </View>
+        </View>
+      )}
+
+      <TouchableOpacity
+        style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
         onPress={() => toggleSection('abrechnungen')}
       >
         <View style={styles.sectionHeaderContent}>

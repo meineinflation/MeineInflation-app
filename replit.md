@@ -7,8 +7,16 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Konsistentes Design**: Harmonisierte Schriftgrößen und -gewichte über alle Screens (inspiriert vom Dashboard "Meine Inflation"-Stil: 26px, fontWeight '600')
 - **Clean UI**: Keine doppelten Überschriften, klare Hierarchien, wichtige Actions hervorgehoben
 
-## Recent Changes (18. November 2024)
-- **UI/UX Verbesserungen**:
+## Recent Changes (19. November 2024)
+- **Bitcoin-Standard Feature** ₿:
+  - Neuer Toggle in Einstellungen: Zeigt alle Preise in Satoshis (丰-Symbol) statt Euro
+  - CoinGecko API Integration: BTC/EUR-Kurs wird automatisch abgerufen (1h Cache, kostenlos)
+  - Dashboard zeigt "Deflation (₿)" statt Inflation im Bitcoin-Modus mit invertierter Farblogik (grün = Deflation = gut)
+  - Vertikales Layout für Preise im Bitcoin-Modus (bessere Lesbarkeit bei langen Satoshi-Werten)
+  - Database Migration: Neue Felder `btcRateAtStart` und `btcRateAtCurrent` für historische BTC-Kurs-Verfolgung
+  - Daten bleiben in EUR gespeichert (source of truth), Bitcoin-Modus ist nur Display-Logik
+  - **Hilfe-Artikel**: Umfassender neuer Hilfe-Artikel "Bitcoin-Standard: Was ist das?" mit Beispielen, technischen Details und 3-Schritt-Anleitung
+- **UI/UX Verbesserungen** (18. November 2024):
   - Stack Navigator für Suche hinzugefügt → alle drei Tabs (Ausgaben, Suche, Einstellungen) haben jetzt konsistente native Headers
   - Scrollbares Modal für "Ausgabe hinzufügen"-Formular (maxHeight: 85%) → funktioniert auf allen Bildschirmgrößen
   - Dashboard zeigt offizielle Inflation auch ohne Benutzer-Ausgaben → App wirkt von Anfang an aktuell
@@ -70,6 +78,7 @@ MeineInflation is a React Native Expo app designed to help users track their per
 ## External Dependencies
 - **Statistik Austria API**: Used to retrieve official Austrian inflation rates.
 - **Destatis GENESIS API**: Used to retrieve official German inflation rates (table 61111-0004). Requires `GENESIS_USERNAME` and `GENESIS_PASSWORD` as query parameters.
+- **CoinGecko API**: Fetches BTC/EUR exchange rate for Bitcoin-Standard mode (free tier, no API key required, 1-hour caching).
 - **OpenFoodFacts API**: Integrated with the barcode scanner for retrieving product information, specifically for the "Lebensmittel" category.
 - **Expo SQLite**: For local structured database storage.
 - **AsyncStorage**: For local key-value data storage and state persistence.

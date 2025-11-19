@@ -2,6 +2,7 @@ export default {
   expo: {
     name: "MeineInflation",
     slug: "meineinflation",
+    owner: "stephanv",
     version: "1.0.0",
     orientation: "portrait",
     icon: "./assets/icon.png",

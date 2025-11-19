@@ -111,9 +111,15 @@ export const getInflationData = async (
   };
 };
 
+/**
+ * Get color for inflation/deflation rate
+ * Positive (more expensive) = RED
+ * Negative (cheaper) = GREEN
+ * Independent of currency (EUR or BTC)
+ */
 export const getInflationColor = (rate: number): string => {
-  if (rate < 2) return '#4CAF50';
-  if (rate < 4) return '#FF9800';
-  if (rate < 6) return '#FF6B6B';
-  return '#D32F2F';
+  // Negative = cheaper = GREEN
+  if (rate < 0) return '#10B981';
+  // Positive = more expensive = RED
+  return '#EF4444';
 };

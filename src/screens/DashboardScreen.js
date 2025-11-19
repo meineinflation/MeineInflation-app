@@ -95,7 +95,7 @@ export default function DashboardScreen({ navigation }) {
           style={[
             styles.scoreValue, 
             { color: inflationData && products.length > 0 
-              ? (bitcoinMode ? (inflationData.personalRate < 0 ? '#10B981' : '#EF4444') : getInflationColor(inflationData.personalRate))
+              ? getInflationColor(inflationData.personalRate)
               : '#999' 
             }
           ]}

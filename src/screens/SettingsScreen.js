@@ -211,8 +211,8 @@ export default function SettingsScreen({ navigation }) {
           <Switch
             value={settings.bitcoinStandard}
             onValueChange={toggleBitcoinMode}
-            trackColor={{ false: '#ccc', true: '#F7931A' }}
-            thumbColor={settings.bitcoinStandard ? '#FF9500' : '#f4f3f4'}
+            trackColor={{ false: '#ccc', true: '#ccc' }}
+            thumbColor={settings.bitcoinStandard ? '#F7931A' : '#f4f3f4'}
           />
         </View>
         

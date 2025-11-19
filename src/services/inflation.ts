@@ -22,24 +22,29 @@ export const calculatePersonalInflation = (products: Product[]): number => {
 /**
  * Calculate Bitcoin deflation: how much cheaper things became in Satoshis
  * Returns negative % for deflation (prices going down = good!)
+ * 
+ * IMPORTANT: This function now works with products that don't have stored BTC rates.
+ * For products without BTC rates, we use the current BTC price as a fallback,
+ * which effectively shows the EUR price change but displayed in Satoshis.
  */
-export const calculateBitcoinDeflation = (products: Product[]): number => {
+export const calculateBitcoinDeflation = async (products: Product[]): Promise<number> => {
   if (products.length === 0) return 0;
   
-  // Filter products that have BTC rates (only recently created/updated products)
-  const productsWithBtc = products.filter(
-    p => p.btcRateAtStart && p.btcRateAtCurrent && p.btcRateAtStart > 0 && p.btcRateAtCurrent > 0
-  );
-  
-  if (productsWithBtc.length === 0) return 0;
+  // Import getBitcoinPrice dynamically to avoid circular dependency
+  const { getBitcoinPrice } = await import('./bitcoin');
+  const currentBtcRate = await getBitcoinPrice();
   
   let weightedSum = 0;
   let totalWeight = 0;
   
-  productsWithBtc.forEach(product => {
+  products.forEach(product => {
+    // Use stored BTC rates if available, otherwise use current rate as fallback
+    const btcRateStart = product.btcRateAtStart || currentBtcRate;
+    const btcRateCurrent = product.btcRateAtCurrent || currentBtcRate;
+    
     // Convert EUR to Satoshis (1 BTC = 100M sats)
-    const startPriceInSats = (product.startPrice / product.btcRateAtStart!) * 100000000;
-    const currentPriceInSats = (product.currentPrice / product.btcRateAtCurrent!) * 100000000;
+    const startPriceInSats = (product.startPrice / btcRateStart) * 100000000;
+    const currentPriceInSats = (product.currentPrice / btcRateCurrent) * 100000000;
     
     // Calculate deflation (negative = cheaper in sats = good!)
     const deflation = ((currentPriceInSats / startPriceInSats) - 1) * 100;
@@ -95,7 +100,7 @@ export const getInflationData = async (
 ): Promise<InflationData> => {
   // Use Bitcoin deflation or EUR inflation based on mode
   const personalRate = bitcoinMode 
-    ? calculateBitcoinDeflation(products)
+    ? await calculateBitcoinDeflation(products)
     : calculatePersonalInflation(products);
     
   const officialRate = await fetchOfficialInflation(country);

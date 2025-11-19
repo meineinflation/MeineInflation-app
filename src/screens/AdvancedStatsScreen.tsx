@@ -141,16 +141,6 @@ export default function AdvancedStatsScreen() {
 
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
-      <View style={styles.header}>
-        <Text style={[styles.headerTitle, isDark && styles.textDark]}>
-          Erweiterte Statistiken
-        </Text>
-        <View style={styles.premiumBadge}>
-          <Ionicons name="star" size={16} color="#FFD700" />
-          <Text style={styles.premiumText}>Premium</Text>
-        </View>
-      </View>
-
       {products.length === 0 ? (
         <View style={styles.emptyState}>
           <Ionicons name="stats-chart-outline" size={64} color="#999" />

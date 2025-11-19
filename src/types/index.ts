@@ -49,7 +49,7 @@ export interface UserSettings {
   language: 'de';
   notificationsEnabled: boolean;
   country: Country;
-  bitcoinMode?: boolean;  // Bitcoin-Standard mode (display in Satoshis)
+  bitcoinStandard?: boolean;  // Bitcoin-Standard mode (display in Satoshis)
 }
 
 export const CATEGORIES: CategoryInfo[] = [

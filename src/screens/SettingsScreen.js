@@ -254,6 +254,13 @@ export default function SettingsScreen({ navigation }) {
             thumbColor={settings.isPremium ? '#FFD700' : '#f4f3f4'}
           />
         </View>
+        
+        <View style={[styles.infoBanner, isDark && styles.infoBannerDark]}>
+          <Ionicons name="information-circle" size={20} color="#2196F3" />
+          <Text style={[styles.infoBannerText, isDark && styles.textDark]}>
+            Während der Beta-Phase ist die gesamte App komplett kostenlos. Premium-Features kannst du jederzeit mit dem Schalter oben aktivieren.
+          </Text>
+        </View>
       </View>
 
       <View style={styles.section}>
@@ -595,5 +602,23 @@ const styles = StyleSheet.create({
   exportButtonSubtitle: {
     fontSize: 14,
     color: '#666',
+  },
+  infoBanner: {
+    backgroundColor: '#E3F2FD',
+    borderRadius: 8,
+    padding: 12,
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  infoBannerDark: {
+    backgroundColor: '#1a2730',
+  },
+  infoBannerText: {
+    fontSize: 13,
+    color: '#333',
+    marginLeft: 8,
+    flex: 1,
+    lineHeight: 18,
   },
 });

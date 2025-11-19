@@ -13,6 +13,7 @@ export default function DashboardScreen({ navigation }) {
   const [inflationData, setInflationData] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [country, setCountry] = useState('AT');
+  const [bitcoinMode, setBitcoinMode] = useState(false);
   const [categoryData, setCategoryData] = useState([]);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -21,12 +22,13 @@ export default function DashboardScreen({ navigation }) {
     try {
       const settings = await require('../services/database').getSettings();
       setCountry(settings.country);
+      setBitcoinMode(settings.bitcoinStandard || false);
       
       const prods = await getProducts();
       setProducts(prods);
       
       // Always fetch inflation data (even without products, to show official rate)
-      const data = await getInflationData(prods, settings.country);
+      const data = await getInflationData(prods, settings.country, settings.bitcoinStandard || false);
       setInflationData(data);
       
       if (prods.length > 0) {
@@ -87,18 +89,25 @@ export default function DashboardScreen({ navigation }) {
     >
       <View style={styles.scoreContainer}>
         <Text style={[styles.scoreLabel, isDark && styles.textDark]}>
-          {i18n.t('dashboard.yourInflation')}
+          {bitcoinMode ? 'Deine Deflation (₿)' : i18n.t('dashboard.yourInflation')}
         </Text>
         <Text 
           style={[
             styles.scoreValue, 
-            { color: inflationData && products.length > 0 ? getInflationColor(inflationData.personalRate) : '#999' }
+            { color: inflationData && products.length > 0 
+              ? (bitcoinMode ? (inflationData.personalRate < 0 ? '#10B981' : '#EF4444') : getInflationColor(inflationData.personalRate))
+              : '#999' 
+            }
           ]}
         >
-          {inflationData && products.length > 0 ? `${inflationData.personalRate.toFixed(1)}%` : '—'}
+          {inflationData && products.length > 0 
+            ? (bitcoinMode 
+              ? `${inflationData.personalRate.toFixed(1)}%` 
+              : `${inflationData.personalRate.toFixed(1)}%`)
+            : '—'}
         </Text>
         <Text style={[styles.officialRate, isDark && styles.textDark]}>
-          Offiziell {country}: {inflationData ? `${inflationData.officialRate.toFixed(1)}%` : '—'}
+          {bitcoinMode ? 'Euro-Inflation' : `Offiziell ${country}`}: {inflationData ? `${inflationData.officialRate.toFixed(1)}%` : '—'}
         </Text>
         {inflationData && inflationData.dataDate && (
           <Text style={[styles.dataDate, isDark && styles.textDark]}>

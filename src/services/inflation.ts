@@ -19,6 +19,38 @@ export const calculatePersonalInflation = (products: Product[]): number => {
   return totalWeight > 0 ? weightedSum / totalWeight : 0;
 };
 
+/**
+ * Calculate Bitcoin deflation: how much cheaper things became in Satoshis
+ * Returns negative % for deflation (prices going down = good!)
+ */
+export const calculateBitcoinDeflation = (products: Product[]): number => {
+  if (products.length === 0) return 0;
+  
+  // Filter products that have BTC rates (only recently created/updated products)
+  const productsWithBtc = products.filter(
+    p => p.btcRateAtStart && p.btcRateAtCurrent && p.btcRateAtStart > 0 && p.btcRateAtCurrent > 0
+  );
+  
+  if (productsWithBtc.length === 0) return 0;
+  
+  let weightedSum = 0;
+  let totalWeight = 0;
+  
+  productsWithBtc.forEach(product => {
+    // Convert EUR to Satoshis (1 BTC = 100M sats)
+    const startPriceInSats = (product.startPrice / product.btcRateAtStart!) * 100000000;
+    const currentPriceInSats = (product.currentPrice / product.btcRateAtCurrent!) * 100000000;
+    
+    // Calculate deflation (negative = cheaper in sats = good!)
+    const deflation = ((currentPriceInSats / startPriceInSats) - 1) * 100;
+    
+    weightedSum += deflation * product.weight;
+    totalWeight += product.weight;
+  });
+  
+  return totalWeight > 0 ? weightedSum / totalWeight : 0;
+};
+
 export const fetchAustrianInflation = async (): Promise<number> => {
   try {
     const response = await fetch(STATISTIK_AUSTRIA_API);
@@ -56,8 +88,16 @@ export const fetchOfficialInflation = async (country: Country): Promise<number> 
   }
 };
 
-export const getInflationData = async (products: Product[], country: Country): Promise<InflationData> => {
-  const personalRate = calculatePersonalInflation(products);
+export const getInflationData = async (
+  products: Product[], 
+  country: Country, 
+  bitcoinMode: boolean = false
+): Promise<InflationData> => {
+  // Use Bitcoin deflation or EUR inflation based on mode
+  const personalRate = bitcoinMode 
+    ? calculateBitcoinDeflation(products)
+    : calculatePersonalInflation(products);
+    
   const officialRate = await fetchOfficialInflation(country);
   
   const cached = await getCachedInflation(country);

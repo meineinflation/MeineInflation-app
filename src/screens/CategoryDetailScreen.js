@@ -8,7 +8,7 @@ import BarcodeScanner from '../components/BarcodeScanner';
 import i18n from '../utils/i18n';
 import { suggestWeight } from '../utils/weightSuggestions';
 import { checkAndRecalculateWeights } from '../utils/autoRecalculation';
-import { getBitcoinPrice } from '../services/bitcoin';
+import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
 
 export default function CategoryDetailScreen({ route, navigation }) {
   const { category } = route.params;
@@ -16,6 +16,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
   
   const [products, setProducts] = useState([]);
   const [country, setCountry] = useState('AT');
+  const [bitcoinMode, setBitcoinMode] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
   const [priceInputs, setPriceInputs] = useState({});
@@ -40,6 +41,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       
       const settings = await getSettings();
       setCountry(settings.country);
+      setBitcoinMode(settings.bitcoinStandard || false);
     } catch (error) {
       console.error('Error loading category products:', error);
     }
@@ -67,6 +69,23 @@ export default function CategoryDetailScreen({ route, navigation }) {
       case 'monthly':
       default:
         return price;
+    }
+  };
+
+  // Format price: EUR or Sats depending on Bitcoin mode
+  const formatPrice = (eurPrice, product) => {
+    if (!bitcoinMode || !product?.btcRateAtCurrent) {
+      // Show in EUR (default)
+      return `${eurPrice.toFixed(2)}€`;
+    }
+    
+    // Show in Sats (Bitcoin mode)
+    try {
+      const sats = eurToSats(eurPrice, product.btcRateAtCurrent);
+      return formatSats(sats);
+    } catch (error) {
+      console.warn('Error converting to sats, showing EUR:', error);
+      return `${eurPrice.toFixed(2)}€`;
     }
   };
 
@@ -239,9 +258,14 @@ export default function CategoryDetailScreen({ route, navigation }) {
           [{ text: 'Super!' }]
         );
       } else {
+        // Create temp product object with new BTC rate for formatting
+        const tempProduct = { ...updated, btcRateAtCurrent: btcRate || product.btcRateAtCurrent };
+        const formattedNewPrice = formatPrice(price, tempProduct);
+        const formattedOldPrice = formatPrice(product.currentPrice, product);
+        
         const message = isDifferential 
-          ? `Preis für ${product.name} ${delta > 0 ? 'erhöht' : 'gesenkt'} (${delta > 0 ? '+' : ''}${delta.toFixed(2)}€ → ${price.toFixed(2)}€)`
-          : `Preis für ${product.name} aktualisiert auf ${price.toFixed(2)}€`;
+          ? `Preis für ${product.name} ${delta > 0 ? 'erhöht' : 'gesenkt'} (${formattedOldPrice} → ${formattedNewPrice})`
+          : `Preis für ${product.name} aktualisiert auf ${formattedNewPrice}`;
         Alert.alert('Erfolg', message);
       }
     } catch (error) {
@@ -361,10 +385,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
             </Text>
             <View style={styles.priceRow}>
               <Text style={[styles.priceLabel, isDark && styles.textDark]}>
-                Start: €{product.startPrice.toFixed(2)}
+                Start: {formatPrice(product.startPrice, { btcRateAtCurrent: product.btcRateAtStart })}
               </Text>
               <Text style={[styles.priceLabel, isDark && styles.textDark]}>
-                Aktuell: €{product.currentPrice.toFixed(2)}
+                Aktuell: {formatPrice(product.currentPrice, product)}
               </Text>
             </View>
             <View style={styles.priceUpdateContainer}>

@@ -117,10 +117,10 @@ export function satsToEur(sats: number, btcEurRate: number): number {
 /**
  * Format Satoshis for display
  * @param sats - Amount in Satoshis
- * @returns Formatted string (e.g. "4,011 sats")
+ * @returns Formatted string with 丰 symbol (e.g. "丰 4,011")
  */
 export function formatSats(sats: number): string {
-  return `${sats.toLocaleString('de-DE')} sats`;
+  return `丰 ${sats.toLocaleString('de-DE')}`;
 }
 
 /**

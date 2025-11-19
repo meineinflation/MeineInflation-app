@@ -230,10 +230,10 @@ export default function SettingsScreen({ navigation }) {
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <View style={styles.settingLabelContainer}>
             <Text style={[styles.settingLabel, isDark && styles.textDark]}>
-              Premium Features (Beta-Test)
+              Premium Features aktivieren
             </Text>
             <Text style={[styles.settingSubtitle, isDark && styles.textDarkMuted]}>
-              Erweiterte Statistiken testen
+              Nur während der Testphase
             </Text>
           </View>
           <Switch
@@ -250,8 +250,8 @@ export default function SettingsScreen({ navigation }) {
                   : 'Premium-Features wurden deaktiviert.'
               );
             }}
-            trackColor={{ false: '#ccc', true: '#FFD700' }}
-            thumbColor={settings.isPremium ? '#FFD700' : '#f4f3f4'}
+            trackColor={{ false: '#ccc', true: '#999' }}
+            thumbColor={settings.isPremium ? '#666' : '#f4f3f4'}
           />
         </View>
         

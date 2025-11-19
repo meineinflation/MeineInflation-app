@@ -493,8 +493,6 @@ const styles = StyleSheet.create({
   },
   helpButton: {
     backgroundColor: '#fff',
-    marginHorizontal: 20,
-    marginTop: 20,
     padding: 16,
     borderRadius: 12,
     flexDirection: 'row',

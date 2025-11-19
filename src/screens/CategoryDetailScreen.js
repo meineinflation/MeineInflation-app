@@ -17,6 +17,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [products, setProducts] = useState([]);
   const [country, setCountry] = useState('AT');
   const [bitcoinMode, setBitcoinMode] = useState(false);
+  const [currentBtcRate, setCurrentBtcRate] = useState(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
   const [priceInputs, setPriceInputs] = useState({});
@@ -42,6 +43,17 @@ export default function CategoryDetailScreen({ route, navigation }) {
       const settings = await getSettings();
       setCountry(settings.country);
       setBitcoinMode(settings.bitcoinStandard || false);
+      
+      // Get current BTC rate for displaying old products without BTC data
+      if (settings.bitcoinStandard) {
+        try {
+          const btcRate = await getBitcoinPrice();
+          setCurrentBtcRate(btcRate);
+          console.log('Current BTC rate loaded:', btcRate);
+        } catch (error) {
+          console.warn('Could not load BTC rate:', error);
+        }
+      }
     } catch (error) {
       console.error('Error loading category products:', error);
     }
@@ -74,14 +86,22 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
   // Format price: EUR or Sats depending on Bitcoin mode
   const formatPrice = (eurPrice, product) => {
-    if (!bitcoinMode || !product?.btcRateAtCurrent) {
-      // Show in EUR (default)
+    if (!bitcoinMode) {
+      // Bitcoin mode OFF: Show in EUR
       return `${eurPrice.toFixed(2)}€`;
     }
     
-    // Show in Sats (Bitcoin mode)
+    // Bitcoin mode ON: Show in Sats
     try {
-      const sats = eurToSats(eurPrice, product.btcRateAtCurrent);
+      // Use product's BTC rate if available, otherwise use current BTC rate
+      const btcRate = product?.btcRateAtCurrent || currentBtcRate;
+      
+      if (!btcRate) {
+        console.warn('No BTC rate available, showing EUR');
+        return `${eurPrice.toFixed(2)}€`;
+      }
+      
+      const sats = eurToSats(eurPrice, btcRate);
       return formatSats(sats);
     } catch (error) {
       console.warn('Error converting to sats, showing EUR:', error);

@@ -37,7 +37,7 @@ export default function PremiumPaywall({ title, features, onUpgrade }: PremiumPa
       </TouchableOpacity>
       
       <Text style={[styles.disclaimer, isDark && styles.textDark]}>
-        Während der Beta-Phase kostenlos. Später wird Premium verfügbar sein.
+        Während der Beta-Phase ist die gesamte App komplett kostenlos. Premium-Features kannst du jederzeit in den Einstellungen aktivieren.
       </Text>
     </View>
   );

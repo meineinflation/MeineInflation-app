@@ -88,7 +88,7 @@ export default function App() {
     return (
       <Stack.Navigator
         screenOptions={{
-          headerBackTitleVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
         }}
       >
         <Stack.Screen 
@@ -97,7 +97,6 @@ export default function App() {
           options={{ 
             title: 'Ausgaben',
             headerShown: true,
-            headerBackTitle: ' ',
           }}
         />
         <Stack.Screen 
@@ -106,7 +105,6 @@ export default function App() {
           options={({ route }) => ({ 
             title: route.params?.category?.name || 'Kategorie',
             headerShown: true,
-            headerBackTitle: ' ',
           })}
         />
       </Stack.Navigator>
@@ -134,7 +132,7 @@ export default function App() {
     return (
       <Stack.Navigator
         screenOptions={{
-          headerBackTitleVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
         }}
       >
         <Stack.Screen 
@@ -143,7 +141,6 @@ export default function App() {
           options={{ 
             title: 'Einstellungen',
             headerShown: true,
-            headerBackTitle: ' ',
           }}
         />
         <Stack.Screen 
@@ -152,7 +149,6 @@ export default function App() {
           options={{ 
             title: 'Hilfe',
             headerShown: true,
-            headerBackTitle: ' ',
           }}
         />
       </Stack.Navigator>

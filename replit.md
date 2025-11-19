@@ -13,8 +13,10 @@ MeineInflation is a React Native Expo app designed to help users track their per
   - Scrollbares Modal für "Ausgabe hinzufügen"-Formular (maxHeight: 85%) → funktioniert auf allen Bildschirmgrößen
   - Dashboard zeigt offizielle Inflation auch ohne Benutzer-Ausgaben → App wirkt von Anfang an aktuell
   - Einstellungen-Screen aufgeräumt: Hilfe nach unten verschoben, doppelte "Einstellungen"-Überschrift entfernt
-  - Hilfe-Screen harmonisiert: Page-Title entfernt (steht im Header), Texte nicht mehr fett, Back-Button kleiner (14px)
+  - Hilfe-Screen harmonisiert: Page-Title entfernt (steht im Header), Texte nicht mehr fett
   - Konsistente Schriftgrößen: Settings-Labels 17px normal, Action-Buttons 18px fontWeight '600'
+  - **Minimale Back-Buttons**: iOS-optimiert mit `headerBackButtonDisplayMode: 'minimal'` → nur Pfeil, kein Text
+  - **Größere Header-Titel**: Alle Navigation-Titel auf 20px / fontWeight 600 vergrößert für bessere Balance mit Back-Button
 
 ## System Architecture
 

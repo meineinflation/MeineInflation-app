@@ -89,6 +89,10 @@ export default function App() {
       <Stack.Navigator
         screenOptions={{
           headerBackButtonDisplayMode: 'minimal',
+          headerTitleStyle: {
+            fontSize: 20,
+            fontWeight: '600',
+          },
         }}
       >
         <Stack.Screen 
@@ -114,7 +118,14 @@ export default function App() {
   // Stack Navigator for Search
   function SearchStack() {
     return (
-      <Stack.Navigator>
+      <Stack.Navigator
+        screenOptions={{
+          headerTitleStyle: {
+            fontSize: 20,
+            fontWeight: '600',
+          },
+        }}
+      >
         <Stack.Screen 
           name="SearchMain" 
           component={SearchScreen}
@@ -133,6 +144,10 @@ export default function App() {
       <Stack.Navigator
         screenOptions={{
           headerBackButtonDisplayMode: 'minimal',
+          headerTitleStyle: {
+            fontSize: 20,
+            fontWeight: '600',
+          },
         }}
       >
         <Stack.Screen 

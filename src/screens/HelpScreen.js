@@ -396,6 +396,154 @@ export default function HelpScreen() {
 
       <TouchableOpacity
         style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
+        onPress={() => toggleSection('prozentpunkte')}
+      >
+        <View style={styles.sectionHeaderContent}>
+          <Ionicons 
+            name="speedometer-outline" 
+            size={24} 
+            color="#FF6B6B" 
+            style={styles.sectionIcon}
+          />
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Was bedeutet "pp" bei Top-Preistreibern?
+          </Text>
+        </View>
+        <Ionicons 
+          name={expandedSections.prozentpunkte ? "chevron-up" : "chevron-down"} 
+          size={24} 
+          color={isDark ? '#999' : '#666'} 
+        />
+      </TouchableOpacity>
+
+      {expandedSections.prozentpunkte && (
+        <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Was sind Prozentpunkte (pp)?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              "pp" steht für <Text style={styles.highlight}>Prozentpunkte</Text> – das ist eine Maßeinheit für die <Text style={styles.highlight}>absolute Differenz zwischen zwei Prozentsätzen</Text>.{'\n\n'}
+              Prozentpunkte sind NICHT dasselbe wie Prozent!
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Der Unterschied: Prozent vs. Prozentpunkte
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="ellipse" size={8} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Prozent (%):</Text> Relative Änderung eines Werts{'\n'}
+                  Beispiel: "Milch ist um 10% teurer geworden" (von 1€ auf 1,10€)
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="ellipse" size={8} color="#FF6B6B" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Prozentpunkte (pp):</Text> Absolute Differenz zwischen zwei Prozentsätzen{'\n'}
+                  Beispiel: "Inflation stieg von 2% auf 5%" = <Text style={styles.highlight}>+3 Prozentpunkte</Text>
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Wie funktioniert's bei Top-Preistreibern?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Die erweiterte Statistik zeigt dir, <Text style={styles.highlight}>welche Produkte am meisten zu deiner Gesamt-Inflation beitragen</Text>. Der "Einfluss" wird in Prozentpunkten (pp) gemessen.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Beispiel aus der App
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="calculator-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Deine Gesamt-Inflation:</Text> 5,0%
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="home-outline" size={20} color="#FF6B6B" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Miete:</Text> Einfluss = 2,5pp{'\n'}
+                  Bedeutung: Miete trägt <Text style={styles.highlight}>2,5 Prozentpunkte</Text> zu den 5% Gesamt-Inflation bei (also die Hälfte!)
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="flash-outline" size={20} color="#FF6B6B" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Strom:</Text> Einfluss = 1,5pp{'\n'}
+                  Bedeutung: Strom trägt 1,5 Prozentpunkte bei (30% der Gesamt-Inflation)
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="cafe-outline" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Milch:</Text> Einfluss = 0,5pp{'\n'}
+                  Bedeutung: Milch trägt nur 0,5 Prozentpunkte bei (10% der Gesamt-Inflation)
+                </Text>
+              </View>
+            </View>
+            <Text style={[styles.text, isDark && styles.textDark, { marginTop: 10 }]}>
+              <Text style={styles.formula}>Summe: 2,5 + 1,5 + 0,5 = 4,5pp (von 5,0% Gesamt-Inflation)</Text>
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Die Formel
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Der Einfluss eines Produkts wird so berechnet:{'\n\n'}
+              <Text style={styles.formula}>Einfluss (pp) = Preissteigerung (%) × Gewichtung (%) / 100</Text>{'\n\n'}
+              Beispiel: Miete stieg um 10%, Gewichtung 25%{'\n'}
+              → Einfluss = 10% × 25% / 100 = <Text style={styles.highlight}>2,5pp</Text>
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Warum ist das wichtig?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Die Prozentpunkte zeigen dir, <Text style={styles.highlight}>wo dein Geld wirklich verschwindet</Text>:{'\n'}
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="trending-up" size={20} color="#FF6B6B" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  Hoher Einfluss (2-3pp): Hier lohnt sich Sparen oder Anbieterwechsel!
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="remove-outline" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  Niedriger Einfluss (0,1-0,5pp): Preisänderung fällt kaum ins Gewicht
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
+            <Ionicons name="bulb" size={20} color="#FF9800" style={styles.tipIcon} />
+            <Text style={[styles.tipText, isDark && styles.textDark]}>
+              <Text style={styles.tipTitle}>Merksatz: </Text>
+              Prozentpunkte (pp) = absoluter Beitrag zur Gesamt-Inflation. Prozent (%) = relative Preissteigerung eines einzelnen Produkts.
+            </Text>
+          </View>
+        </View>
+      )}
+
+      <TouchableOpacity
+        style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
         onPress={() => toggleSection('abrechnungen')}
       >
         <View style={styles.sectionHeaderContent}>

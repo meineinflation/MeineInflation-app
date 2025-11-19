@@ -18,6 +18,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [country, setCountry] = useState('AT');
   const [bitcoinMode, setBitcoinMode] = useState(false);
   const [currentBtcRate, setCurrentBtcRate] = useState(null);
+  const [isPremium, setIsPremium] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false);
@@ -46,6 +47,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       const settings = await getSettings();
       setCountry(settings.country);
       setBitcoinMode(settings.bitcoinStandard || false);
+      setIsPremium(settings.isPremium || false);
       
       // Get current BTC rate for displaying old products without BTC data
       if (settings.bitcoinStandard) {
@@ -402,10 +404,27 @@ export default function CategoryDetailScreen({ route, navigation }) {
         
         {showBarcodeScanner && (
           <TouchableOpacity 
-            style={styles.scanButton}
-            onPress={handleOpenScan}
+            style={[styles.scanButton, !isPremium && styles.scanButtonLocked]}
+            onPress={() => {
+              if (!isPremium) {
+                Alert.alert(
+                  '🔒 Premium-Feature',
+                  'Der Barcode Scanner ist ein Premium-Feature.\n\nAktiviere Premium in den Einstellungen, um während der Beta-Phase kostenlosen Zugriff zu erhalten!',
+                  [{ text: 'OK' }]
+                );
+              } else {
+                handleOpenScan();
+              }
+            }}
           >
-            <Text style={styles.scanButtonText}>Barcode</Text>
+            <Ionicons 
+              name={isPremium ? "barcode-outline" : "lock-closed"} 
+              size={16} 
+              color={isPremium ? "#666" : "#999"} 
+            />
+            <Text style={[styles.scanButtonText, !isPremium && styles.scanButtonTextLocked]}>
+              Barcode {!isPremium && '🔒'}
+            </Text>
           </TouchableOpacity>
         )}
 
@@ -823,13 +842,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#4CAF50',
     padding: 15,
     borderRadius: 10,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     width: '100%',
+    gap: 8,
+  },
+  scanButtonLocked: {
+    backgroundColor: '#e0e0e0',
   },
   scanButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  scanButtonTextLocked: {
+    color: '#999',
   },
   hintText: {
     fontSize: 14,

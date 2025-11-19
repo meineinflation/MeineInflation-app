@@ -375,7 +375,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
     setShowScanner(true);
   };
 
-  const showBarcodeScanner = false; // categoryInfo?.id === 'lebensmittel'; // TEMPORARILY DISABLED FOR BUILD
+  const showBarcodeScanner = categoryInfo?.id === 'lebensmittel';
 
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>

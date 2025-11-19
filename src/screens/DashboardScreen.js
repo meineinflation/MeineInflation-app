@@ -148,6 +148,17 @@ export default function DashboardScreen({ navigation }) {
         <Text style={styles.shareButtonText}>{i18n.t('common.share')}</Text>
       </TouchableOpacity>
 
+      <TouchableOpacity 
+        style={[styles.statsButton, isDark && styles.statsButtonDark]}
+        onPress={() => navigation.navigate('AdvancedStats')}
+      >
+        <Ionicons name="stats-chart" size={20} color="#9C27B0" />
+        <Text style={[styles.statsButtonText, isDark && styles.textDark]}>
+          Erweiterte Statistiken
+        </Text>
+        <Ionicons name="chevron-forward" size={20} color={isDark ? '#666' : '#999'} />
+      </TouchableOpacity>
+
       <View style={styles.breakdown}>
         <Text style={[styles.breakdownTitle, isDark && styles.textDark]}>
           Übersicht
@@ -298,7 +309,7 @@ const styles = StyleSheet.create({
   shareButton: {
     backgroundColor: '#FF6B6B',
     marginHorizontal: 20,
-    marginBottom: 20,
+    marginBottom: 15,
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
@@ -307,6 +318,31 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  statsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#fff',
+    marginHorizontal: 20,
+    marginBottom: 20,
+    padding: 15,
+    borderRadius: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  statsButtonDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  statsButtonText: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginLeft: 10,
   },
   breakdown: {
     padding: 20,

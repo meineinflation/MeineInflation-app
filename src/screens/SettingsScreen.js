@@ -226,6 +226,34 @@ export default function SettingsScreen({ navigation }) {
             trackColor={{ false: '#ccc', true: '#FF6B6B' }}
           />
         </View>
+        
+        <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
+          <View style={styles.settingLabelContainer}>
+            <Text style={[styles.settingLabel, isDark && styles.textDark]}>
+              Premium Features (Beta-Test)
+            </Text>
+            <Text style={[styles.settingSubtitle, isDark && styles.textDarkMuted]}>
+              Erweiterte Statistiken testen
+            </Text>
+          </View>
+          <Switch
+            value={settings.isPremium}
+            onValueChange={async () => {
+              const newValue = !settings.isPremium;
+              const newSettings = { ...settings, isPremium: newValue };
+              setSettings(newSettings);
+              await saveSettings(newSettings);
+              Alert.alert(
+                newValue ? '✨ Premium aktiviert' : 'Premium deaktiviert',
+                newValue 
+                  ? 'Du hast jetzt Zugriff auf erweiterte Statistiken!\n\nGehe zum Dashboard und tippe auf "Erweiterte Statistiken".'
+                  : 'Premium-Features wurden deaktiviert.'
+              );
+            }}
+            trackColor={{ false: '#ccc', true: '#FFD700' }}
+            thumbColor={settings.isPremium ? '#FFD700' : '#f4f3f4'}
+          />
+        </View>
       </View>
 
       <View style={styles.section}>

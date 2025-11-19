@@ -13,6 +13,7 @@ import CategoryDetailScreen from './src/screens/CategoryDetailScreen';
 import SearchScreen from './src/screens/SearchScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import HelpScreen from './src/screens/HelpScreen';
+import AdvancedStatsScreen from './src/screens/AdvancedStatsScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -80,6 +81,38 @@ export default function App() {
       <View style={[styles.loading, isDark && styles.loadingDark]}>
         <ActivityIndicator size="large" color="#FF6B6B" />
       </View>
+    );
+  }
+
+  // Stack Navigator for Dashboard
+  function DashboardStack() {
+    return (
+      <Stack.Navigator
+        screenOptions={{
+          headerBackButtonDisplayMode: 'minimal',
+          headerTitleStyle: {
+            fontSize: 26,
+            fontWeight: '600',
+          },
+        }}
+      >
+        <Stack.Screen 
+          name="DashboardMain" 
+          component={DashboardScreen}
+          options={{ 
+            title: 'Dashboard',
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen 
+          name="AdvancedStats" 
+          component={AdvancedStatsScreen}
+          options={{ 
+            title: 'Erweiterte Statistiken',
+            headerShown: true,
+          }}
+        />
+      </Stack.Navigator>
     );
   }
 
@@ -180,13 +213,13 @@ export default function App() {
       >
         <Tab.Screen 
           name="Dashboard" 
-          component={DashboardScreen}
+          component={DashboardStack}
           options={{ 
             title: 'Dashboard',
             tabBarLabel: 'Dashboard',
             tabBarAccessibilityLabel: 'Dashboard Tab',
             headerShown: false,
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color, size}) => (
               <Ionicons name="stats-chart" size={size} color={color} />
             ),
           }}

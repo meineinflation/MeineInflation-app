@@ -13,11 +13,14 @@ import {
   PriceDriver,
   CategoryStats,
 } from '../utils/advancedStats';
+import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
 
 export default function AdvancedStatsScreen() {
   const [isPremium, setIsPremium] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [country, setCountry] = useState<'AT' | 'DE'>('AT');
+  const [bitcoinMode, setBitcoinMode] = useState(false);
+  const [btcRate, setBtcRate] = useState<number | null>(null);
   const [topDrivers, setTopDrivers] = useState<PriceDriver[]>([]);
   const [categoryStats, setCategoryStats] = useState<CategoryStats[]>([]);
   const [currentInflation, setCurrentInflation] = useState(0);
@@ -30,6 +33,20 @@ export default function AdvancedStatsScreen() {
       const settings = await getSettings();
       setIsPremium(settings.isPremium || false);
       setCountry(settings.country as 'AT' | 'DE');
+      
+      const isBitcoinMode = settings.bitcoinStandard || false;
+      setBitcoinMode(isBitcoinMode);
+      
+      // Load BTC rate if Bitcoin mode is enabled
+      if (isBitcoinMode) {
+        try {
+          const rate = await getBitcoinPrice();
+          setBtcRate(rate);
+        } catch (err) {
+          console.error('Failed to load BTC rate:', err);
+          setBtcRate(null);
+        }
+      }
       
       const allProducts = await getProducts();
       setProducts(allProducts);
@@ -67,6 +84,37 @@ export default function AdvancedStatsScreen() {
     // TODO: Implement payment flow (Stripe integration)
     // For now: Show info message
     alert('Premium wird bald verfügbar sein!\n\nWährend der Beta-Phase ist die App komplett kostenlos. 🎉');
+  };
+
+  // Helper function for price formatting (with optional sign)
+  const formatPrice = (eurAmount: number, includeSign: boolean = false): string => {
+    const sign = includeSign && eurAmount > 0 ? '+' : '';
+    
+    if (bitcoinMode && btcRate) {
+      try {
+        const sats = eurToSats(eurAmount, btcRate);
+        return sign + formatSats(sats);
+      } catch (err) {
+        console.error('Error converting to sats:', err);
+        return `${sign}€ ${eurAmount.toFixed(2)}`;
+      }
+    }
+    return `${sign}€ ${eurAmount.toFixed(2)}`;
+  };
+
+  // Helper for inflation label (keep "Inflation" even in BTC mode to avoid confusion)
+  const getInflationLabel = (): string => {
+    return bitcoinMode ? 'Inflation (₿)' : 'Inflation';
+  };
+
+  // Helper for inflation color (inverted in Bitcoin mode)
+  const getInflationColor = (value: number): string => {
+    if (bitcoinMode) {
+      // In Bitcoin mode: negative = deflation = good (green)
+      return value <= 0 ? '#4CAF50' : '#FF6B6B';
+    }
+    // In Euro mode: positive = inflation = bad (red)
+    return value >= 0 ? '#FF6B6B' : '#4CAF50';
   };
 
   // If not premium, show paywall
@@ -142,7 +190,7 @@ export default function AdvancedStatsScreen() {
                     <Text style={[styles.driverStatLabel, isDark && styles.textDark]}>
                       Preisanstieg:
                     </Text>
-                    <Text style={[styles.driverStatValue, { color: driver.priceIncrease > 0 ? '#F44336' : '#4CAF50' }]}>
+                    <Text style={[styles.driverStatValue, { color: getInflationColor(driver.priceIncrease) }]}>
                       {driver.priceIncrease > 0 ? '+' : ''}{driver.priceIncrease.toFixed(1)}%
                     </Text>
                   </View>
@@ -151,14 +199,14 @@ export default function AdvancedStatsScreen() {
                       Absolut:
                     </Text>
                     <Text style={[styles.driverStatValue, isDark && styles.textDark]}>
-                      {driver.absoluteIncrease > 0 ? '+' : ''}{driver.absoluteIncrease.toFixed(2)}€
+                      {formatPrice(driver.absoluteIncrease, true)}
                     </Text>
                   </View>
                   <View style={styles.driverStatItem}>
                     <Text style={[styles.driverStatLabel, isDark && styles.textDark]}>
                       Einfluss:
                     </Text>
-                    <Text style={[styles.driverStatValue, { color: '#FF6B6B' }]}>
+                    <Text style={[styles.driverStatValue, { color: getInflationColor(driver.impact) }]}>
                       {driver.impact.toFixed(2)}pp
                     </Text>
                   </View>
@@ -176,7 +224,7 @@ export default function AdvancedStatsScreen() {
               </Text>
             </View>
             <Text style={[styles.sectionSubtitle, isDark && styles.textDark]}>
-              Inflation pro Kategorie
+              {getInflationLabel()} pro Kategorie
             </Text>
             
             {categoryStats.map((stat, index) => (
@@ -186,7 +234,7 @@ export default function AdvancedStatsScreen() {
                   <Text style={[styles.categoryName, isDark && styles.textDark]}>
                     {stat.categoryName}
                   </Text>
-                  <Text style={[styles.categoryInflation, { color: stat.inflation > 0 ? '#F44336' : '#4CAF50' }]}>
+                  <Text style={[styles.categoryInflation, { color: getInflationColor(stat.inflation) }]}>
                     {stat.inflation > 0 ? '+' : ''}{stat.inflation.toFixed(1)}%
                   </Text>
                 </View>
@@ -216,7 +264,7 @@ export default function AdvancedStatsScreen() {
                 Aktuelle monatliche Ausgaben:
               </Text>
               <Text style={[styles.projectionValue, isDark && styles.textDark]}>
-                {totalMonthlyExpenses.toFixed(2)}€
+                {formatPrice(totalMonthlyExpenses)}
               </Text>
             </View>
             
@@ -227,11 +275,11 @@ export default function AdvancedStatsScreen() {
                     Jahr {proj.year}:
                   </Text>
                   <Text style={[styles.projectionAmount, isDark && styles.textDark]}>
-                    {proj.monthlyExpenses.toFixed(2)}€/Monat
+                    {formatPrice(proj.monthlyExpenses)}/Monat
                   </Text>
                 </View>
                 <Text style={styles.projectionIncrease}>
-                  +{proj.yearlyIncrease.toFixed(2)}€/Monat
+                  {formatPrice(proj.yearlyIncrease, true)}/Monat
                 </Text>
               </View>
             ))}
@@ -241,7 +289,7 @@ export default function AdvancedStatsScreen() {
               <Text style={[styles.warningText, isDark && styles.textDark]}>
                 Das entspricht einem zusätzlichen Bedarf von{' '}
                 <Text style={styles.warningHighlight}>
-                  +{(projections[4].yearlyIncrease * 12).toFixed(0)}€ pro Jahr
+                  {formatPrice(projections[4].yearlyIncrease * 12, true)} pro Jahr
                 </Text>{' '}
                 in 5 Jahren!
               </Text>

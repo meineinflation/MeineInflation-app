@@ -15,7 +15,10 @@ export default {
     },
     ios: {
       supportsTablet: true,
-      bundleIdentifier: "com.meineinflation.app"
+      bundleIdentifier: "com.meineinflation.app",
+      config: {
+        usesNonExemptEncryption: false
+      }
     },
     android: {
       adaptiveIcon: {

@@ -560,26 +560,51 @@ export default function SettingsScreen({ navigation }) {
           <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
         </TouchableOpacity>
 
-        {settings.isPremium && (
-          <TouchableOpacity 
-            style={[styles.exportButton, isDark && styles.exportButtonDark, { marginTop: 10 }]}
-            onPress={handleImportCSV}
-          >
-            <View style={styles.exportButtonContent}>
-              <Ionicons name="cloud-upload-outline" size={24} color="#4CAF50" style={styles.exportIcon} />
-              <View style={styles.exportTextContainer}>
-                <Text style={[styles.exportButtonTitle, isDark && styles.textDark]}>
-                  Daten importieren (CSV)
-                  <Text style={styles.premiumBadge}> ✨ Premium</Text>
-                </Text>
-                <Text style={[styles.exportButtonSubtitle, isDark && styles.textDarkMuted]}>
-                  CSV-Datei hochladen und Ausgaben automatisch eintragen
-                </Text>
-              </View>
+        <TouchableOpacity 
+          style={[
+            styles.exportButton, 
+            isDark && styles.exportButtonDark, 
+            !settings.isPremium && styles.exportButtonLocked,
+            { marginTop: 10 }
+          ]}
+          onPress={() => {
+            if (!settings.isPremium) {
+              Alert.alert(
+                '🔒 Premium-Feature',
+                'CSV Import ist ein Premium-Feature.\n\nAktiviere Premium in den Einstellungen, um während der Beta-Phase kostenlosen Zugriff zu erhalten!',
+                [{ text: 'OK' }]
+              );
+              return;
+            }
+            handleImportCSV();
+          }}
+        >
+          <View style={styles.exportButtonContent}>
+            <Ionicons 
+              name={settings.isPremium ? "cloud-upload-outline" : "lock-closed"} 
+              size={24} 
+              color={settings.isPremium ? "#4CAF50" : "#999"} 
+              style={styles.exportIcon} 
+            />
+            <View style={styles.exportTextContainer}>
+              <Text style={[
+                styles.exportButtonTitle, 
+                isDark && styles.textDark,
+                !settings.isPremium && styles.exportButtonTitleLocked
+              ]}>
+                Daten importieren (CSV) {!settings.isPremium && '🔒'}
+              </Text>
+              <Text style={[styles.exportButtonSubtitle, isDark && styles.textDarkMuted]}>
+                CSV-Datei hochladen und Ausgaben automatisch eintragen
+              </Text>
             </View>
-            <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
-          </TouchableOpacity>
-        )}
+          </View>
+          <Ionicons 
+            name="chevron-forward" 
+            size={24} 
+            color={!settings.isPremium ? '#ccc' : (isDark ? '#666' : '#999')} 
+          />
+        </TouchableOpacity>
       </View>
 
       <View style={styles.section}>
@@ -900,6 +925,9 @@ const styles = StyleSheet.create({
   exportButtonDark: {
     backgroundColor: '#1e1e1e',
   },
+  exportButtonLocked: {
+    opacity: 0.6,
+  },
   exportButtonContent: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -916,6 +944,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#333',
     marginBottom: 2,
+  },
+  exportButtonTitleLocked: {
+    color: '#999',
   },
   exportButtonSubtitle: {
     fontSize: 14,

@@ -1,10 +1,11 @@
 import { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, Alert, Switch } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Switch } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getSettings, saveSettings, getProducts, addProduct, updateProduct } from '../services/database';
 import { scheduleMonthlyNotification, cancelMonthlyNotification, requestNotificationPermissions } from '../services/notifications';
 import { emitProductsRefresh } from '../services/eventBus';
+import { useTheme } from '../contexts/ThemeContext';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
@@ -20,8 +21,7 @@ export default function SettingsScreen({ navigation }) {
     country: 'AT',
     bitcoinStandard: false,
   });
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { isDark, themeMode, setTheme } = useTheme();
 
   const loadSettings = async () => {
     try {
@@ -407,6 +407,48 @@ export default function SettingsScreen({ navigation }) {
       <View style={styles.section}>
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <Text style={[styles.settingLabel, isDark && styles.textDark]}>
+            Erscheinungsbild
+          </Text>
+          
+          <View style={styles.themeSelectionRow}>
+            <TouchableOpacity onPress={() => setTheme('light')}>
+              <Text style={[
+                styles.themeOption,
+                isDark && styles.textDark,
+                themeMode === 'light' && styles.themeOptionActive
+              ]}>
+                Hell
+              </Text>
+            </TouchableOpacity>
+            
+            <Text style={[styles.themeSeparator, isDark && styles.textDark]}>|</Text>
+            
+            <TouchableOpacity onPress={() => setTheme('auto')}>
+              <Text style={[
+                styles.themeOption,
+                isDark && styles.textDark,
+                themeMode === 'auto' && styles.themeOptionActive
+              ]}>
+                Auto
+              </Text>
+            </TouchableOpacity>
+            
+            <Text style={[styles.themeSeparator, isDark && styles.textDark]}>|</Text>
+            
+            <TouchableOpacity onPress={() => setTheme('dark')}>
+              <Text style={[
+                styles.themeOption,
+                isDark && styles.textDark,
+                themeMode === 'dark' && styles.themeOptionActive
+              ]}>
+                Dunkel
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+        
+        <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
+          <Text style={[styles.settingLabel, isDark && styles.textDark]}>
             Land
           </Text>
           
@@ -764,6 +806,25 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#999',
     marginBottom: 5,
+  },
+  themeSelectionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  themeOption: {
+    fontSize: 14,
+    color: '#666',
+    fontWeight: '500',
+    paddingHorizontal: 4,
+  },
+  themeOptionActive: {
+    color: '#FF6B6B',
+    fontWeight: 'bold',
+  },
+  themeSeparator: {
+    fontSize: 14,
+    color: '#ccc',
   },
   countrySelectionRow: {
     flexDirection: 'row',

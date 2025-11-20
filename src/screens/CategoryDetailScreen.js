@@ -761,14 +761,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     onChangeText={(text) => setNewProduct({ ...newProduct, quantityValue: text })}
                   />
                   
-                  <View style={{ 
-                    flex: 0.6, 
-                    backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5',
-                    borderRadius: 8,
-                    overflow: 'hidden',
-                    height: 50,
-                    justifyContent: 'center'
-                  }}>
+                  <View style={{ flex: 0.6 }}>
                     <Picker
                       selectedValue={newProduct.quantityUnit}
                       style={{ height: 50 }}
@@ -976,14 +969,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   onChangeText={setUpdateQuantityValue}
                 />
                 
-                <View style={{ 
-                  flex: 0.6, 
-                  backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5',
-                  borderRadius: 8,
-                  overflow: 'hidden',
-                  height: 50,
-                  justifyContent: 'center'
-                }}>
+                <View style={{ flex: 0.6 }}>
                   <Picker
                     selectedValue={updateQuantityUnit}
                     style={{ height: 50 }}

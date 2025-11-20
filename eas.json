@@ -15,14 +15,5 @@
         "simulator": false
       }
     }
-  },
-  "submit": {
-    "production": {
-      "ios": {
-        "appleId": "DEINE_APPLE_ID_EMAIL",
-        "ascAppId": "WIRD_SPÄTER_AUSGEFÜLLT",
-        "appleTeamId": "WIRD_AUTOMATISCH_ERKANNT"
-      }
-    }
   }
 }

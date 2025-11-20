@@ -4,9 +4,9 @@ import { View, ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'rea
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useColorScheme } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { initDatabase } from './src/services/database';
+import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import DashboardScreen from './src/screens/DashboardScreen';
 import TrackingScreen from './src/screens/TrackingScreen';
 import CategoryDetailScreen from './src/screens/CategoryDetailScreen';
@@ -42,9 +42,8 @@ const CustomDarkTheme = {
   },
 };
 
-export default function App() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+function AppContent() {
+  const { isDark, isLoading: themeLoading } = useTheme();
   const [isReady, setIsReady] = useState(false);
   const [error, setError] = useState(null);
 
@@ -63,6 +62,14 @@ export default function App() {
     initialize();
   }, []);
 
+  if (themeLoading || !isReady) {
+    return (
+      <View style={[styles.loading, isDark && styles.loadingDark]}>
+        <ActivityIndicator size="large" color="#FF6B6B" />
+      </View>
+    );
+  }
+
   if (error) {
     return (
       <View style={[styles.loading, isDark && styles.loadingDark]}>
@@ -72,14 +79,6 @@ export default function App() {
         <TouchableOpacity style={styles.retryButton} onPress={initialize}>
           <Text style={styles.retryButtonText}>Erneut versuchen</Text>
         </TouchableOpacity>
-      </View>
-    );
-  }
-
-  if (!isReady) {
-    return (
-      <View style={[styles.loading, isDark && styles.loadingDark]}>
-        <ActivityIndicator size="large" color="#FF6B6B" />
       </View>
     );
   }
@@ -204,11 +203,11 @@ export default function App() {
   }
 
   return (
-    <NavigationContainer theme={colorScheme === 'dark' ? CustomDarkTheme : CustomLightTheme}>
+    <NavigationContainer theme={isDark ? CustomDarkTheme : CustomLightTheme}>
       <Tab.Navigator
         screenOptions={{
           tabBarActiveTintColor: '#FF6B6B',
-          tabBarInactiveTintColor: colorScheme === 'dark' ? '#999' : '#666',
+          tabBarInactiveTintColor: isDark ? '#999' : '#666',
         }}
       >
         <Tab.Screen 
@@ -265,6 +264,14 @@ export default function App() {
         />
       </Tab.Navigator>
     </NavigationContainer>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   );
 }
 

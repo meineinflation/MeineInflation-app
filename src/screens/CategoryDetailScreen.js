@@ -763,8 +763,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   
                   <View style={{ 
                     flex: 0.6, 
-                    borderWidth: 1, 
-                    borderColor: isDark ? '#444' : '#ddd',
+                    backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5',
                     borderRadius: 8,
                     overflow: 'hidden',
                     height: 50,
@@ -979,8 +978,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 
                 <View style={{ 
                   flex: 0.6, 
-                  borderWidth: 1, 
-                  borderColor: isDark ? '#444' : '#ddd',
+                  backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5',
                   borderRadius: 8,
                   overflow: 'hidden',
                   height: 50,

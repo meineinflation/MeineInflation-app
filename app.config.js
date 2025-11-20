@@ -3,15 +3,15 @@ export default {
     name: "MeineInflation",
     slug: "meineinflation",
     owner: "stephanv",
-    version: "1.0.0",
+    version: "1.0.1",
     orientation: "portrait",
     icon: "./assets/icon.png",
     scheme: "meineinflation",
     userInterfaceStyle: "automatic",
     splash: {
-      image: "./assets/splash-icon.png",
+      image: "./assets/splash.png",
       resizeMode: "contain",
-      backgroundColor: "#FF6B6B"
+      backgroundColor: "#FFFFFF"
     },
     ios: {
       supportsTablet: true,

@@ -2,24 +2,27 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      }
+      "distribution": "internal"
     },
     "preview": {
       "distribution": "internal",
-      "android": {
-        "buildType": "apk"
+      "ios": {
+        "simulator": false
       }
     },
     "production": {
-      "android": {
-        "buildType": "apk"
+      "ios": {
+        "simulator": false
       }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "appleId": "DEINE_APPLE_ID_EMAIL",
+        "ascAppId": "WIRD_SPÄTER_AUSGEFÜLLT",
+        "appleTeamId": "WIRD_AUTOMATISCH_ERKANNT"
+      }
+    }
   }
 }

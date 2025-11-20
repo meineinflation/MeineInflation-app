@@ -752,29 +752,24 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 </Text>
                 
                 <View style={styles.quantityRow}>
-                  <View style={{ flex: 1, marginRight: 10 }}>
-                    <TextInput
-                      style={[styles.input, isDark && styles.inputDark]}
-                      placeholder="z.B. 500"
-                      placeholderTextColor={isDark ? '#666' : '#999'}
-                      keyboardType="decimal-pad"
-                      value={newProduct.quantityValue}
-                      onChangeText={(text) => setNewProduct({ ...newProduct, quantityValue: text })}
-                    />
-                    <Text style={[styles.fieldHint, isDark && styles.textDark]}>Menge</Text>
-                  </View>
+                  <TextInput
+                    style={[styles.input, isDark && styles.inputDark, { flex: 1, marginRight: 10 }]}
+                    placeholder="z.B. 500"
+                    placeholderTextColor={isDark ? '#666' : '#999'}
+                    keyboardType="decimal-pad"
+                    value={newProduct.quantityValue}
+                    onChangeText={(text) => setNewProduct({ ...newProduct, quantityValue: text })}
+                  />
                   
-                  <View style={{ flex: 1 }}>
-                    <Picker
-                      selectedValue={newProduct.quantityUnit}
-                      style={[styles.unitPicker, isDark && styles.unitPickerDark]}
-                      onValueChange={(value) => setNewProduct({ ...newProduct, quantityUnit: value })}
-                    >
-                      {QUANTITY_UNITS.map(unit => (
-                        <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
-                      ))}
-                    </Picker>
-                  </View>
+                  <Picker
+                    selectedValue={newProduct.quantityUnit}
+                    style={[styles.unitPicker, isDark && styles.unitPickerDark, { flex: 1 }]}
+                    onValueChange={(value) => setNewProduct({ ...newProduct, quantityUnit: value })}
+                  >
+                    {QUANTITY_UNITS.map(unit => (
+                      <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
+                    ))}
+                  </Picker>
                 </View>
                 
                 {newProduct.price && newProduct.quantityValue && (
@@ -962,29 +957,24 @@ export default function CategoryDetailScreen({ route, navigation }) {
               </Text>
               
               <View style={styles.quantityRow}>
-                <View style={{ flex: 1, marginRight: 10 }}>
-                  <TextInput
-                    style={[styles.input, isDark && styles.inputDark]}
-                    placeholder="z.B. 500"
-                    placeholderTextColor={isDark ? '#666' : '#999'}
-                    keyboardType="decimal-pad"
-                    value={updateQuantityValue}
-                    onChangeText={setUpdateQuantityValue}
-                  />
-                  <Text style={[styles.fieldHint, isDark && styles.textDark]}>Menge</Text>
-                </View>
+                <TextInput
+                  style={[styles.input, isDark && styles.inputDark, { flex: 1, marginRight: 10 }]}
+                  placeholder="z.B. 500"
+                  placeholderTextColor={isDark ? '#666' : '#999'}
+                  keyboardType="decimal-pad"
+                  value={updateQuantityValue}
+                  onChangeText={setUpdateQuantityValue}
+                />
                 
-                <View style={{ flex: 1 }}>
-                  <Picker
-                    selectedValue={updateQuantityUnit}
-                    style={[styles.unitPicker, isDark && styles.unitPickerDark]}
-                    onValueChange={(value) => setUpdateQuantityUnit(value)}
-                  >
-                    {QUANTITY_UNITS.map(unit => (
-                      <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
-                    ))}
-                  </Picker>
-                </View>
+                <Picker
+                  selectedValue={updateQuantityUnit}
+                  style={[styles.unitPicker, isDark && styles.unitPickerDark, { flex: 1 }]}
+                  onValueChange={(value) => setUpdateQuantityUnit(value)}
+                >
+                  {QUANTITY_UNITS.map(unit => (
+                    <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
+                  ))}
+                </Picker>
               </View>
               
               {currentUpdateProduct && updateQuantityValue && (

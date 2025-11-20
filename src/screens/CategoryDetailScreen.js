@@ -774,7 +774,6 @@ export default function CategoryDetailScreen({ route, navigation }) {
                         <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
                       ))}
                     </Picker>
-                    <Text style={[styles.fieldHint, isDark && styles.textDark]}>Einheit</Text>
                   </View>
                 </View>
                 
@@ -801,7 +800,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               </>
             )}
             
-            <View style={styles.labelWithHelp}>
+            <View style={[styles.labelWithHelp, { marginTop: categoryInfo.id === 'lebensmittel' ? 20 : 0 }]}>
               <Text style={[styles.label, isDark && styles.textDark]}>Gewichtung (%)</Text>
               <TouchableOpacity 
                 onPress={() => Alert.alert(
@@ -985,7 +984,6 @@ export default function CategoryDetailScreen({ route, navigation }) {
                       <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
                     ))}
                   </Picker>
-                  <Text style={[styles.fieldHint, isDark && styles.textDark]}>Einheit</Text>
                 </View>
               </View>
               
@@ -1479,6 +1477,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 8,
+    marginBottom: 12,
   },
   unitPicker: {
     backgroundColor: '#f5f5f5',

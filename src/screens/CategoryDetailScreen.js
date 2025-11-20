@@ -753,7 +753,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
                   <TextInput
-                    style={[styles.input, isDark && styles.inputDark, { flex: 1, marginRight: 10 }]}
+                    style={[styles.input, isDark && styles.inputDark, { flex: 0.4, marginRight: 10 }]}
                     placeholder="z.B. 500"
                     placeholderTextColor={isDark ? '#666' : '#999'}
                     keyboardType="decimal-pad"
@@ -763,7 +763,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   
                   <Picker
                     selectedValue={newProduct.quantityUnit}
-                    style={{ flex: 1, height: 50, backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5', borderRadius: 8 }}
+                    style={{ flex: 0.6, height: 50, backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5', borderRadius: 8 }}
                     itemStyle={{ height: 50 }}
                     onValueChange={(value) => setNewProduct({ ...newProduct, quantityUnit: value })}
                   >
@@ -959,7 +959,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
                 <TextInput
-                  style={[styles.input, isDark && styles.inputDark, { flex: 1, marginRight: 10 }]}
+                  style={[styles.input, isDark && styles.inputDark, { flex: 0.4, marginRight: 10 }]}
                   placeholder="z.B. 500"
                   placeholderTextColor={isDark ? '#666' : '#999'}
                   keyboardType="decimal-pad"
@@ -969,7 +969,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 
                 <Picker
                   selectedValue={updateQuantityUnit}
-                  style={{ flex: 1, height: 50, backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5', borderRadius: 8 }}
+                  style={{ flex: 0.6, height: 50, backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5', borderRadius: 8 }}
                   itemStyle={{ height: 50 }}
                   onValueChange={(value) => setUpdateQuantityUnit(value)}
                 >

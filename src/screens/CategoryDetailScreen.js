@@ -751,9 +751,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   <Text style={styles.conversionHint}> • Für Shrinkflation-Erkennung</Text>
                 </Text>
                 
-                <View style={styles.quantityRow}>
+                <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
                   <TextInput
-                    style={[styles.input, isDark && styles.inputDark, { flex: 1, marginRight: 10 }]}
+                    style={[styles.input, isDark && styles.inputDark, { flex: 1 }]}
                     placeholder="z.B. 500"
                     placeholderTextColor={isDark ? '#666' : '#999'}
                     keyboardType="decimal-pad"
@@ -761,17 +761,15 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     onChangeText={(text) => setNewProduct({ ...newProduct, quantityValue: text })}
                   />
                   
-                  <View style={{ flex: 1 }}>
-                    <Picker
-                      selectedValue={newProduct.quantityUnit}
-                      style={[styles.unitPicker, isDark && styles.unitPickerDark]}
-                      onValueChange={(value) => setNewProduct({ ...newProduct, quantityUnit: value })}
-                    >
-                      {QUANTITY_UNITS.map(unit => (
-                        <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
-                      ))}
-                    </Picker>
-                  </View>
+                  <Picker
+                    selectedValue={newProduct.quantityUnit}
+                    style={[styles.unitPicker, isDark && styles.unitPickerDark, { flex: 1 }]}
+                    onValueChange={(value) => setNewProduct({ ...newProduct, quantityUnit: value })}
+                  >
+                    {QUANTITY_UNITS.map(unit => (
+                      <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
+                    ))}
+                  </Picker>
                 </View>
                 
                 {newProduct.price && newProduct.quantityValue && (
@@ -958,9 +956,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 <Text style={styles.conversionHint}> • Für Shrinkflation-Tracking</Text>
               </Text>
               
-              <View style={styles.quantityRow}>
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
                 <TextInput
-                  style={[styles.input, isDark && styles.inputDark, { flex: 1, marginRight: 10 }]}
+                  style={[styles.input, isDark && styles.inputDark, { flex: 1 }]}
                   placeholder="z.B. 500"
                   placeholderTextColor={isDark ? '#666' : '#999'}
                   keyboardType="decimal-pad"
@@ -968,17 +966,15 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   onChangeText={setUpdateQuantityValue}
                 />
                 
-                <View style={{ flex: 1 }}>
-                  <Picker
-                    selectedValue={updateQuantityUnit}
-                    style={[styles.unitPicker, isDark && styles.unitPickerDark]}
-                    onValueChange={(value) => setUpdateQuantityUnit(value)}
-                  >
-                    {QUANTITY_UNITS.map(unit => (
-                      <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
-                    ))}
-                  </Picker>
-                </View>
+                <Picker
+                  selectedValue={updateQuantityUnit}
+                  style={[styles.unitPicker, isDark && styles.unitPickerDark, { flex: 1 }]}
+                  onValueChange={(value) => setUpdateQuantityUnit(value)}
+                >
+                  {QUANTITY_UNITS.map(unit => (
+                    <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
+                  ))}
+                </Picker>
               </View>
               
               {currentUpdateProduct && updateQuantityValue && (

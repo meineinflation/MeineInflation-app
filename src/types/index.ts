@@ -4,6 +4,7 @@ export interface Product {
   category: Category;
   subCategory?: EnergySubCategory;
   unit: string;
+  frequency: 'monthly' | 'quarterly' | 'yearly'; // Billing frequency for correct price normalization
   startPrice: number;
   currentPrice: number;
   weight: number;

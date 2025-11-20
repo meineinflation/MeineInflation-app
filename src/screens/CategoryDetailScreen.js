@@ -27,6 +27,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [scannedData, setScannedData] = useState(null);
   const [selectedProductId, setSelectedProductId] = useState(null);
   const [priceInputs, setPriceInputs] = useState({});
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [currentUpdateProduct, setCurrentUpdateProduct] = useState(null);
+  const [updateQuantityValue, setUpdateQuantityValue] = useState('');
+  const [updateQuantityUnit, setUpdateQuantityUnit] = useState('g');
   const [newProduct, setNewProduct] = useState({
     name: '',
     unit: 'Monat',
@@ -286,7 +290,29 @@ export default function CategoryDetailScreen({ route, navigation }) {
     }
 
     const { price, isDifferential, delta } = parseResult;
+    
+    // For Lebensmittel with quantity tracking, open modal for quantity input
+    if (categoryInfo.id === 'lebensmittel' && product.quantityValue) {
+      setCurrentUpdateProduct({ ...product, newPrice: price, isDifferential, delta });
+      setUpdateQuantityValue(product.quantityValue?.toString() || '');
+      setUpdateQuantityUnit(product.quantityUnit || 'g');
+      setShowUpdateModal(true);
+      return;
+    }
+    
+    // For non-Lebensmittel or Lebensmittel without quantity, update directly
+    await confirmPriceUpdate(product, price, isDifferential, delta, null, null);
+  };
+  
+  const confirmPriceUpdate = async (product, price, isDifferential, delta, quantityValue, quantityUnit) => {
     const newUpdateCount = (product.updateCount || 0) + 1;
+    
+    // CRITICAL: Normalize price to monthly basis for consistency
+    // Lebensmittel & Gesundheit are always monthly, so this is a no-op for them
+    // Other categories: assume user enters price in same frequency as creation
+    // (Since frequency is not stored, we assume monthly for safety)
+    const inferredFrequency = 'monthly'; // Safe default - all prices are treated as monthly
+    const monthlyPrice = convertToMonthlyPrice(price, inferredFrequency);
     
     // Get current Bitcoin price for tracking
     let btcRate = null;
@@ -296,18 +322,61 @@ export default function CategoryDetailScreen({ route, navigation }) {
       console.warn('Could not fetch Bitcoin price, continuing without BTC rate:', error);
     }
     
+    // Calculate pricePerUnit from monthly-normalized price
+    let pricePerUnit = null;
+    if (quantityValue && quantityUnit) {
+      pricePerUnit = calculatePricePerUnit(monthlyPrice, quantityValue, quantityUnit);
+    }
+    
+    // Detect shrinkflation using monthly-normalized prices
+    let shrinkflationDetected = false;
+    if (product.quantityValue && quantityValue && quantityUnit) {
+      const shrinkResult = detectShrinkflation(
+        product.currentPrice,  // Already monthly-normalized
+        product.quantityValue,
+        product.quantityUnit,
+        monthlyPrice,          // Use monthly-normalized price
+        quantityValue,
+        quantityUnit
+      );
+      shrinkflationDetected = shrinkResult.isShrinkflation;
+      
+      if (shrinkflationDetected) {
+        const { baseUnit } = normalizeQuantity(quantityValue, quantityUnit);
+        Alert.alert(
+          '⚠️ Shrinkflation erkannt!',
+          `${product.name}\n\n` +
+          `Alte Menge: ${product.quantityValue} ${product.quantityUnit}\n` +
+          `Neue Menge: ${quantityValue} ${quantityUnit}\n\n` +
+          `Versteckte Inflation: ${shrinkResult.hiddenInflation.toFixed(1)}%\n\n` +
+          `${formatPricePerUnit(product.pricePerUnit, baseUnit)} → ${formatPricePerUnit(pricePerUnit, baseUnit)}`,
+          [{ text: 'Verstanden' }]
+        );
+      }
+    }
+    
     const updated = {
       ...product,
-      currentPrice: price,
-      history: [...product.history, { price, date: new Date().toISOString() }],
+      currentPrice: monthlyPrice,  // Use monthly-normalized price
+      history: [
+        ...product.history, 
+        { 
+          price: monthlyPrice,  // Store monthly-normalized price in history
+          date: new Date().toISOString(),
+          ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit })
+        }
+      ],
       updatedAt: new Date().toISOString(),
       updateCount: newUpdateCount,
       ...(btcRate && { btcRateAtCurrent: btcRate }),
+      ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit })
     };
 
     try {
       await updateProduct(updated);
       setPriceInputs({ ...priceInputs, [product.id]: '' });
+      setShowUpdateModal(false);
+      setCurrentUpdateProduct(null);
       
       const recalcResult = await checkAndRecalculateWeights();
       
@@ -320,10 +389,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
           `Basierend auf deinen letzten 10 Updates haben wir die Gewichtungen angepasst.\n\n${topChange.productName}: ${topChange.oldWeight}% → ${topChange.newWeight}%`,
           [{ text: 'Super!' }]
         );
-      } else {
-        // Create temp product object with new BTC rate for formatting
+      } else if (!shrinkflationDetected) {
+        // Only show success message if shrinkflation wasn't detected (to avoid double alerts)
         const tempProduct = { ...updated, btcRateAtCurrent: btcRate || product.btcRateAtCurrent };
-        const formattedNewPrice = formatPrice(price, tempProduct);
+        const formattedNewPrice = formatPrice(monthlyPrice, tempProduct);
         const formattedOldPrice = formatPrice(product.currentPrice, product);
         
         const message = isDifferential 
@@ -863,6 +932,106 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 </View>
               </>
             )}
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={showUpdateModal} animationType="slide" transparent={true}>
+        <View style={styles.modalContainer}>
+          <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
+            <Text style={[styles.modalTitle, isDark && styles.textDark]}>
+              Menge aktualisieren
+            </Text>
+            
+            <ScrollView style={styles.modalScrollView} showsVerticalScrollIndicator={false}>
+              <Text style={[styles.label, isDark && styles.textDark, { marginBottom: 4 }]}>
+                {currentUpdateProduct?.name}
+              </Text>
+              <Text style={[styles.conversionHint, { marginBottom: 12 }]}>
+                Neuer Preis: {currentUpdateProduct && formatPrice(currentUpdateProduct.newPrice, currentUpdateProduct)}
+              </Text>
+              
+              <Text style={[styles.label, isDark && styles.textDark]}>
+                Aktuelle Menge
+                <Text style={styles.conversionHint}> • Für Shrinkflation-Tracking</Text>
+              </Text>
+              
+              <View style={styles.quantityRow}>
+                <TextInput
+                  style={[styles.input, isDark && styles.inputDark, { flex: 1, marginRight: 10 }]}
+                  placeholder="z.B. 500"
+                  placeholderTextColor={isDark ? '#666' : '#999'}
+                  keyboardType="decimal-pad"
+                  value={updateQuantityValue}
+                  onChangeText={setUpdateQuantityValue}
+                />
+                
+                <Picker
+                  selectedValue={updateQuantityUnit}
+                  style={[styles.unitPicker, isDark && styles.unitPickerDark, { flex: 1 }]}
+                  onValueChange={(value) => setUpdateQuantityUnit(value)}
+                >
+                  {QUANTITY_UNITS.map(unit => (
+                    <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
+                  ))}
+                </Picker>
+              </View>
+              
+              {currentUpdateProduct && updateQuantityValue && (
+                <Text style={[styles.pricePerUnitHint, isDark && styles.textDark]}>
+                  ≈ {(() => {
+                    try {
+                      const qty = parseFloat(updateQuantityValue.replace(',', '.'));
+                      if (!isNaN(qty) && qty > 0) {
+                        const ppu = calculatePricePerUnit(currentUpdateProduct.newPrice, qty, updateQuantityUnit);
+                        const { baseUnit } = normalizeQuantity(qty, updateQuantityUnit);
+                        return formatPricePerUnit(ppu, baseUnit);
+                      }
+                      return '--';
+                    } catch {
+                      return '--';
+                    }
+                  })()}
+                </Text>
+              )}
+            </ScrollView>
+            
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.cancelButton]}
+                onPress={() => {
+                  setShowUpdateModal(false);
+                  setCurrentUpdateProduct(null);
+                }}
+              >
+                <Text style={styles.cancelButtonText}>Abbrechen</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={[styles.modalButton, styles.saveButton, { backgroundColor: categoryInfo.color }]}
+                onPress={() => {
+                  if (!updateQuantityValue) {
+                    Alert.alert('Fehler', 'Bitte gib eine Menge ein');
+                    return;
+                  }
+                  const qty = parseFloat(updateQuantityValue.replace(',', '.'));
+                  if (isNaN(qty) || qty <= 0) {
+                    Alert.alert('Fehler', 'Bitte gib eine gültige Menge ein');
+                    return;
+                  }
+                  confirmPriceUpdate(
+                    currentUpdateProduct,
+                    currentUpdateProduct.newPrice,
+                    currentUpdateProduct.isDifferential,
+                    currentUpdateProduct.delta,
+                    qty,
+                    updateQuantityUnit
+                  );
+                }}
+              >
+                <Text style={styles.saveButtonText}>Aktualisieren</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>

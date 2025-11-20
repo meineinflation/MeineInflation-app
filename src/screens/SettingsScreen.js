@@ -125,8 +125,8 @@ export default function SettingsScreen({ navigation }) {
         return;
       }
 
-      // CSV Header
-      const header = 'Name,Kategorie,Unterkategorie,Startpreis (€),Aktueller Preis (€),Gewichtung (%),Erstellt am\n';
+      // CSV Header (with new quantity fields for Lebensmittel)
+      const header = 'Name,Kategorie,Unterkategorie,Startpreis (€),Aktueller Preis (€),Gewichtung (%),Menge,Einheit,Preis/Einheit (€),Erstellt am\n';
       
       // CSV Rows
       const rows = products.map(product => {
@@ -136,9 +136,12 @@ export default function SettingsScreen({ navigation }) {
         const startPrice = product.startPrice.toFixed(2);
         const currentPrice = product.currentPrice.toFixed(2);
         const weight = product.weight.toFixed(1);
+        const quantityValue = product.quantityValue || '';
+        const quantityUnit = product.quantityUnit || '';
+        const pricePerUnit = product.pricePerUnit ? product.pricePerUnit.toFixed(2) : '';
         const createdAt = new Date(product.createdAt).toLocaleDateString('de-DE');
         
-        return `${name},${category},${subCategory},${startPrice},${currentPrice},${weight},${createdAt}`;
+        return `${name},${category},${subCategory},${startPrice},${currentPrice},${weight},${quantityValue},${quantityUnit},${pricePerUnit},${createdAt}`;
       }).join('\n');
 
       const csvContent = header + rows;
@@ -232,6 +235,7 @@ export default function SettingsScreen({ navigation }) {
         // Add last field
         fields.push(currentField.trim());
         
+        // Backward compatibility: Accept both old (7 fields) and new (10 fields) format
         if (fields.length < 6) {
           errors.push(`Zeile ${i + 2}: Ungültiges Format (zu wenig Felder)`);
           continue;
@@ -243,6 +247,11 @@ export default function SettingsScreen({ navigation }) {
         const startPrice = parseFloat(fields[3]);
         const currentPrice = parseFloat(fields[4]);
         const weight = parseFloat(fields[5]);
+        
+        // New fields (optional for backward compatibility)
+        const quantityValue = fields[6] ? parseFloat(fields[6]) : null;
+        const quantityUnit = fields[7] ? fields[7].trim() : null;
+        const pricePerUnit = fields[8] ? parseFloat(fields[8]) : null;
 
         // Validate required fields
         if (!name || !category) {
@@ -264,6 +273,12 @@ export default function SettingsScreen({ navigation }) {
           errors.push(`Zeile ${i + 2}: Gewichtung muss >= 0 sein bei ${name}`);
           continue;
         }
+        
+        // Validate quantity fields if present
+        if (quantityValue !== null && (isNaN(quantityValue) || quantityValue <= 0)) {
+          errors.push(`Zeile ${i + 2}: Ungültige Menge bei ${name}`);
+          continue;
+        }
 
         validProducts.push({
           name,
@@ -272,6 +287,7 @@ export default function SettingsScreen({ navigation }) {
           startPrice,
           currentPrice,
           weight,
+          ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
         });
       }
 
@@ -324,7 +340,7 @@ export default function SettingsScreen({ navigation }) {
         
         if (existing) {
           if (allowOverwrite) {
-            // Update existing product
+            // Update existing product (including new quantity fields)
             await updateProduct({
               ...existing,
               category: product.category,
@@ -332,6 +348,11 @@ export default function SettingsScreen({ navigation }) {
               startPrice: product.startPrice,
               currentPrice: product.currentPrice,
               weight: product.weight,
+              ...(product.quantityValue && {
+                quantityValue: product.quantityValue,
+                quantityUnit: product.quantityUnit,
+                pricePerUnit: product.pricePerUnit,
+              }),
               updatedAt: new Date().toISOString(),
             });
             updated++;

@@ -11,7 +11,23 @@ export const calculatePersonalInflation = (products: Product[]): number => {
   let totalWeight = 0;
   
   products.forEach(product => {
-    const inflation = ((product.currentPrice / product.startPrice) - 1) * 100;
+    let inflation = 0;
+    
+    // For Lebensmittel with pricePerUnit tracking, use that instead of absolute price
+    // This captures shrinkflation (same price, less quantity = higher price per unit)
+    if (product.category === 'lebensmittel' && product.pricePerUnit && product.history.length > 0) {
+      const startHistory = product.history[0];
+      if (startHistory.pricePerUnit) {
+        inflation = ((product.pricePerUnit / startHistory.pricePerUnit) - 1) * 100;
+      } else {
+        // Fallback: if start history doesn't have pricePerUnit, use absolute price
+        inflation = ((product.currentPrice / product.startPrice) - 1) * 100;
+      }
+    } else {
+      // All other products: use absolute price
+      inflation = ((product.currentPrice / product.startPrice) - 1) * 100;
+    }
+    
     weightedSum += inflation * product.weight;
     totalWeight += product.weight;
   });
@@ -42,12 +58,28 @@ export const calculateBitcoinDeflation = async (products: Product[]): Promise<nu
     const btcRateStart = product.btcRateAtStart || currentBtcRate;
     const btcRateCurrent = product.btcRateAtCurrent || currentBtcRate;
     
-    // Convert EUR to Satoshis (1 BTC = 100M sats)
-    const startPriceInSats = (product.startPrice / btcRateStart) * 100000000;
-    const currentPriceInSats = (product.currentPrice / btcRateCurrent) * 100000000;
+    let deflation = 0;
     
-    // Calculate deflation (negative = cheaper in sats = good!)
-    const deflation = ((currentPriceInSats / startPriceInSats) - 1) * 100;
+    // For Lebensmittel with pricePerUnit tracking, use that instead of absolute price
+    if (product.category === 'lebensmittel' && product.pricePerUnit && product.history.length > 0) {
+      const startHistory = product.history[0];
+      if (startHistory.pricePerUnit) {
+        // Convert price-per-unit EUR to Satoshis
+        const startPPUInSats = (startHistory.pricePerUnit / btcRateStart) * 100000000;
+        const currentPPUInSats = (product.pricePerUnit / btcRateCurrent) * 100000000;
+        deflation = ((currentPPUInSats / startPPUInSats) - 1) * 100;
+      } else {
+        // Fallback: use absolute price
+        const startPriceInSats = (product.startPrice / btcRateStart) * 100000000;
+        const currentPriceInSats = (product.currentPrice / btcRateCurrent) * 100000000;
+        deflation = ((currentPriceInSats / startPriceInSats) - 1) * 100;
+      }
+    } else {
+      // All other products: use absolute price
+      const startPriceInSats = (product.startPrice / btcRateStart) * 100000000;
+      const currentPriceInSats = (product.currentPrice / btcRateCurrent) * 100000000;
+      deflation = ((currentPriceInSats / startPriceInSats) - 1) * 100;
+    }
     
     weightedSum += deflation * product.weight;
     totalWeight += product.weight;

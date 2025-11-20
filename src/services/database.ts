@@ -102,6 +102,14 @@ export const initDatabase = async (): Promise<void> => {
       // Column already exists, ignore error
     }
     
+    // Migration: Add frequency column for correct price normalization
+    try {
+      await db.execAsync(`ALTER TABLE products ADD COLUMN frequency TEXT DEFAULT 'monthly';`);
+      console.log('frequency column added successfully');
+    } catch (error) {
+      // Column already exists, ignore error
+    }
+    
     console.log('Database initialized successfully');
   } catch (error) {
     console.error('Error initializing database:', error);
@@ -118,6 +126,7 @@ export const getProducts = async (): Promise<Product[]> => {
     return result.map((row: any) => ({
       ...row,
       history: JSON.parse(row.history),
+      frequency: row.frequency || 'monthly',  // Default to monthly for legacy data
       updateCount: row.updateCount || 0,
       subCategory: row.subCategory || undefined,
       btcRateAtStart: row.btcRateAtStart || undefined,

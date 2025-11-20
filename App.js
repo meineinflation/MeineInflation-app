@@ -5,6 +5,7 @@ import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
+import * as SplashScreen from 'expo-splash-screen';
 import { initDatabase } from './src/services/database';
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import DashboardScreen from './src/screens/DashboardScreen';
@@ -14,6 +15,8 @@ import SearchScreen from './src/screens/SearchScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import HelpScreen from './src/screens/HelpScreen';
 import AdvancedStatsScreen from './src/screens/AdvancedStatsScreen';
+
+SplashScreen.preventAutoHideAsync();
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -59,7 +62,30 @@ function AppContent() {
   };
 
   useEffect(() => {
-    initialize();
+    const prepare = async () => {
+      const startTime = Date.now();
+      const minDuration = 2000;
+
+      try {
+        await initDatabase();
+        
+        const elapsed = Date.now() - startTime;
+        const remaining = Math.max(0, minDuration - elapsed);
+        
+        if (remaining > 0) {
+          await new Promise(resolve => setTimeout(resolve, remaining));
+        }
+        
+        setIsReady(true);
+      } catch (err) {
+        console.error('Init error:', err);
+        setError(err.message || 'Initialization failed');
+      } finally {
+        await SplashScreen.hideAsync();
+      }
+    };
+
+    prepare();
   }, []);
 
   if (themeLoading || !isReady) {

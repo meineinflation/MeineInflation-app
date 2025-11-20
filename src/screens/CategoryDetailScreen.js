@@ -751,7 +751,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   <Text style={styles.conversionHint}> • Für Shrinkflation-Erkennung</Text>
                 </Text>
                 
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
+                <View style={{ flexDirection: 'row', marginTop: 8 }}>
                   <TextInput
                     style={[styles.input, isDark && styles.inputDark, { flex: 0.4, marginRight: 10 }]}
                     placeholder="z.B. 500"
@@ -761,16 +761,18 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     onChangeText={(text) => setNewProduct({ ...newProduct, quantityValue: text })}
                   />
                   
-                  <Picker
-                    selectedValue={newProduct.quantityUnit}
-                    style={{ flex: 0.6, height: 50, backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5', borderRadius: 8 }}
-                    itemStyle={{ height: 50 }}
-                    onValueChange={(value) => setNewProduct({ ...newProduct, quantityUnit: value })}
-                  >
-                    {QUANTITY_UNITS.map(unit => (
-                      <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
-                    ))}
-                  </Picker>
+                  <View style={{ flex: 0.6 }}>
+                    <Picker
+                      selectedValue={newProduct.quantityUnit}
+                      style={{ backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5', borderRadius: 8 }}
+                      itemStyle={{ height: 120 }}
+                      onValueChange={(value) => setNewProduct({ ...newProduct, quantityUnit: value })}
+                    >
+                      {QUANTITY_UNITS.map(unit => (
+                        <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
+                      ))}
+                    </Picker>
+                  </View>
                 </View>
                 
                 {newProduct.price && newProduct.quantityValue && (
@@ -957,7 +959,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 <Text style={styles.conversionHint}> • Für Shrinkflation-Tracking</Text>
               </Text>
               
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
+              <View style={{ flexDirection: 'row', marginTop: 8 }}>
                 <TextInput
                   style={[styles.input, isDark && styles.inputDark, { flex: 0.4, marginRight: 10 }]}
                   placeholder="z.B. 500"
@@ -967,16 +969,18 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   onChangeText={setUpdateQuantityValue}
                 />
                 
-                <Picker
-                  selectedValue={updateQuantityUnit}
-                  style={{ flex: 0.6, height: 50, backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5', borderRadius: 8 }}
-                  itemStyle={{ height: 50 }}
-                  onValueChange={(value) => setUpdateQuantityUnit(value)}
-                >
-                  {QUANTITY_UNITS.map(unit => (
-                    <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
-                  ))}
-                </Picker>
+                <View style={{ flex: 0.6 }}>
+                  <Picker
+                    selectedValue={updateQuantityUnit}
+                    style={{ backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5', borderRadius: 8 }}
+                    itemStyle={{ height: 120 }}
+                    onValueChange={(value) => setUpdateQuantityUnit(value)}
+                  >
+                    {QUANTITY_UNITS.map(unit => (
+                      <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
+                    ))}
+                  </Picker>
+                </View>
               </View>
               
               {currentUpdateProduct && updateQuantityValue && (

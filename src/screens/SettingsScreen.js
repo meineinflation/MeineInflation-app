@@ -407,7 +407,7 @@ export default function SettingsScreen({ navigation }) {
       <View style={styles.section}>
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <Text style={[styles.settingLabel, isDark && styles.textDark]}>
-            Erscheinungsbild
+            Design
           </Text>
           
           <View style={styles.themeSelectionRow}>

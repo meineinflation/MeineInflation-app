@@ -41,6 +41,12 @@ export default {
         }
       ]
     ],
+    updates: {
+      url: "https://u.expo.dev/50368c82-88b4-4335-8372-3c8973194a77"
+    },
+    runtimeVersion: {
+      policy: "appVersion"
+    },
     extra: {
       eas: {
         projectId: "50368c82-88b4-4335-8372-3c8973194a77"

@@ -751,7 +751,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   <Text style={styles.conversionHint}> • Für Shrinkflation-Erkennung</Text>
                 </Text>
                 
-                <View style={{ flexDirection: 'row', marginTop: 8, alignItems: 'flex-start' }}>
+                <View style={{ flexDirection: 'row', marginTop: 8, alignItems: 'center' }}>
                   <TextInput
                     style={[styles.input, isDark && styles.inputDark, { flex: 0.4, marginRight: 10 }]}
                     placeholder="z.B. 500"
@@ -959,7 +959,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 <Text style={styles.conversionHint}> • Für Shrinkflation-Tracking</Text>
               </Text>
               
-              <View style={{ flexDirection: 'row', marginTop: 8, alignItems: 'flex-start' }}>
+              <View style={{ flexDirection: 'row', marginTop: 8, alignItems: 'center' }}>
                 <TextInput
                   style={[styles.input, isDark && styles.inputDark, { flex: 0.4, marginRight: 10 }]}
                   placeholder="z.B. 500"

@@ -2,10 +2,12 @@ import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, Alert, Switch } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { getSettings, saveSettings, getProducts } from '../services/database';
+import { getSettings, saveSettings, getProducts, addProduct, updateProduct } from '../services/database';
 import { scheduleMonthlyNotification, cancelMonthlyNotification, requestNotificationPermissions } from '../services/notifications';
+import { emitProductsRefresh } from '../services/eventBus';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
+import * as DocumentPicker from 'expo-document-picker';
 import i18n from '../utils/i18n';
 
 export default function SettingsScreen({ navigation }) {
@@ -166,6 +168,199 @@ export default function SettingsScreen({ navigation }) {
     }
   };
 
+  const handleImportCSV = async () => {
+    try {
+      // Pick CSV file
+      const result = await DocumentPicker.getDocumentAsync({
+        type: 'text/comma-separated-values',
+        copyToCacheDirectory: true,
+      });
+
+      if (result.canceled) {
+        return;
+      }
+
+      // Read file content
+      const fileUri = result.assets[0].uri;
+      const csvContent = await FileSystem.readAsStringAsync(fileUri, {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
+
+      // Parse CSV
+      const lines = csvContent.split('\n').filter(line => line.trim() !== '');
+      
+      if (lines.length < 2) {
+        Alert.alert('Fehler', 'Die CSV-Datei ist leer oder ungültig.');
+        return;
+      }
+
+      // Skip header row
+      const dataLines = lines.slice(1);
+      
+      const validProducts = [];
+      const errors = [];
+
+      for (let i = 0; i < dataLines.length; i++) {
+        const line = dataLines[i];
+        
+        // Parse CSV line properly (handle quoted strings with embedded commas)
+        const fields = [];
+        let currentField = '';
+        let insideQuotes = false;
+        
+        for (let j = 0; j < line.length; j++) {
+          const char = line[j];
+          const nextChar = line[j + 1];
+          
+          if (char === '"') {
+            if (insideQuotes && nextChar === '"') {
+              // Escaped quote ("")
+              currentField += '"';
+              j++; // Skip next quote
+            } else {
+              // Toggle quote state
+              insideQuotes = !insideQuotes;
+            }
+          } else if (char === ',' && !insideQuotes) {
+            // Field separator
+            fields.push(currentField.trim());
+            currentField = '';
+          } else {
+            currentField += char;
+          }
+        }
+        // Add last field
+        fields.push(currentField.trim());
+        
+        if (fields.length < 6) {
+          errors.push(`Zeile ${i + 2}: Ungültiges Format (zu wenig Felder)`);
+          continue;
+        }
+
+        const name = fields[0].trim();
+        const category = fields[1].trim();
+        const subCategory = fields[2].trim();
+        const startPrice = parseFloat(fields[3]);
+        const currentPrice = parseFloat(fields[4]);
+        const weight = parseFloat(fields[5]);
+
+        // Validate required fields
+        if (!name || !category) {
+          errors.push(`Zeile ${i + 2}: Name und Kategorie sind Pflichtfelder`);
+          continue;
+        }
+
+        if (isNaN(startPrice) || isNaN(currentPrice) || isNaN(weight)) {
+          errors.push(`Zeile ${i + 2}: Ungültige Zahlen bei ${name}`);
+          continue;
+        }
+
+        if (startPrice <= 0 || currentPrice <= 0) {
+          errors.push(`Zeile ${i + 2}: Preise müssen > 0 sein bei ${name}`);
+          continue;
+        }
+
+        if (weight < 0) {
+          errors.push(`Zeile ${i + 2}: Gewichtung muss >= 0 sein bei ${name}`);
+          continue;
+        }
+
+        validProducts.push({
+          name,
+          category,
+          subCategory: subCategory || undefined,
+          startPrice,
+          currentPrice,
+          weight,
+        });
+      }
+
+      if (validProducts.length === 0) {
+        Alert.alert(
+          'Import fehlgeschlagen',
+          errors.length > 0 
+            ? `Keine gültigen Einträge gefunden.\n\n${errors.slice(0, 3).join('\n')}`
+            : 'Die CSV-Datei enthält keine gültigen Daten.'
+        );
+        return;
+      }
+
+      // Ask user about duplicates
+      Alert.alert(
+        'Daten importieren?',
+        `${validProducts.length} gültige Ausgaben gefunden.\n${errors.length > 0 ? `\n⚠️ ${errors.length} Fehler werden übersprungen.` : ''}\n\nWie sollen bestehende Ausgaben behandelt werden?`,
+        [
+          { text: 'Abbrechen', style: 'cancel' },
+          {
+            text: 'Nur neue hinzufügen',
+            onPress: () => importProducts(validProducts, false),
+          },
+          {
+            text: 'Alle importieren',
+            onPress: () => importProducts(validProducts, true),
+          },
+        ]
+      );
+    } catch (error) {
+      console.error('Import error:', error);
+      Alert.alert('Fehler', 'Import fehlgeschlagen. Bitte überprüfe das Dateiformat.');
+    }
+  };
+
+  const importProducts = async (products, allowOverwrite) => {
+    try {
+      const existingProducts = await getProducts();
+      const existingByName = new Map(
+        existingProducts.map(p => [p.name.toLowerCase(), p])
+      );
+      
+      let imported = 0;
+      let updated = 0;
+      let skipped = 0;
+
+      for (const product of products) {
+        const nameLower = product.name.toLowerCase();
+        const existing = existingByName.get(nameLower);
+        
+        if (existing) {
+          if (allowOverwrite) {
+            // Update existing product
+            await updateProduct({
+              ...existing,
+              category: product.category,
+              subCategory: product.subCategory,
+              startPrice: product.startPrice,
+              currentPrice: product.currentPrice,
+              weight: product.weight,
+              updatedAt: new Date().toISOString(),
+            });
+            updated++;
+          } else {
+            // Skip duplicates
+            skipped++;
+          }
+        } else {
+          // Add new product
+          await addProduct(product);
+          imported++;
+        }
+      }
+
+      // Reload settings and notify all screens to refresh products
+      await loadSettings();
+      emitProductsRefresh();
+
+      Alert.alert(
+        'Import erfolgreich!',
+        `✅ ${imported} neue Ausgaben importiert${updated > 0 ? `\n🔄 ${updated} bestehende aktualisiert` : ''}${skipped > 0 ? `\n⏭️ ${skipped} übersprungen` : ''}`,
+        [{ text: 'OK' }]
+      );
+    } catch (error) {
+      console.error('Error importing products:', error);
+      Alert.alert('Fehler', 'Beim Importieren ist ein Fehler aufgetreten.');
+    }
+  };
+
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
       <View style={styles.section}>
@@ -281,6 +476,27 @@ export default function SettingsScreen({ navigation }) {
           </View>
           <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
         </TouchableOpacity>
+
+        {settings.isPremium && (
+          <TouchableOpacity 
+            style={[styles.exportButton, isDark && styles.exportButtonDark, { marginTop: 10 }]}
+            onPress={handleImportCSV}
+          >
+            <View style={styles.exportButtonContent}>
+              <Ionicons name="cloud-upload-outline" size={24} color="#4CAF50" style={styles.exportIcon} />
+              <View style={styles.exportTextContainer}>
+                <Text style={[styles.exportButtonTitle, isDark && styles.textDark]}>
+                  Daten importieren (CSV)
+                  <Text style={styles.premiumBadge}> ✨ Premium</Text>
+                </Text>
+                <Text style={[styles.exportButtonSubtitle, isDark && styles.textDarkMuted]}>
+                  CSV-Datei hochladen und Ausgaben automatisch eintragen
+                </Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
+          </TouchableOpacity>
+        )}
       </View>
 
       <View style={styles.section}>
@@ -602,6 +818,11 @@ const styles = StyleSheet.create({
   exportButtonSubtitle: {
     fontSize: 14,
     color: '#666',
+  },
+  premiumBadge: {
+    fontSize: 14,
+    color: '#FFD700',
+    fontWeight: '600',
   },
   infoBanner: {
     backgroundColor: '#E3F2FD',

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useCol
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { getProducts, addProduct, updateProduct, deleteProduct, getSettings } from '../services/database';
+import { onProductsRefresh } from '../services/eventBus';
 import { CATEGORIES, ENERGY_SUBCATEGORIES } from '../types';
 import BarcodeScanner from '../components/BarcodeScanner';
 import i18n from '../utils/i18n';
@@ -69,6 +70,14 @@ export default function CategoryDetailScreen({ route, navigation }) {
       loadData();
     }, [categoryInfo.id])
   );
+
+  // Listen for product refresh events (e.g., after CSV import)
+  useEffect(() => {
+    const unsubscribe = onProductsRefresh(() => {
+      loadData();
+    });
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     if (newProduct.name && newProduct.weight === '') {

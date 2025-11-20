@@ -1,10 +1,11 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, RefreshControl, Share, Dimensions } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { Pie, PolarChart } from 'victory-native';
 import { getProducts } from '../services/database';
 import { getInflationData, getInflationColor } from '../services/inflation';
+import { onProductsRefresh } from '../services/eventBus';
 import { CATEGORIES } from '../types';
 import i18n from '../utils/i18n';
 
@@ -67,6 +68,14 @@ export default function DashboardScreen({ navigation }) {
       loadData();
     }, [])
   );
+
+  // Listen for product refresh events (e.g., after CSV import)
+  useEffect(() => {
+    const unsubscribe = onProductsRefresh(() => {
+      loadData();
+    });
+    return unsubscribe;
+  }, []);
 
   const onRefresh = async () => {
     setRefreshing(true);

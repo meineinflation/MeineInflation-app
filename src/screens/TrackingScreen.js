@@ -1,9 +1,10 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getProducts, addProduct, getSettings } from '../services/database';
+import { onProductsRefresh } from '../services/eventBus';
 import { CATEGORIES, DEFAULT_PRODUCTS_AT, DEFAULT_PRODUCTS_DE } from '../types';
 import i18n from '../utils/i18n';
 
@@ -63,6 +64,14 @@ export default function TrackingScreen({ navigation, route }) {
       Alert.alert('Fehler', 'Beispiel-Ausgaben konnten nicht geladen werden.');
     }
   };
+
+  // Listen for product refresh events (e.g., after CSV import)
+  useEffect(() => {
+    const unsubscribe = onProductsRefresh(() => {
+      loadData();
+    });
+    return unsubscribe;
+  }, []);
 
   const checkOnboarding = async () => {
     try {

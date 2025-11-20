@@ -7,8 +7,16 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Konsistentes Design**: Harmonisierte Schriftgrößen und -gewichte über alle Screens (inspiriert vom Dashboard "Meine Inflation"-Stil: 26px, fontWeight '600')
 - **Clean UI**: Keine doppelten Überschriften, klare Hierarchien, wichtige Actions hervorgehoben
 
-## Recent Changes (19. November 2024)
-- **Bitcoin-Standard Feature** ₿:
+## Recent Changes (20. November 2024)
+- **CSV Import mit Event-Bus System** 📥:
+  - Robuster CSV-Parser: Unterstützt quoted fields mit embedded commas (RFC 4180 compliant)
+  - Overwrite-Logik: "Alle importieren" aktualisiert jetzt bestehende Produkte (name-matched) statt Duplikate zu erstellen
+  - Validation: Erlaubt weight >= 0, validiert alle numerischen Felder
+  - **Event-Bus Architektur** (src/services/eventBus.ts): Singleton EventEmitter für cross-screen communication
+  - Real-time UI Updates: Nach CSV-Import werden alle Screens (Dashboard, Tracking, CategoryDetail) automatisch aktualisiert
+  - Clean UX: Erfolgs-Dialog ohne erzwungene Navigation, User bleibt im Flow
+  - Premium Feature: CSV-Import ist hinter isPremium-Flag geschützt
+- **Bitcoin-Standard Feature** ₿ (19. November 2024):
   - Neuer Toggle in Einstellungen: Zeigt alle Preise in Satoshis (丰-Symbol) statt Euro
   - CoinGecko API Integration: BTC/EUR-Kurs wird automatisch abgerufen (1h Cache, kostenlos)
   - Dashboard zeigt "Deflation (₿)" statt Inflation im Bitcoin-Modus mit invertierter Farblogik (grün = Deflation = gut)
@@ -43,6 +51,7 @@ MeineInflation is a React Native Expo app designed to help users track their per
 ### Technical Implementations
 - **Core Technology**: React Native with Expo SDK (targeting iOS & Android via Expo Go).
 - **State Management & Persistence**: Local data storage primarily uses Expo SQLite for structured data and AsyncStorage for other state persistence.
+- **Event-Bus Architecture**: Lightweight singleton EventEmitter (src/services/eventBus.ts) for cross-screen communication. Enables real-time UI updates across all screens after data mutations (CSV import, product edits) without tight coupling. Screens subscribe via useEffect with automatic cleanup on unmount.
 - **Data Model**: Products table stores `id`, `name`, `category`, `unit`, `startPrice`, `currentPrice`, `weight`, `history` (JSON array of `PriceHistory`), `createdAt`, `updatedAt`, `updateCount` (tracking counter), and an optional `barcode`. The settings table stores `key` and `value` (JSON string, including `country`). Automatic database migrations are supported.
 - **Inflation Calculation**: Personal inflation is calculated as a weighted average: `weighted_inflation = sum(weight_i * ((current_price_i / start_price_i) - 1) * 100) / sum(weight_i)`.
 - **Auto-Gewichtung System**:
@@ -56,6 +65,9 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Notifications**: Monthly push notifications for price update reminders + immediate notifications for weight recalculations. Permissions requested automatically with toggle in settings.
 - **Barcode Scanning**: Integrated with OpenFoodFacts API for the "Lebensmittel" (Food) category, including product data retrieval, auto-weight suggestions, and error handling.
 - **Search Functionality**: Real-time filtering of expenses by name, category (with icon), and barcode.
+- **CSV Import/Export**: 
+  - **Export**: Standard CSV format with headers (Name, Kategorie, Unterkategorie, Startpreis, Aktueller Preis, Gewichtung, Erstellt am)
+  - **Import**: RFC 4180 compliant parser handling quoted fields with embedded commas, validation for numerical fields (weight >= 0), duplicate handling with overwrite/skip dialogs, Premium feature
 - **Error Handling**: Robust error handling for malformed data and API failures.
 
 ### Feature Specifications
@@ -63,7 +75,9 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Country Selection**: Users can choose between Austria (AT) and Germany (DE) in settings, which dictates the official inflation data source, default example expenses, and weight suggestions.
 - **Official Inflation Comparison**: Fetches official rates from Statistik Austria API for AT and Destatis GENESIS API for DE, with defined fallbacks for offline or API errors. Official inflation data is always displayed on Dashboard (even without user products), showing the app is current and functional from first launch.
 - **Sharing**: Basic text sharing functionality is included.
-- **CSV Export**: Users can export all their expense data as a CSV file from the Settings screen, including name, category, subcategory, start price, current price, weight, and creation date. The file can be shared via the system share dialog and opened in Excel or Google Sheets.
+- **CSV Export/Import** (Premium):
+  - **Export**: Users can export all expense data as CSV (name, category, subcategory, start/current price, weight, creation date). Shareable via system dialog, opens in Excel/Sheets
+  - **Import**: Premium feature with robust RFC 4180 parser, duplicate detection (overwrite/skip dialog), validation (weight >= 0), real-time UI refresh across all screens via Event-Bus
 - **Smart Weight Management**:
   - Default suggestions based on product name and category (60+ keyword patterns)
   - Automatic recalculation after 10 price updates

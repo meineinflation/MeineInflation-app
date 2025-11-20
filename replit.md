@@ -8,6 +8,12 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Clean UI**: Keine doppelten Überschriften, klare Hierarchien, wichtige Actions hervorgehoben
 
 ## Recent Changes (20. November 2024)
+- **Dark Mode Switch** 🌓:
+  - Neuer manueller Dark Mode Toggle in Einstellungen (Hell | Auto | Dunkel)
+  - ThemeContext verwaltet Theme-Präferenz app-weit (AsyncStorage Persistenz)
+  - Überschreibt System-Einstellungen wenn gewünscht, "Auto" folgt iOS Dark Mode
+  - Segmentierte Auswahl im Settings-Screen (gleicher Stil wie AT/DE Auswahl)
+  - Alle Screens verwenden jetzt useTheme() Hook statt direktem useColorScheme()
 - **Frequency Field & Data Consistency** 🔧:
   - Critical bugfix: Added `frequency` field to Product schema (stored in DB) for correct price normalization
   - Prevents 3x/12x inflation bugs where quarterly/yearly products were treated as monthly
@@ -49,7 +55,7 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Category-based Navigation**: TrackingScreen features a 2-column grid of category tiles with icons, names, and badges indicating item counts.
 - **Stack Navigation**: Implemented for drill-down functionality (e.g., from category tiles to detailed category views).
 - **Onboarding**: An optional dialog at first launch allows users to load approximately 20 realistic, country-specific example expenses.
-- **Dark Mode Support**: Automatic adaptation based on system settings using `useColorScheme()` and dynamic color palettes.
+- **Dark Mode Support**: Manual theme selection (Light/Auto/Dark) via Settings screen. ThemeContext (src/contexts/ThemeContext.js) manages theme preference with AsyncStorage persistence. "Auto" mode follows iOS system settings, manual modes override system preference. All screens use useTheme() hook for consistent theme application.
 - **Localization**: German language support via `i18n-js`.
 - **Input Handling**: German comma support for decimal input (e.g., "3,49" automatically converted to "3.49"). Zahlungsfrequenz-Dropdown mit automatischer Umrechnung auf Monatsbasis (monatlich, vierteljährlich, jährlich).
 - **Visuals**: Simple line charts for price trends using Victory Native. Country selection in settings is a compact "AT | DE" format, with the active country highlighted.

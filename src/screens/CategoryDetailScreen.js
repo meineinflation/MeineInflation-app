@@ -751,9 +751,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   <Text style={styles.conversionHint}> • Für Shrinkflation-Erkennung</Text>
                 </Text>
                 
-                <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
                   <TextInput
-                    style={[styles.input, isDark && styles.inputDark, { flex: 1 }]}
+                    style={[styles.input, isDark && styles.inputDark, { flex: 1, marginRight: 10 }]}
                     placeholder="z.B. 500"
                     placeholderTextColor={isDark ? '#666' : '#999'}
                     keyboardType="decimal-pad"
@@ -763,7 +763,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   
                   <Picker
                     selectedValue={newProduct.quantityUnit}
-                    style={[styles.unitPicker, isDark && styles.unitPickerDark, { flex: 1 }]}
+                    style={{ flex: 1, height: 50, backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5', borderRadius: 8 }}
+                    itemStyle={{ height: 50 }}
                     onValueChange={(value) => setNewProduct({ ...newProduct, quantityUnit: value })}
                   >
                     {QUANTITY_UNITS.map(unit => (
@@ -956,9 +957,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 <Text style={styles.conversionHint}> • Für Shrinkflation-Tracking</Text>
               </Text>
               
-              <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
                 <TextInput
-                  style={[styles.input, isDark && styles.inputDark, { flex: 1 }]}
+                  style={[styles.input, isDark && styles.inputDark, { flex: 1, marginRight: 10 }]}
                   placeholder="z.B. 500"
                   placeholderTextColor={isDark ? '#666' : '#999'}
                   keyboardType="decimal-pad"
@@ -968,7 +969,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 
                 <Picker
                   selectedValue={updateQuantityUnit}
-                  style={[styles.unitPicker, isDark && styles.unitPickerDark, { flex: 1 }]}
+                  style={{ flex: 1, height: 50, backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5', borderRadius: 8 }}
+                  itemStyle={{ height: 50 }}
                   onValueChange={(value) => setUpdateQuantityUnit(value)}
                 >
                   {QUANTITY_UNITS.map(unit => (

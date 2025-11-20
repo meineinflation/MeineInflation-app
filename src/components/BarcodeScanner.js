@@ -43,17 +43,11 @@ export default function BarcodeScanner({ onClose, onProductScanned }) {
         onClose();
       } else if (productInfo.error) {
         // API error - offer retry or manual entry
+        setLoading(false);
         Alert.alert(
           'Fehler beim Laden',
           productInfo.errorMessage || 'Produkt konnte nicht geladen werden.',
           [
-            { 
-              text: 'Erneut versuchen', 
-              onPress: () => {
-                setScanned(false);
-                setLoading(false);
-              }
-            },
             { 
               text: 'Manuell eingeben', 
               onPress: () => {
@@ -66,6 +60,12 @@ export default function BarcodeScanner({ onClose, onProductScanned }) {
               }
             },
             { 
+              text: 'Erneut scannen', 
+              onPress: () => {
+                setScanned(false);
+              }
+            },
+            { 
               text: 'Abbrechen', 
               style: 'cancel',
               onPress: () => onClose()
@@ -74,6 +74,7 @@ export default function BarcodeScanner({ onClose, onProductScanned }) {
         );
       } else {
         // Product not found in database, let user enter manually
+        setLoading(false);
         Alert.alert(
           'Produkt nicht gefunden',
           `Barcode: ${data}\n\nDieses Produkt ist nicht in der Datenbank. Bitte gib die Produktinformationen manuell ein.`,
@@ -93,7 +94,6 @@ export default function BarcodeScanner({ onClose, onProductScanned }) {
               text: 'Erneut scannen', 
               onPress: () => {
                 setScanned(false);
-                setLoading(false);
               }
             },
             { 
@@ -106,6 +106,7 @@ export default function BarcodeScanner({ onClose, onProductScanned }) {
       }
     } catch (error) {
       console.error('Error processing barcode:', error);
+      setLoading(false);
       Alert.alert(
         'Fehler',
         'Barcode konnte nicht verarbeitet werden. Bitte versuche es erneut.',
@@ -114,7 +115,6 @@ export default function BarcodeScanner({ onClose, onProductScanned }) {
             text: 'Erneut versuchen', 
             onPress: () => {
               setScanned(false);
-              setLoading(false);
             }
           },
           { 

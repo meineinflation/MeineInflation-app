@@ -751,7 +751,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   <Text style={styles.conversionHint}> • Für Shrinkflation-Erkennung</Text>
                 </Text>
                 
-                <View style={{ flexDirection: 'row', marginTop: 8 }}>
+                <View style={{ flexDirection: 'row', marginTop: 8, alignItems: 'flex-start' }}>
                   <TextInput
                     style={[styles.input, isDark && styles.inputDark, { flex: 0.4, marginRight: 10 }]}
                     placeholder="z.B. 500"
@@ -761,11 +761,19 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     onChangeText={(text) => setNewProduct({ ...newProduct, quantityValue: text })}
                   />
                   
-                  <View style={{ flex: 0.6 }}>
+                  <View style={{ 
+                    flex: 0.6, 
+                    borderWidth: 1, 
+                    borderColor: isDark ? '#444' : '#ddd',
+                    borderRadius: 8,
+                    overflow: 'hidden',
+                    height: 50,
+                    justifyContent: 'center'
+                  }}>
                     <Picker
                       selectedValue={newProduct.quantityUnit}
-                      style={{ backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5', borderRadius: 8 }}
-                      itemStyle={{ height: 120 }}
+                      style={{ height: 50 }}
+                      itemStyle={{ height: 44, fontSize: 16 }}
                       onValueChange={(value) => setNewProduct({ ...newProduct, quantityUnit: value })}
                     >
                       {QUANTITY_UNITS.map(unit => (
@@ -959,7 +967,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 <Text style={styles.conversionHint}> • Für Shrinkflation-Tracking</Text>
               </Text>
               
-              <View style={{ flexDirection: 'row', marginTop: 8 }}>
+              <View style={{ flexDirection: 'row', marginTop: 8, alignItems: 'flex-start' }}>
                 <TextInput
                   style={[styles.input, isDark && styles.inputDark, { flex: 0.4, marginRight: 10 }]}
                   placeholder="z.B. 500"
@@ -969,11 +977,19 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   onChangeText={setUpdateQuantityValue}
                 />
                 
-                <View style={{ flex: 0.6 }}>
+                <View style={{ 
+                  flex: 0.6, 
+                  borderWidth: 1, 
+                  borderColor: isDark ? '#444' : '#ddd',
+                  borderRadius: 8,
+                  overflow: 'hidden',
+                  height: 50,
+                  justifyContent: 'center'
+                }}>
                   <Picker
                     selectedValue={updateQuantityUnit}
-                    style={{ backgroundColor: isDark ? '#2a2a2a' : '#f5f5f5', borderRadius: 8 }}
-                    itemStyle={{ height: 120 }}
+                    style={{ height: 50 }}
+                    itemStyle={{ height: 44, fontSize: 16 }}
                     onValueChange={(value) => setUpdateQuantityUnit(value)}
                   >
                     {QUANTITY_UNITS.map(unit => (

@@ -80,6 +80,28 @@ export const initDatabase = async (): Promise<void> => {
       // Column already exists, ignore error
     }
     
+    // Migration: Add price-per-unit columns for shrinkflation tracking
+    try {
+      await db.execAsync(`ALTER TABLE products ADD COLUMN quantityValue REAL;`);
+      console.log('quantityValue column added successfully');
+    } catch (error) {
+      // Column already exists, ignore error
+    }
+    
+    try {
+      await db.execAsync(`ALTER TABLE products ADD COLUMN quantityUnit TEXT;`);
+      console.log('quantityUnit column added successfully');
+    } catch (error) {
+      // Column already exists, ignore error
+    }
+    
+    try {
+      await db.execAsync(`ALTER TABLE products ADD COLUMN pricePerUnit REAL;`);
+      console.log('pricePerUnit column added successfully');
+    } catch (error) {
+      // Column already exists, ignore error
+    }
+    
     console.log('Database initialized successfully');
   } catch (error) {
     console.error('Error initializing database:', error);
@@ -100,6 +122,9 @@ export const getProducts = async (): Promise<Product[]> => {
       subCategory: row.subCategory || undefined,
       btcRateAtStart: row.btcRateAtStart || undefined,
       btcRateAtCurrent: row.btcRateAtCurrent || undefined,
+      quantityValue: row.quantityValue || undefined,
+      quantityUnit: row.quantityUnit || undefined,
+      pricePerUnit: row.pricePerUnit || undefined,
     }));
   } catch (error) {
     console.error('Error getting products:', error);
@@ -113,8 +138,8 @@ export const addProduct = async (product: Product): Promise<void> => {
   
   try {
     await db!.runAsync(
-      `INSERT INTO products (id, name, category, subCategory, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode, updateCount, btcRateAtStart, btcRateAtCurrent)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO products (id, name, category, subCategory, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode, updateCount, btcRateAtStart, btcRateAtCurrent, quantityValue, quantityUnit, pricePerUnit)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         product.id,
         product.name,
@@ -131,6 +156,9 @@ export const addProduct = async (product: Product): Promise<void> => {
         0,
         product.btcRateAtStart || null,
         product.btcRateAtCurrent || null,
+        product.quantityValue || null,
+        product.quantityUnit || null,
+        product.pricePerUnit || null,
       ]
     );
   } catch (error) {
@@ -146,7 +174,7 @@ export const updateProduct = async (product: Product): Promise<void> => {
   try {
     await db!.runAsync(
       `UPDATE products 
-       SET name = ?, category = ?, subCategory = ?, unit = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?, updateCount = ?, btcRateAtCurrent = ?
+       SET name = ?, category = ?, subCategory = ?, unit = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?, updateCount = ?, btcRateAtCurrent = ?, quantityValue = ?, quantityUnit = ?, pricePerUnit = ?
        WHERE id = ?`,
       [
         product.name,
@@ -160,6 +188,9 @@ export const updateProduct = async (product: Product): Promise<void> => {
         product.barcode || null,
         product.updateCount || 0,
         product.btcRateAtCurrent || null,
+        product.quantityValue || null,
+        product.quantityUnit || null,
+        product.pricePerUnit || null,
         product.id,
       ]
     );

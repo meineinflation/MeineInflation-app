@@ -14,12 +14,22 @@ export interface Product {
   updateCount?: number;
   btcRateAtStart?: number;   // BTC/EUR rate when product was created
   btcRateAtCurrent?: number;  // BTC/EUR rate at last price update
+  // Price-per-unit tracking (for shrinkflation detection in Lebensmittel)
+  quantityValue?: number;     // e.g., 500 (for 500g)
+  quantityUnit?: QuantityUnit; // e.g., 'g', 'ml', 'Stk'
+  pricePerUnit?: number;      // Normalized price (e.g., €/kg)
 }
 
 export interface PriceHistory {
   price: number;
   date: string;
+  // Price-per-unit tracking for historical shrinkflation analysis
+  quantityValue?: number;
+  quantityUnit?: QuantityUnit;
+  pricePerUnit?: number;
 }
+
+export type QuantityUnit = 'g' | 'kg' | 'ml' | 'l' | 'Stk';
 
 export type Category = 'wohnen' | 'lebensmittel' | 'mobilitaet' | 'versicherungen' | 'freizeit' | 'gesundheit' | 'sonstiges' | 'energie';
 

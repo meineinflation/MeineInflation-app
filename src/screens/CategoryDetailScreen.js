@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Picker } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { getProducts, addProduct, updateProduct, deleteProduct, getSettings } from '../services/database';
@@ -10,6 +10,7 @@ import i18n from '../utils/i18n';
 import { suggestWeight } from '../utils/weightSuggestions';
 import { checkAndRecalculateWeights } from '../utils/autoRecalculation';
 import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
+import { calculatePricePerUnit, formatPricePerUnit, normalizeQuantity, QUANTITY_UNITS, detectShrinkflation } from '../utils/pricePerUnit';
 
 export default function CategoryDetailScreen({ route, navigation }) {
   const { category } = route.params;
@@ -34,6 +35,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
     weight: '',
     barcode: '',
     subCategory: categoryInfo.id === 'energie' ? 'strom' : undefined,
+    quantityValue: '',
+    quantityUnit: 'g',
   });
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -205,6 +208,23 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
     const monthlyPrice = convertToMonthlyPrice(price, newProduct.frequency);
 
+    // Validate quantity input for Lebensmittel
+    // IMPORTANT: Calculate pricePerUnit from monthlyPrice, not raw price!
+    let quantityValue = null;
+    let quantityUnit = null;
+    let pricePerUnit = null;
+    
+    if (categoryInfo.id === 'lebensmittel' && newProduct.quantityValue) {
+      const qty = parseFloat(newProduct.quantityValue.replace(',', '.'));
+      if (isNaN(qty) || qty <= 0) {
+        Alert.alert('Fehler', 'Bitte gib eine gültige Menge ein');
+        return;
+      }
+      quantityValue = qty;
+      quantityUnit = newProduct.quantityUnit;
+      pricePerUnit = calculatePricePerUnit(monthlyPrice, quantityValue, quantityUnit);
+    }
+
     // Get current Bitcoin price for tracking
     let btcRate = null;
     try {
@@ -212,6 +232,12 @@ export default function CategoryDetailScreen({ route, navigation }) {
     } catch (error) {
       console.warn('Could not fetch Bitcoin price, continuing without BTC rate:', error);
     }
+
+    const historyEntry = { 
+      price: monthlyPrice, 
+      date: new Date().toISOString(),
+      ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
+    };
 
     const product = {
       id: Date.now().toString(),
@@ -222,11 +248,12 @@ export default function CategoryDetailScreen({ route, navigation }) {
       startPrice: monthlyPrice,
       currentPrice: monthlyPrice,
       weight,
-      history: [{ price: monthlyPrice, date: new Date().toISOString() }],
+      history: [historyEntry],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       ...(newProduct.barcode && { barcode: newProduct.barcode }),
       ...(btcRate && { btcRateAtStart: btcRate, btcRateAtCurrent: btcRate }),
+      ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
     };
 
     try {
@@ -239,6 +266,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
         weight: '', 
         barcode: '',
         subCategory: categoryInfo.id === 'energie' ? 'strom' : undefined,
+        quantityValue: '',
+        quantityUnit: 'g',
       });
       setShowAddForm(false);
       await loadData();
@@ -645,6 +674,57 @@ export default function CategoryDetailScreen({ route, navigation }) {
               value={newProduct.price}
               onChangeText={(text) => setNewProduct({ ...newProduct, price: text })}
             />
+            
+            {categoryInfo.id === 'lebensmittel' && (
+              <>
+                <Text style={[styles.label, isDark && styles.textDark, { marginTop: 12 }]}>
+                  Menge (optional)
+                  <Text style={styles.conversionHint}> • Für Shrinkflation-Erkennung</Text>
+                </Text>
+                
+                <View style={styles.quantityRow}>
+                  <TextInput
+                    style={[styles.input, isDark && styles.inputDark, { flex: 1, marginRight: 10 }]}
+                    placeholder="z.B. 500"
+                    placeholderTextColor={isDark ? '#666' : '#999'}
+                    keyboardType="decimal-pad"
+                    value={newProduct.quantityValue}
+                    onChangeText={(text) => setNewProduct({ ...newProduct, quantityValue: text })}
+                  />
+                  
+                  <Picker
+                    selectedValue={newProduct.quantityUnit}
+                    style={[styles.unitPicker, isDark && styles.unitPickerDark, { flex: 1 }]}
+                    onValueChange={(value) => setNewProduct({ ...newProduct, quantityUnit: value })}
+                  >
+                    {QUANTITY_UNITS.map(unit => (
+                      <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
+                    ))}
+                  </Picker>
+                </View>
+                
+                {newProduct.price && newProduct.quantityValue && (
+                  <Text style={[styles.pricePerUnitHint, isDark && styles.textDark]}>
+                    ≈ {(() => {
+                      try {
+                        const price = parseFloat(newProduct.price.replace(',', '.'));
+                        const qty = parseFloat(newProduct.quantityValue.replace(',', '.'));
+                        if (!isNaN(price) && !isNaN(qty) && qty > 0) {
+                          // Calculate from monthly-normalized price for consistency
+                          const monthlyPrice = convertToMonthlyPrice(price, newProduct.frequency);
+                          const ppu = calculatePricePerUnit(monthlyPrice, qty, newProduct.quantityUnit);
+                          const { baseUnit } = normalizeQuantity(qty, newProduct.quantityUnit);
+                          return formatPricePerUnit(ppu, baseUnit);
+                        }
+                        return '--';
+                      } catch {
+                        return '--';
+                      }
+                    })()}
+                  </Text>
+                )}
+              </>
+            )}
             
             <View style={styles.labelWithHelp}>
               <Text style={[styles.label, isDark && styles.textDark]}>Gewichtung (%)</Text>
@@ -1213,5 +1293,26 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     textAlign: 'center',
     lineHeight: 20,
+  },
+  quantityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  unitPicker: {
+    backgroundColor: '#f5f5f5',
+    borderRadius: 8,
+    height: 50,
+  },
+  unitPickerDark: {
+    backgroundColor: '#2a2a2a',
+    color: '#fff',
+  },
+  pricePerUnitHint: {
+    fontSize: 13,
+    color: '#4CAF50',
+    fontWeight: '600',
+    marginTop: 6,
+    textAlign: 'right',
   },
 });

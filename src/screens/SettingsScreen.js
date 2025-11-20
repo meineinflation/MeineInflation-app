@@ -125,8 +125,8 @@ export default function SettingsScreen({ navigation }) {
         return;
       }
 
-      // CSV Header (with new quantity fields for Lebensmittel)
-      const header = 'Name,Kategorie,Unterkategorie,Startpreis (€),Aktueller Preis (€),Gewichtung (%),Menge,Einheit,Preis/Einheit (€),Erstellt am\n';
+      // CSV Header (with quantity and frequency fields)
+      const header = 'Name,Kategorie,Unterkategorie,Startpreis (€),Aktueller Preis (€),Gewichtung (%),Frequenz,Menge,Einheit,Preis/Einheit (€),Erstellt am\n';
       
       // CSV Rows
       const rows = products.map(product => {
@@ -136,12 +136,13 @@ export default function SettingsScreen({ navigation }) {
         const startPrice = product.startPrice.toFixed(2);
         const currentPrice = product.currentPrice.toFixed(2);
         const weight = product.weight.toFixed(1);
+        const frequency = product.frequency || 'monthly';
         const quantityValue = product.quantityValue || '';
         const quantityUnit = product.quantityUnit || '';
         const pricePerUnit = product.pricePerUnit ? product.pricePerUnit.toFixed(2) : '';
         const createdAt = new Date(product.createdAt).toLocaleDateString('de-DE');
         
-        return `${name},${category},${subCategory},${startPrice},${currentPrice},${weight},${quantityValue},${quantityUnit},${pricePerUnit},${createdAt}`;
+        return `${name},${category},${subCategory},${startPrice},${currentPrice},${weight},${frequency},${quantityValue},${quantityUnit},${pricePerUnit},${createdAt}`;
       }).join('\n');
 
       const csvContent = header + rows;
@@ -248,10 +249,27 @@ export default function SettingsScreen({ navigation }) {
         const currentPrice = parseFloat(fields[4]);
         const weight = parseFloat(fields[5]);
         
-        // New fields (optional for backward compatibility)
-        const quantityValue = fields[6] ? parseFloat(fields[6]) : null;
-        const quantityUnit = fields[7] ? fields[7].trim() : null;
-        const pricePerUnit = fields[8] ? parseFloat(fields[8]) : null;
+        // Detect CSV format: Legacy (10 columns) vs New (11 columns with frequency)
+        // Old: Name,Kategorie,Unterkategorie,Start,Current,Weight,Quantity,Unit,PPU,Created
+        // New: Name,Kategorie,Unterkategorie,Start,Current,Weight,Frequency,Quantity,Unit,PPU,Created
+        const hasFrequencyColumn = fields.length >= 11;
+        
+        let frequency, quantityValue, quantityUnit, pricePerUnit;
+        if (hasFrequencyColumn) {
+          // New format with frequency column
+          frequency = fields[6] && ['monthly', 'quarterly', 'yearly'].includes(fields[6].trim()) 
+            ? fields[6].trim() 
+            : 'monthly';
+          quantityValue = fields[7] ? parseFloat(fields[7]) : null;
+          quantityUnit = fields[8] ? fields[8].trim() : null;
+          pricePerUnit = fields[9] ? parseFloat(fields[9]) : null;
+        } else {
+          // Legacy format without frequency column (default to monthly)
+          frequency = 'monthly';
+          quantityValue = fields[6] ? parseFloat(fields[6]) : null;
+          quantityUnit = fields[7] ? fields[7].trim() : null;
+          pricePerUnit = fields[8] ? parseFloat(fields[8]) : null;
+        }
 
         // Validate required fields
         if (!name || !category) {
@@ -287,6 +305,7 @@ export default function SettingsScreen({ navigation }) {
           startPrice,
           currentPrice,
           weight,
+          frequency,
           ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
         });
       }
@@ -340,7 +359,7 @@ export default function SettingsScreen({ navigation }) {
         
         if (existing) {
           if (allowOverwrite) {
-            // Update existing product (including new quantity fields)
+            // Update existing product (including new quantity and frequency fields)
             await updateProduct({
               ...existing,
               category: product.category,
@@ -348,6 +367,7 @@ export default function SettingsScreen({ navigation }) {
               startPrice: product.startPrice,
               currentPrice: product.currentPrice,
               weight: product.weight,
+              frequency: product.frequency,
               ...(product.quantityValue && {
                 quantityValue: product.quantityValue,
                 quantityUnit: product.quantityUnit,

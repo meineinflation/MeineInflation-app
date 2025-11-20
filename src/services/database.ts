@@ -24,7 +24,10 @@ export const initDatabase = async (): Promise<void> => {
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
         category TEXT NOT NULL,
+        subCategory TEXT,
         unit TEXT NOT NULL,
+        frequency TEXT DEFAULT 'monthly',
+        frequencyVerified INTEGER DEFAULT 0,
         startPrice REAL NOT NULL,
         currentPrice REAL NOT NULL,
         weight REAL NOT NULL,
@@ -32,7 +35,12 @@ export const initDatabase = async (): Promise<void> => {
         createdAt TEXT NOT NULL,
         updatedAt TEXT NOT NULL,
         barcode TEXT,
-        updateCount INTEGER DEFAULT 0
+        updateCount INTEGER DEFAULT 0,
+        btcRateAtStart REAL,
+        btcRateAtCurrent REAL,
+        quantityValue REAL,
+        quantityUnit TEXT,
+        pricePerUnit REAL
       );
       
       CREATE TABLE IF NOT EXISTS settings (
@@ -41,74 +49,31 @@ export const initDatabase = async (): Promise<void> => {
       );
     `);
     
-    // Migration: Add barcode column if it doesn't exist
-    try {
-      await db.execAsync(`ALTER TABLE products ADD COLUMN barcode TEXT;`);
-      console.log('Barcode column added successfully');
-    } catch (error) {
-      // Column already exists, ignore error
-    }
+    // ROBUST MIGRATIONS: Check column existence before ALTER to prevent transaction rollbacks
+    // Get current table schema
+    const tableInfo = await db.getAllAsync(`PRAGMA table_info(products);`) as any[];
+    const existingColumns = new Set(tableInfo.map(col => col.name));
     
-    // Migration: Add updateCount column if it doesn't exist
-    try {
-      await db.execAsync(`ALTER TABLE products ADD COLUMN updateCount INTEGER DEFAULT 0;`);
-      console.log('UpdateCount column added successfully');
-    } catch (error) {
-      // Column already exists, ignore error
-    }
+    // Helper to add column only if it doesn't exist
+    const addColumnIfMissing = async (columnName: string, columnDef: string) => {
+      if (!existingColumns.has(columnName)) {
+        await db.execAsync(`ALTER TABLE products ADD COLUMN ${columnDef};`);
+        console.log(`${columnName} column added successfully`);
+        existingColumns.add(columnName);
+      }
+    };
     
-    // Migration: Add subCategory column if it doesn't exist
-    try {
-      await db.execAsync(`ALTER TABLE products ADD COLUMN subCategory TEXT;`);
-      console.log('SubCategory column added successfully');
-    } catch (error) {
-      // Column already exists, ignore error
-    }
-    
-    // Migration: Add Bitcoin rate columns if they don't exist
-    try {
-      await db.execAsync(`ALTER TABLE products ADD COLUMN btcRateAtStart REAL;`);
-      console.log('btcRateAtStart column added successfully');
-    } catch (error) {
-      // Column already exists, ignore error
-    }
-    
-    try {
-      await db.execAsync(`ALTER TABLE products ADD COLUMN btcRateAtCurrent REAL;`);
-      console.log('btcRateAtCurrent column added successfully');
-    } catch (error) {
-      // Column already exists, ignore error
-    }
-    
-    // Migration: Add price-per-unit columns for shrinkflation tracking
-    try {
-      await db.execAsync(`ALTER TABLE products ADD COLUMN quantityValue REAL;`);
-      console.log('quantityValue column added successfully');
-    } catch (error) {
-      // Column already exists, ignore error
-    }
-    
-    try {
-      await db.execAsync(`ALTER TABLE products ADD COLUMN quantityUnit TEXT;`);
-      console.log('quantityUnit column added successfully');
-    } catch (error) {
-      // Column already exists, ignore error
-    }
-    
-    try {
-      await db.execAsync(`ALTER TABLE products ADD COLUMN pricePerUnit REAL;`);
-      console.log('pricePerUnit column added successfully');
-    } catch (error) {
-      // Column already exists, ignore error
-    }
-    
-    // Migration: Add frequency column for correct price normalization
-    try {
-      await db.execAsync(`ALTER TABLE products ADD COLUMN frequency TEXT DEFAULT 'monthly';`);
-      console.log('frequency column added successfully');
-    } catch (error) {
-      // Column already exists, ignore error
-    }
+    // Execute migrations
+    await addColumnIfMissing('barcode', 'barcode TEXT');
+    await addColumnIfMissing('updateCount', 'updateCount INTEGER DEFAULT 0');
+    await addColumnIfMissing('subCategory', 'subCategory TEXT');
+    await addColumnIfMissing('btcRateAtStart', 'btcRateAtStart REAL');
+    await addColumnIfMissing('btcRateAtCurrent', 'btcRateAtCurrent REAL');
+    await addColumnIfMissing('quantityValue', 'quantityValue REAL');
+    await addColumnIfMissing('quantityUnit', 'quantityUnit TEXT');
+    await addColumnIfMissing('pricePerUnit', 'pricePerUnit REAL');
+    await addColumnIfMissing('frequency', 'frequency TEXT DEFAULT \'monthly\'');
+    await addColumnIfMissing('frequencyVerified', 'frequencyVerified INTEGER DEFAULT 0');
     
     console.log('Database initialized successfully');
   } catch (error) {
@@ -127,6 +92,7 @@ export const getProducts = async (): Promise<Product[]> => {
       ...row,
       history: JSON.parse(row.history),
       frequency: row.frequency || 'monthly',  // Default to monthly for legacy data
+      frequencyVerified: row.frequencyVerified || 0,  // Flag for migration verification
       updateCount: row.updateCount || 0,
       subCategory: row.subCategory || undefined,
       btcRateAtStart: row.btcRateAtStart || undefined,
@@ -147,14 +113,16 @@ export const addProduct = async (product: Product): Promise<void> => {
   
   try {
     await db!.runAsync(
-      `INSERT INTO products (id, name, category, subCategory, unit, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode, updateCount, btcRateAtStart, btcRateAtCurrent, quantityValue, quantityUnit, pricePerUnit)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO products (id, name, category, subCategory, unit, frequency, frequencyVerified, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode, updateCount, btcRateAtStart, btcRateAtCurrent, quantityValue, quantityUnit, pricePerUnit)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         product.id,
         product.name,
         product.category,
         product.subCategory || null,
         product.unit,
+        product.frequency,
+        1,  // New products are always verified (user just selected frequency)
         product.startPrice,
         product.currentPrice,
         product.weight,
@@ -183,13 +151,15 @@ export const updateProduct = async (product: Product): Promise<void> => {
   try {
     await db!.runAsync(
       `UPDATE products 
-       SET name = ?, category = ?, subCategory = ?, unit = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?, updateCount = ?, btcRateAtCurrent = ?, quantityValue = ?, quantityUnit = ?, pricePerUnit = ?
+       SET name = ?, category = ?, subCategory = ?, unit = ?, frequency = ?, frequencyVerified = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?, updateCount = ?, btcRateAtCurrent = ?, quantityValue = ?, quantityUnit = ?, pricePerUnit = ?
        WHERE id = ?`,
       [
         product.name,
         product.category,
         product.subCategory || null,
         product.unit,
+        product.frequency,
+        1,  // ALWAYS mark as verified on update (user has confirmed the price)
         product.currentPrice,
         product.weight,
         JSON.stringify(product.history),

@@ -5,6 +5,7 @@ export interface Product {
   subCategory?: EnergySubCategory;
   unit: string;
   frequency: 'monthly' | 'quarterly' | 'yearly'; // Billing frequency for correct price normalization
+  frequencyVerified?: number;   // 0 = legacy/unverified, 1 = verified (for migration safety)
   startPrice: number;
   currentPrice: number;
   weight: number;
@@ -146,78 +147,78 @@ export const PRODUCT_WEIGHT_SUGGESTIONS: Record<string, number> = {
 
 export const DEFAULT_PRODUCTS_AT: Omit<Product, 'id' | 'currentPrice' | 'history' | 'createdAt' | 'updatedAt'>[] = [
   // Wohnen
-  { name: 'Miete/Kreditrate', category: 'wohnen', unit: 'Monat', startPrice: 800, weight: 30 },
-  { name: 'Heizung', category: 'wohnen', unit: 'Monat', startPrice: 80, weight: 5 },
-  { name: 'Wasser', category: 'wohnen', unit: 'Monat', startPrice: 30, weight: 2 },
+  { name: 'Miete/Kreditrate', category: 'wohnen', unit: 'Monat', frequency: 'monthly', startPrice: 800, weight: 30 },
+  { name: 'Heizung', category: 'wohnen', unit: 'Monat', frequency: 'monthly', startPrice: 80, weight: 5 },
+  { name: 'Wasser', category: 'wohnen', unit: 'Monat', frequency: 'monthly', startPrice: 30, weight: 2 },
   
   // Energie
-  { name: 'Strom', category: 'energie', subCategory: 'strom', unit: 'Monat', startPrice: 80, weight: 9 },
-  { name: 'Gas', category: 'energie', subCategory: 'gas', unit: 'Monat', startPrice: 60, weight: 7 },
-  { name: 'Netzgebühren', category: 'energie', subCategory: 'netzgebuehren', unit: 'Monat', startPrice: 35, weight: 4 },
+  { name: 'Strom', category: 'energie', subCategory: 'strom', unit: 'Monat', frequency: 'monthly', startPrice: 80, weight: 9 },
+  { name: 'Gas', category: 'energie', subCategory: 'gas', unit: 'Monat', frequency: 'monthly', startPrice: 60, weight: 7 },
+  { name: 'Netzgebühren', category: 'energie', subCategory: 'netzgebuehren', unit: 'Monat', frequency: 'monthly', startPrice: 35, weight: 4 },
   
   // Lebensmittel (converted to monthly: weekly * 4.33)
-  { name: 'Wocheneinkauf', category: 'lebensmittel', unit: 'Monat', startPrice: 346, weight: 15 },
-  { name: 'Brot & Gebäck', category: 'lebensmittel', unit: 'Monat', startPrice: 43, weight: 2 },
-  { name: 'Fleisch & Wurst', category: 'lebensmittel', unit: 'Monat', startPrice: 108, weight: 3 },
+  { name: 'Wocheneinkauf', category: 'lebensmittel', unit: 'Monat', frequency: 'monthly', startPrice: 346, weight: 15 },
+  { name: 'Brot & Gebäck', category: 'lebensmittel', unit: 'Monat', frequency: 'monthly', startPrice: 43, weight: 2 },
+  { name: 'Fleisch & Wurst', category: 'lebensmittel', unit: 'Monat', frequency: 'monthly', startPrice: 108, weight: 3 },
   
   // Mobilität
-  { name: 'Treibstoff', category: 'mobilitaet', unit: 'Monat', startPrice: 120, weight: 8 },
-  { name: 'Öffi-Ticket', category: 'mobilitaet', unit: 'Monat', startPrice: 50, weight: 3 },
-  { name: 'KFZ-Versicherung', category: 'mobilitaet', unit: 'Monat', startPrice: 80, weight: 4 },
+  { name: 'Treibstoff', category: 'mobilitaet', unit: 'Monat', frequency: 'monthly', startPrice: 120, weight: 8 },
+  { name: 'Öffi-Ticket', category: 'mobilitaet', unit: 'Monat', frequency: 'monthly', startPrice: 50, weight: 3 },
+  { name: 'KFZ-Versicherung', category: 'mobilitaet', unit: 'Monat', frequency: 'monthly', startPrice: 80, weight: 4 },
   
   // Versicherungen
-  { name: 'Haushaltsversicherung', category: 'versicherungen', unit: 'Monat', startPrice: 25, weight: 2 },
-  { name: 'Haftpflicht', category: 'versicherungen', unit: 'Monat', startPrice: 15, weight: 1 },
+  { name: 'Haushaltsversicherung', category: 'versicherungen', unit: 'Monat', frequency: 'monthly', startPrice: 25, weight: 2 },
+  { name: 'Haftpflicht', category: 'versicherungen', unit: 'Monat', frequency: 'monthly', startPrice: 15, weight: 1 },
   
   // Freizeit & Bildung
-  { name: 'Streaming (Netflix, etc.)', category: 'freizeit', unit: 'Monat', startPrice: 25, weight: 2 },
-  { name: 'Fitnessstudio', category: 'freizeit', unit: 'Monat', startPrice: 40, weight: 2 },
+  { name: 'Streaming (Netflix, etc.)', category: 'freizeit', unit: 'Monat', frequency: 'monthly', startPrice: 25, weight: 2 },
+  { name: 'Fitnessstudio', category: 'freizeit', unit: 'Monat', frequency: 'monthly', startPrice: 40, weight: 2 },
   
   // Gesundheit
-  { name: 'Zusatzversicherung', category: 'gesundheit', unit: 'Monat', startPrice: 50, weight: 3 },
-  { name: 'Medikamente', category: 'gesundheit', unit: 'Monat', startPrice: 20, weight: 1 },
+  { name: 'Zusatzversicherung', category: 'gesundheit', unit: 'Monat', frequency: 'monthly', startPrice: 50, weight: 3 },
+  { name: 'Medikamente', category: 'gesundheit', unit: 'Monat', frequency: 'monthly', startPrice: 20, weight: 1 },
   
   // Sonstiges
-  { name: 'Telefon/Internet', category: 'sonstiges', unit: 'Monat', startPrice: 40, weight: 2 },
-  { name: 'Kleidung', category: 'sonstiges', unit: 'Monat', startPrice: 60, weight: 3 },
+  { name: 'Telefon/Internet', category: 'sonstiges', unit: 'Monat', frequency: 'monthly', startPrice: 40, weight: 2 },
+  { name: 'Kleidung', category: 'sonstiges', unit: 'Monat', frequency: 'monthly', startPrice: 60, weight: 3 },
 ];
 
 export const DEFAULT_PRODUCTS_DE: Omit<Product, 'id' | 'currentPrice' | 'history' | 'createdAt' | 'updatedAt'>[] = [
   // Wohnen
-  { name: 'Miete/Kreditrate', category: 'wohnen', unit: 'Monat', startPrice: 750, weight: 30 },
-  { name: 'Heizung', category: 'wohnen', unit: 'Monat', startPrice: 75, weight: 5 },
-  { name: 'Wasser', category: 'wohnen', unit: 'Monat', startPrice: 25, weight: 2 },
+  { name: 'Miete/Kreditrate', category: 'wohnen', unit: 'Monat', frequency: 'monthly', startPrice: 750, weight: 30 },
+  { name: 'Heizung', category: 'wohnen', unit: 'Monat', frequency: 'monthly', startPrice: 75, weight: 5 },
+  { name: 'Wasser', category: 'wohnen', unit: 'Monat', frequency: 'monthly', startPrice: 25, weight: 2 },
   
   // Energie
-  { name: 'Strom', category: 'energie', subCategory: 'strom', unit: 'Monat', startPrice: 75, weight: 9 },
-  { name: 'Gas', category: 'energie', subCategory: 'gas', unit: 'Monat', startPrice: 55, weight: 7 },
-  { name: 'Netzgebühren', category: 'energie', subCategory: 'netzgebuehren', unit: 'Monat', startPrice: 30, weight: 4 },
+  { name: 'Strom', category: 'energie', subCategory: 'strom', unit: 'Monat', frequency: 'monthly', startPrice: 75, weight: 9 },
+  { name: 'Gas', category: 'energie', subCategory: 'gas', unit: 'Monat', frequency: 'monthly', startPrice: 55, weight: 7 },
+  { name: 'Netzgebühren', category: 'energie', subCategory: 'netzgebuehren', unit: 'Monat', frequency: 'monthly', startPrice: 30, weight: 4 },
   
   // Lebensmittel (converted to monthly: weekly * 4.33)
-  { name: 'Wocheneinkauf', category: 'lebensmittel', unit: 'Monat', startPrice: 325, weight: 15 },
-  { name: 'Brot & Gebäck', category: 'lebensmittel', unit: 'Monat', startPrice: 39, weight: 2 },
-  { name: 'Fleisch & Wurst', category: 'lebensmittel', unit: 'Monat', startPrice: 95, weight: 3 },
+  { name: 'Wocheneinkauf', category: 'lebensmittel', unit: 'Monat', frequency: 'monthly', startPrice: 325, weight: 15 },
+  { name: 'Brot & Gebäck', category: 'lebensmittel', unit: 'Monat', frequency: 'monthly', startPrice: 39, weight: 2 },
+  { name: 'Fleisch & Wurst', category: 'lebensmittel', unit: 'Monat', frequency: 'monthly', startPrice: 95, weight: 3 },
   
   // Mobilität
-  { name: 'Treibstoff', category: 'mobilitaet', unit: 'Monat', startPrice: 110, weight: 8 },
-  { name: 'Öffi-Ticket', category: 'mobilitaet', unit: 'Monat', startPrice: 49, weight: 3 },
-  { name: 'KFZ-Versicherung', category: 'mobilitaet', unit: 'Monat', startPrice: 75, weight: 4 },
+  { name: 'Treibstoff', category: 'mobilitaet', unit: 'Monat', frequency: 'monthly', startPrice: 110, weight: 8 },
+  { name: 'Öffi-Ticket', category: 'mobilitaet', unit: 'Monat', frequency: 'monthly', startPrice: 49, weight: 3 },
+  { name: 'KFZ-Versicherung', category: 'mobilitaet', unit: 'Monat', frequency: 'monthly', startPrice: 75, weight: 4 },
   
   // Versicherungen
-  { name: 'Hausratversicherung', category: 'versicherungen', unit: 'Monat', startPrice: 22, weight: 2 },
-  { name: 'Haftpflicht', category: 'versicherungen', unit: 'Monat', startPrice: 12, weight: 1 },
+  { name: 'Hausratversicherung', category: 'versicherungen', unit: 'Monat', frequency: 'monthly', startPrice: 22, weight: 2 },
+  { name: 'Haftpflicht', category: 'versicherungen', unit: 'Monat', frequency: 'monthly', startPrice: 12, weight: 1 },
   
   // Freizeit & Bildung
-  { name: 'Streaming (Netflix, etc.)', category: 'freizeit', unit: 'Monat', startPrice: 25, weight: 2 },
-  { name: 'Fitnessstudio', category: 'freizeit', unit: 'Monat', startPrice: 35, weight: 2 },
+  { name: 'Streaming (Netflix, etc.)', category: 'freizeit', unit: 'Monat', frequency: 'monthly', startPrice: 25, weight: 2 },
+  { name: 'Fitnessstudio', category: 'freizeit', unit: 'Monat', frequency: 'monthly', startPrice: 35, weight: 2 },
   
   // Gesundheit
-  { name: 'Zusatzversicherung', category: 'gesundheit', unit: 'Monat', startPrice: 45, weight: 3 },
-  { name: 'Medikamente', category: 'gesundheit', unit: 'Monat', startPrice: 18, weight: 1 },
+  { name: 'Zusatzversicherung', category: 'gesundheit', unit: 'Monat', frequency: 'monthly', startPrice: 45, weight: 3 },
+  { name: 'Medikamente', category: 'gesundheit', unit: 'Monat', frequency: 'monthly', startPrice: 18, weight: 1 },
   
   // Sonstiges
-  { name: 'Telefon/Internet', category: 'sonstiges', unit: 'Monat', startPrice: 35, weight: 2 },
-  { name: 'Kleidung', category: 'sonstiges', unit: 'Monat', startPrice: 55, weight: 3 },
+  { name: 'Telefon/Internet', category: 'sonstiges', unit: 'Monat', frequency: 'monthly', startPrice: 35, weight: 2 },
+  { name: 'Kleidung', category: 'sonstiges', unit: 'Monat', frequency: 'monthly', startPrice: 55, weight: 3 },
 ];
 
 export const DEFAULT_PRODUCTS = DEFAULT_PRODUCTS_AT;

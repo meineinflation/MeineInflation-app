@@ -249,6 +249,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       category: categoryInfo.id,
       ...(categoryInfo.id === 'energie' && { subCategory: newProduct.subCategory }),
       unit: 'Monat',
+      frequency: newProduct.frequency,  // Store billing frequency for correct normalization
       startPrice: monthlyPrice,
       currentPrice: monthlyPrice,
       weight,
@@ -308,11 +309,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
     const newUpdateCount = (product.updateCount || 0) + 1;
     
     // CRITICAL: Normalize price to monthly basis for consistency
-    // Lebensmittel & Gesundheit are always monthly, so this is a no-op for them
-    // Other categories: assume user enters price in same frequency as creation
-    // (Since frequency is not stored, we assume monthly for safety)
-    const inferredFrequency = 'monthly'; // Safe default - all prices are treated as monthly
-    const monthlyPrice = convertToMonthlyPrice(price, inferredFrequency);
+    // - For differentials: price is already monthly (currentPrice + delta), no conversion needed
+    // - For absolutes: price is user input in product's frequency, must convert to monthly
+    const monthlyPrice = isDifferential ? price : convertToMonthlyPrice(price, product.frequency);
     
     // Get current Bitcoin price for tracking
     let btcRate = null;

@@ -8,6 +8,13 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Clean UI**: Keine doppelten Überschriften, klare Hierarchien, wichtige Actions hervorgehoben
 
 ## Recent Changes (20. November 2024)
+- **Frequency Field & Data Consistency** 🔧:
+  - Critical bugfix: Added `frequency` field to Product schema (stored in DB) for correct price normalization
+  - Prevents 3x/12x inflation bugs where quarterly/yearly products were treated as monthly
+  - confirmPriceUpdate now uses product.frequency: differentials ("+10") use price as-is, absolutes convert via convertToMonthlyPrice
+  - Database migration: PRAGMA-based checks prevent transaction rollbacks, ensures all installs (fresh + legacy) get frequency/frequencyVerified columns
+  - frequencyVerified flag (0=legacy, 1=verified) tracks migration status for future UI enhancements
+  - CSV Import/Export: Backward compatible (detects 10-col legacy vs 11-col new format), preserves frequency metadata
 - **CSV Import mit Event-Bus System** 📥:
   - Robuster CSV-Parser: Unterstützt quoted fields mit embedded commas (RFC 4180 compliant)
   - Overwrite-Logik: "Alle importieren" aktualisiert jetzt bestehende Produkte (name-matched) statt Duplikate zu erstellen

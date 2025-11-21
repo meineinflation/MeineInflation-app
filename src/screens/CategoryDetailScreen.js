@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, DatePickerAndroid, DatePickerIOS } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, DatePickerAndroid } from 'react-native';
+import DatePickerIOS from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';

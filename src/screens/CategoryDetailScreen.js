@@ -52,36 +52,34 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
+  // Get today's date in YYYY-MM-DD format (local timezone)
+  const getTodayString = () => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
   const handleDatePick = async () => {
     if (Platform.OS === 'android') {
-      const currentDate = new Date(updateDate);
+      // Parse existing date
+      const [year, month, day] = updateDate.split('-');
+      const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
       try {
-        const { action, year, month, day } = await DatePickerAndroid.open({
+        const { action, year: resYear, month: resMonth, day: resDay } = await DatePickerAndroid.open({
           date: currentDate,
         });
         if (action === DatePickerAndroid.dateSetAction) {
-          const newDate = new Date(year, month, day);
-          setUpdateDate(newDate.toISOString().split('T')[0]);
+          const newDate = new Date(resYear, resMonth, resDay);
+          const year = newDate.getFullYear();
+          const month = String(newDate.getMonth() + 1).padStart(2, '0');
+          const day = String(newDate.getDate()).padStart(2, '0');
+          setUpdateDate(`${year}-${month}-${day}`);
         }
       } catch (err) {
         console.log('Error opening date picker:', err);
       }
-    } else {
-      // iOS: Show picker inline in modal
-      setDatePickerValue(new Date(updateDate));
-      setShowDatePicker(true);
-    }
-  };
-
-  const handleDateChange = (event, selectedDate) => {
-    if (selectedDate) {
-      setDatePickerValue(selectedDate);
-      // Convert to local date string YYYY-MM-DD without timezone conversion
-      const year = selectedDate.getFullYear();
-      const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
-      const day = String(selectedDate.getDate()).padStart(2, '0');
-      const localDateString = `${year}-${month}-${day}`;
-      setUpdateDate(localDateString);
     }
   };
 
@@ -342,7 +340,12 @@ export default function CategoryDetailScreen({ route, navigation }) {
     setCurrentUpdateProduct({ ...product, newPrice: price, isDifferential, delta });
     setUpdateQuantityValue(product.quantityValue?.toString() || '');
     setUpdateQuantityUnit(product.quantityUnit || 'g');
-    setUpdateDate(new Date().toISOString().split('T')[0]);
+    // Set to TODAY in local timezone
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    setUpdateDate(`${year}-${month}-${day}`);
     setShowUpdateModal(true);
   };
   
@@ -1169,11 +1172,12 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 onPress={handleDatePick}
               >
                 <Ionicons name="calendar-outline" size={18} color={isDark ? '#fff' : '#333'} style={{ marginRight: 8 }} />
-                <Text style={[styles.datePickerButtonText, isDark && styles.textDark]} numberOfLines={1}>
+                <Text style={[styles.datePickerButtonText, isDark && styles.textDark]} numberOfLines={1} ellipsizeMode="tail">
                   {(() => {
+                    if (!updateDate) return 'Wähle Datum';
                     const [year, month, day] = updateDate.split('-');
-                    const date = new Date(year, parseInt(month) - 1, day);
-                    return date.toLocaleDateString('de-DE', { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' });
+                    const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                    return date.toLocaleDateString('de-DE', { weekday: 'short', month: 'short', day: 'numeric' });
                   })()}
                 </Text>
               </TouchableOpacity>
@@ -1222,37 +1226,6 @@ export default function CategoryDetailScreen({ route, navigation }) {
         </View>
       </Modal>
 
-      {/* iOS DatePicker Modal */}
-      {Platform.OS === 'ios' && showDatePicker && (
-        <Modal
-          visible={showDatePicker}
-          animationType="slide"
-          transparent={true}
-          onRequestClose={() => setShowDatePicker(false)}
-        >
-          <View style={[styles.datePickerIOSContainer, isDark && styles.datePickerIOSContainerDark]}>
-            <View style={styles.datePickerIOSHeader}>
-              <TouchableOpacity onPress={() => setShowDatePicker(false)}>
-                <Text style={styles.datePickerIOSCancel}>Abbrechen</Text>
-              </TouchableOpacity>
-              <TouchableOpacity 
-                onPress={() => {
-                  setShowDatePicker(false);
-                }}
-              >
-                <Text style={styles.datePickerIOSDone}>Fertig</Text>
-              </TouchableOpacity>
-            </View>
-            <DateTimePicker
-              value={datePickerValue}
-              mode="date"
-              display="spinner"
-              onChange={handleDateChange}
-              locale="de-DE"
-            />
-          </View>
-        </Modal>
-      )}
 
       {showScanner && (
         <Modal
@@ -1615,7 +1588,7 @@ const styles = StyleSheet.create({
   saveButtonText: {
     color: '#fff',
     fontWeight: 'bold',
-    numberOfLines: 1,
+    fontSize: 14,
   },
   scannedPrice: {
     fontSize: 16,

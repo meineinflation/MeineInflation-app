@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, DatePickerAndroid } from 'react-native';
-import DatePickerIOS from '@react-native-community/datetimepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -67,9 +67,16 @@ export default function CategoryDetailScreen({ route, navigation }) {
         console.log('Error opening date picker:', err);
       }
     } else {
-      // iOS: Show modal with DatePickerIOS
+      // iOS: Show picker inline in modal
       setDatePickerValue(new Date(updateDate));
       setShowDatePicker(true);
+    }
+  };
+
+  const handleDateChange = (event, selectedDate) => {
+    if (selectedDate) {
+      setDatePickerValue(selectedDate);
+      setUpdateDate(selectedDate.toISOString().split('T')[0]);
     }
   };
 
@@ -1207,7 +1214,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       </Modal>
 
       {/* iOS DatePicker Modal */}
-      {Platform.OS === 'ios' && (
+      {Platform.OS === 'ios' && showDatePicker && (
         <Modal
           visible={showDatePicker}
           animationType="slide"
@@ -1221,17 +1228,17 @@ export default function CategoryDetailScreen({ route, navigation }) {
               </TouchableOpacity>
               <TouchableOpacity 
                 onPress={() => {
-                  setUpdateDate(datePickerValue.toISOString().split('T')[0]);
                   setShowDatePicker(false);
                 }}
               >
                 <Text style={styles.datePickerIOSDone}>Fertig</Text>
               </TouchableOpacity>
             </View>
-            <DatePickerIOS
-              date={datePickerValue}
-              onDateChange={setDatePickerValue}
+            <DateTimePicker
+              value={datePickerValue}
               mode="date"
+              display="spinner"
+              onChange={handleDateChange}
               locale="de-DE"
             />
           </View>

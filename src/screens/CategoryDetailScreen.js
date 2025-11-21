@@ -76,7 +76,12 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const handleDateChange = (event, selectedDate) => {
     if (selectedDate) {
       setDatePickerValue(selectedDate);
-      setUpdateDate(selectedDate.toISOString().split('T')[0]);
+      // Convert to local date string YYYY-MM-DD without timezone conversion
+      const year = selectedDate.getFullYear();
+      const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+      const day = String(selectedDate.getDate()).padStart(2, '0');
+      const localDateString = `${year}-${month}-${day}`;
+      setUpdateDate(localDateString);
     }
   };
 
@@ -1164,8 +1169,12 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 onPress={handleDatePick}
               >
                 <Ionicons name="calendar-outline" size={18} color={isDark ? '#fff' : '#333'} style={{ marginRight: 8 }} />
-                <Text style={[styles.datePickerButtonText, isDark && styles.textDark]}>
-                  {new Date(updateDate).toLocaleDateString('de-DE', { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' })}
+                <Text style={[styles.datePickerButtonText, isDark && styles.textDark]} numberOfLines={1}>
+                  {(() => {
+                    const [year, month, day] = updateDate.split('-');
+                    const date = new Date(year, parseInt(month) - 1, day);
+                    return date.toLocaleDateString('de-DE', { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' });
+                  })()}
                 </Text>
               </TouchableOpacity>
               <Text style={[styles.conversionHint, { marginTop: 4 }]}>
@@ -1606,6 +1615,7 @@ const styles = StyleSheet.create({
   saveButtonText: {
     color: '#fff',
     fontWeight: 'bold',
+    numberOfLines: 1,
   },
   scannedPrice: {
     fontSize: 16,

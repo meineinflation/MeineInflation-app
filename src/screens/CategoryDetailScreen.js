@@ -1204,7 +1204,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               />
               
               <Text style={[styles.conversionHint, { marginTop: 4 }]}>
-                Format: DD.MM.YYYY (z.B. 15.01.2024)
+                Rechnungsdatum eingeben (Format: DD.MM.YYYY)
               </Text>
             </ScrollView>
             

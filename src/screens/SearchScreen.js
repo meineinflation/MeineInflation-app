@@ -6,12 +6,17 @@ import { getProducts, updateProduct } from '../services/database';
 import { CATEGORIES } from '../types';
 import i18n from '../utils/i18n';
 
-export default function SearchScreen() {
+export default function SearchScreen({ navigation }) {
   const [products, setProducts] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [priceInputs, setPriceInputs] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editWeight, setEditWeight] = useState('');
+  const [editUnit, setEditUnit] = useState('');
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 

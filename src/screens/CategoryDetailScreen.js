@@ -1253,6 +1253,17 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#333',
   },
+  actionButtonsRow: {
+    flexDirection: 'row',
+    gap: 20,
+    alignItems: 'center',
+  },
+  editButton: {
+    padding: 8,
+  },
+  deleteButtonContainer: {
+    padding: 8,
+  },
   deleteButton: {
     fontSize: 30,
     color: '#ff4444',

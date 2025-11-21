@@ -1,0 +1,50 @@
+🎉 MeineInflation 1.0.2 - Was ist neu?
+
+Hallo! Die App hat gerade ein großes Update bekommen. Hier die Highlights:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✏️ PRODUKTE BEARBEITEN
+Früher: Wenn du einen Fehler gemacht hast, musstest du das Produkt löschen und neu anlegen.
+Jetzt: Einfach auf den Stift-Icon neben dem Produkt klicken und es ändern! (Name, Gewichtung, Barcode)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎛️ AUTOMATISCHE GEWICHTUNG (mit Toggle)
+Früher: Du musstest immer selbst die richtige Gewichtung raten. Ist Miete 20% oder 30% von deinem Budget?
+Jetzt: App schlägt automatisch vor basierend auf Durchschnittswerte (z.B. "Miete" → 30%, "Milch" → 3%). Du kannst akzeptieren oder selbst anpassen.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📦 MENGE + EINHEIT ERFASSEN
+Früher: Du gibst nur den Preis ein. Hersteller können sneaky sein und die Packung kleiner machen, ohne den Preis zu ändern.
+Jetzt: Bei Lebensmittel & Gesundheit MUSST du die Menge eingeben (z.B. 1L Milch, 250g Yogurt). App erkennt automatisch wenn die Schokolade von 100g auf 85g schrumpft - das ist eine versteckte Preiserhöhung!
+
+Beispiel:
+- Alt: 1L Milch für 1,50€
+- Neu: 0,75L Milch für 1,50€ → App zeigt: +33% teurer!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📅 DATUM ÄNDERBAR
+Früher: Alle Preise waren immer "Heute". Wenn du eine alte Rechnung hast oder etwas vergessen hast, konntest du das Datum nicht korrigieren.
+Jetzt: Im Preis-Update Modal kannst du das Datum einstellen. Perfekt für alte Stromrechnungen, Miete, oder wenn du erst später merkst, dass der Preis gestiegen ist.
+
+Beispiel: "Ach ja, die Stromrechnung von Oktober war 150€" → Jetzt kannst du genau Oktober eintragen!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔄 AUTOMATISCHE UPDATES
+Früher: Wenn es ein neues Update gab, musstest du manuell im App Store nach Updates suchen.
+Jetzt: App prüft automatisch und lädt Updates im Hintergrund. Beim nächsten Start sind neue Features einfach da.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TLDR:
+✅ Produkte jetzt editierbar (nicht löschen & neu anlegen)
+✅ Intelligente Gewichtungs-Vorschläge
+✅ Shrinkflation-Erkennung (Preis pro Einheit)
+✅ Historische Daten erfassen
+✅ App updatet sich selbst
+
+Viel Spaß mit dem Update! 🚀

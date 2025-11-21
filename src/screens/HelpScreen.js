@@ -102,9 +102,9 @@ export default function HelpScreen() {
                   <Text style={styles.stepNumberText}>1</Text>
                 </View>
                 <View style={styles.stepContent}>
-                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Initial</Text>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Auto-Gewichtung (Toggle)</Text>
                   <Text style={[styles.text, isDark && styles.textDark]}>
-                    Schätze grob (Vorschlag: 5% für Milch) oder "Auto" (basierend auf AT-Durchschnitt)
+                    Schalte den Toggle AN (Standard): Die App schlägt automatisch passende Gewichtungen vor – basierend auf 60+ Keyword-Mustern. "Milch" → 3%, "Strom" → 8%, "Miete" → 30%. Du kannst jederzeit akzeptieren oder manuell anpassen!
                   </Text>
                 </View>
               </View>
@@ -114,9 +114,21 @@ export default function HelpScreen() {
                   <Text style={styles.stepNumberText}>2</Text>
                 </View>
                 <View style={styles.stepContent}>
-                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Dynamisch</Text>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Manuelle Kontrolle</Text>
                   <Text style={[styles.text, isDark && styles.textDark]}>
-                    Passt sich an nach 10 Trackings (z. B. "Milch jetzt 6% – Notification!")
+                    Schalte den Toggle AUS: Du gibst die Gewichtung komplett selbst ein. Jederzeit änderbar – einfach auf den Stift-Icon neben dem Produkt klicken!
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>3</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Auto-Anpassung (nach 10 Updates)</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Nach 10 Preis-Updates berechnet die App deine Gewichtungen neu – basierend auf deinen echten Ausgaben. Du bekommst eine Benachrichtigung mit der größten Änderung!
                   </Text>
                 </View>
               </View>
@@ -127,7 +139,7 @@ export default function HelpScreen() {
             <Ionicons name="bulb" size={20} color="#FF9800" style={styles.tipIcon} />
             <Text style={[styles.tipText, isDark && styles.textDark]}>
               <Text style={styles.tipTitle}>Tipp: </Text>
-              Auto-Update reduziert Aufwand – starte mit Schätzung, lass die App lernen.
+              Nutze Auto-Gewichtung (Toggle AN) – die App kennt 60+ Muster wie "Miete", "Strom", "Milch" usw. Nach 10 Trackings optimiert sie automatisch!
             </Text>
           </View>
         </View>

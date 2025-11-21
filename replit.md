@@ -7,6 +7,62 @@ MeineInflation is a React Native Expo app that enables users to track personal i
 - **Konsistentes Design**: Harmonisierte Schriftgrößen und -gewichte über alle Screens (inspiriert vom Dashboard "Meine Inflation"-Stil: 26px, fontWeight '600')
 - **Clean UI**: Keine doppelten Überschriften, klare Hierarchien, wichtige Actions hervorgehoben
 
+## Premium-Plan (Ab Version 1.1.0)
+
+### Pricing Strategy (CONFIRMED)
+- **€3,99/Monat** oder **€35,99/Jahr (-25% Rabatt)**
+- **Implementation:** RevenueCat + Native In-App Purchases (iOS/Android)
+  - iOS: Apple In-App Purchases (Pflicht!)
+  - Android: Google Play Billing (Pflicht!)
+  - RevenueCat Backend: Verwaltet beides, optional Stripe Integration
+
+### Free vs Premium Features
+
+**FREE VERSION:**
+- ✅ Tracking & Inflation-Berechnung
+- ✅ Offizielle Inflation (AT/DE)
+- ✅ Dark Mode, Notifications, Bitcoin-Mode
+- ✅ **Max. 50 Artikel limit**
+- ❌ Barcode Scanner
+- ❌ CSV Import/Export
+- ❌ Erweiterte Statistiken
+
+**PREMIUM (€3,99/Monat | €35,99/Jahr -25%):**
+1. **Barcode Scanner** - OpenFoodFacts API Integration (Lebensmittel)
+2. **Unlimitierte Artikel** - Statt 50er Limit
+3. **CSV Im- & Export** - Datenexport + Backup
+4. **Erweiterte Statistiken** - Trends, Kategorieanalyse, detaillierte Reports
+
+### Deployment Timeline
+- **Version 1.0.2** (Current): Kostenlos, TestFlight im Review ⏳
+- **Version 1.1.0** (Next): Premium mit In-App Purchases, **Ziel: Live im App Store** 🎯
+- **Nächster Build:** Frage ob Live-Version ready
+
+---
+
+## Deployment & Publishing Status
+
+### Current Build: 1.0.2 (TestFlight - In Review)
+- ✅ iOS: EAS Build erfolgreich, zu App Store Connect hochgeladen
+- ⏳ Apple: Externe TestFlight Bewertung PENDING (warten auf Feedback)
+- 🔄 Tester: Noch nicht verfügbar (warten auf Apple Genehmigung)
+- 📌 OTA Updates: "production" Channel konfiguriert (automatische Updates funktionieren)
+
+### Next Build: 1.1.0 (Target: Live App Store)
+- **TODO:** RevenueCat + In-App Purchases Integration
+- **TODO:** Premium Feature Gating (50er Artikel-Limit umsetzen)
+- **TODO:** TestFlight Beta mit Premium (kostenlosen Trial anbieten?)
+- **Ziel:** Live in iOS App Store + Google Play Store
+
+### Deployment Process
+1. **Local:** `npx eas build --platform ios --profile production`
+2. **EAS:** Build erfolgreich → IPA wird zu App Store Connect gesendet
+3. **App Store Connect:** IPA wird verarbeitet → TestFlight für Tester verfügbar
+4. **Apple Review:** ~24-48h für externe Beta Genehmigung
+5. **Live:** Nach Review-Genehmigung → App Store Public Release
+
+---
+
 ## System Architecture
 
 ### UI/UX Decisions
@@ -33,3 +89,4 @@ The app includes 7 main categories: Housing, Food, Mobility, Insurance, Leisure 
 - **Expo Sharing**: Sharing CSV export files.
 - **React Native Share**: Sharing text content.
 - **@expo/vector-icons (Ionicons)**: UI icons.
+- **RevenueCat**: In-App Subscriptions (für 1.1.0+)

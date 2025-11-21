@@ -607,11 +607,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
           <View key={product.id} style={[styles.productCard, isDark && styles.productCardDark]}>
             <View style={styles.productHeader}>
               <Text style={[styles.productName, isDark && styles.textDark]}>{product.name}</Text>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <TouchableOpacity onPress={() => handleEditProduct(product)}>
+              <View style={styles.actionButtonsRow}>
+                <TouchableOpacity style={styles.editButton} onPress={() => handleEditProduct(product)}>
                   <Ionicons name="pencil" size={20} color={isDark ? '#999' : '#666'} />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleDeleteProduct(product)}>
+                <TouchableOpacity style={styles.deleteButtonContainer} onPress={() => handleDeleteProduct(product)}>
                   <Text style={styles.deleteButton}>×</Text>
                 </TouchableOpacity>
               </View>

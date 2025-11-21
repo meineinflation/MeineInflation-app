@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -32,6 +32,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [currentUpdateProduct, setCurrentUpdateProduct] = useState(null);
   const [updateQuantityValue, setUpdateQuantityValue] = useState('');
   const [updateQuantityUnit, setUpdateQuantityUnit] = useState('g');
+  const [updateDate, setUpdateDate] = useState(new Date().toISOString().split('T')[0]);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [autoWeight, setAutoWeight] = useState(true);
   const [newProduct, setNewProduct] = useState({
     name: '',
     unit: 'Monat',
@@ -188,8 +191,14 @@ export default function CategoryDetailScreen({ route, navigation }) {
   };
 
   const handleAddProduct = async () => {
-    if (!newProduct.name || !newProduct.price || !newProduct.weight) {
-      Alert.alert('Fehler', 'Bitte fülle alle Felder aus');
+    if (!newProduct.name || !newProduct.price || (autoWeight === false && !newProduct.weight)) {
+      Alert.alert('Fehler', 'Bitte fülle alle erforderlichen Felder aus');
+      return;
+    }
+    
+    // FEATURE 3: Menge+Einheit Pflicht für Lebensmittel & Gesundheit
+    if ((categoryInfo.id === 'lebensmittel' || categoryInfo.id === 'gesundheit') && !newProduct.quantityValue) {
+      Alert.alert('Fehler', `Bitte gib die Menge ein (z.B. 500 ${newProduct.quantityUnit})`);
       return;
     }
     
@@ -199,7 +208,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
     }
 
     const price = parseFloat(newProduct.price.replace(',', '.'));
-    const weight = parseFloat(newProduct.weight.replace(',', '.'));
+    const weight = autoWeight ? 1 : parseFloat(newProduct.weight.replace(',', '.'));
     
     if (isNaN(price) || price <= 0) {
       Alert.alert('Fehler', 'Bitte gib einen gültigen Preis ein');
@@ -406,6 +415,57 @@ export default function CategoryDetailScreen({ route, navigation }) {
     }
   };
 
+  // FEATURE 1: Edit Product
+  const handleEditProduct = (product) => {
+    setEditingProduct(product);
+    setNewProduct({
+      name: product.name,
+      unit: product.unit,
+      frequency: product.frequency,
+      price: product.startPrice.toString(),
+      weight: product.weight.toString(),
+      barcode: product.barcode || '',
+      subCategory: product.subCategory,
+      quantityValue: product.quantityValue?.toString() || '',
+      quantityUnit: product.quantityUnit || 'g',
+    });
+    setAutoWeight(false);
+    setShowAddForm(true);
+  };
+
+  const handleSaveEditProduct = async () => {
+    if (!editingProduct) return;
+    
+    try {
+      const price = parseFloat(newProduct.price.replace(',', '.'));
+      const weight = parseFloat(newProduct.weight.replace(',', '.'));
+      
+      if (isNaN(price) || price <= 0 || isNaN(weight) || weight <= 0) {
+        Alert.alert('Fehler', 'Ungültige Werte');
+        return;
+      }
+      
+      const updated = {
+        ...editingProduct,
+        name: newProduct.name,
+        weight,
+        barcode: newProduct.barcode,
+      };
+      
+      await updateProduct(updated);
+      setEditingProduct(null);
+      setNewProduct({
+        name: '', unit: 'Monat', frequency: 'monthly', price: '', weight: '',
+        barcode: '', subCategory: undefined, quantityValue: '', quantityUnit: 'g',
+      });
+      setShowAddForm(false);
+      await loadData();
+      Alert.alert('Erfolg', 'Ausgabe aktualisiert');
+    } catch (error) {
+      Alert.alert('Fehler', 'Ausgabe konnte nicht aktualisiert werden');
+    }
+  };
+
   const handleDeleteProduct = (product) => {
     Alert.alert(
       'Ausgabe löschen',
@@ -547,9 +607,14 @@ export default function CategoryDetailScreen({ route, navigation }) {
           <View key={product.id} style={[styles.productCard, isDark && styles.productCardDark]}>
             <View style={styles.productHeader}>
               <Text style={[styles.productName, isDark && styles.textDark]}>{product.name}</Text>
-              <TouchableOpacity onPress={() => handleDeleteProduct(product)}>
-                <Text style={styles.deleteButton}>×</Text>
-              </TouchableOpacity>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <TouchableOpacity onPress={() => handleEditProduct(product)}>
+                  <Ionicons name="pencil" size={20} color={isDark ? '#999' : '#666'} />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => handleDeleteProduct(product)}>
+                  <Text style={styles.deleteButton}>×</Text>
+                </TouchableOpacity>
+              </View>
             </View>
             <Text style={[styles.productDetails, isDark && styles.textDark]}>
               {product.subCategory ? `${ENERGY_SUBCATEGORIES.find(e => e.id === product.subCategory)?.name || product.subCategory} • ` : ''}{product.unit} • Gewichtung: {product.weight}%
@@ -601,7 +666,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       <Modal visible={showAddForm} animationType="slide" transparent={true}>
         <View style={styles.modalContainer}>
           <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
-            <Text style={[styles.modalTitle, isDark && styles.textDark]}>Neue Ausgabe</Text>
+            <Text style={[styles.modalTitle, isDark && styles.textDark]}>{editingProduct ? 'Ausgabe bearbeiten' : 'Neue Ausgabe'}</Text>
             
             <ScrollView style={styles.modalScrollView} showsVerticalScrollIndicator={false}>
             <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
@@ -798,42 +863,60 @@ export default function CategoryDetailScreen({ route, navigation }) {
               </>
             )}
             
+            {/* FEATURE 2: Auto-Gewichtung Toggle */}
             <View style={[styles.labelWithHelp, { marginTop: categoryInfo.id === 'lebensmittel' ? 20 : 0 }]}>
-              <Text style={[styles.label, isDark && styles.textDark]}>Gewichtung (%)</Text>
-              <TouchableOpacity 
-                onPress={() => Alert.alert(
-                  'Gewichtung',
-                  'Gewichtung = Dein Budget-Anteil! Z. B. Miete 30% (600€ von 2.000€ Ausgaben).\n\nNach 10 Preisaktualisierungen wird die Gewichtung automatisch angepasst.',
-                  [{ text: 'OK' }]
-                )}
-                style={styles.helpIcon}
-              >
-                <Ionicons name="help-circle-outline" size={20} color={isDark ? '#999' : '#666'} />
-              </TouchableOpacity>
+              <Text style={[styles.label, isDark && styles.textDark]}>Auto-Gewichtung</Text>
+              <Switch
+                value={autoWeight}
+                onValueChange={setAutoWeight}
+                trackColor={{ false: '#ccc', true: '#ccc' }}
+                thumbColor={autoWeight ? '#FF6B6B' : '#f4f3f4'}
+              />
             </View>
-            <TextInput
-              style={[styles.input, isDark && styles.inputDark]}
-              placeholder="z.B. 10"
-              placeholderTextColor={isDark ? '#666' : '#999'}
-              keyboardType="decimal-pad"
-              value={newProduct.weight}
-              onChangeText={(text) => setNewProduct({ ...newProduct, weight: text })}
-            />
+            {!autoWeight && (
+              <>
+                <View style={[styles.labelWithHelp, { marginTop: 10 }]}>
+                  <Text style={[styles.label, isDark && styles.textDark]}>Gewichtung (%)</Text>
+                  <TouchableOpacity 
+                    onPress={() => Alert.alert(
+                      'Gewichtung',
+                      'Gewichtung = Dein Budget-Anteil! Z. B. Miete 30% (600€ von 2.000€ Ausgaben).\n\nNach 10 Preisaktualisierungen wird die Gewichtung automatisch angepasst.',
+                      [{ text: 'OK' }]
+                    )}
+                    style={styles.helpIcon}
+                  >
+                    <Ionicons name="help-circle-outline" size={20} color={isDark ? '#999' : '#666'} />
+                  </TouchableOpacity>
+                </View>
+                <TextInput
+                  style={[styles.input, isDark && styles.inputDark]}
+                  placeholder="z.B. 10"
+                  placeholderTextColor={isDark ? '#666' : '#999'}
+                  keyboardType="decimal-pad"
+                  value={newProduct.weight}
+                  onChangeText={(text) => setNewProduct({ ...newProduct, weight: text })}
+                />
+              </>
+            )}
             </ScrollView>
             
             <View style={styles.modalButtons}>
               <TouchableOpacity
                 style={[styles.modalButton, styles.cancelButton]}
-                onPress={() => setShowAddForm(false)}
+                onPress={() => {
+                  setShowAddForm(false);
+                  setEditingProduct(null);
+                  setAutoWeight(true);
+                }}
               >
                 <Text style={styles.cancelButtonText}>Abbrechen</Text>
               </TouchableOpacity>
               
               <TouchableOpacity
                 style={[styles.modalButton, styles.saveButton, { backgroundColor: categoryInfo.color }]}
-                onPress={handleAddProduct}
+                onPress={editingProduct ? handleSaveEditProduct : handleAddProduct}
               >
-                <Text style={styles.saveButtonText}>Hinzufügen</Text>
+                <Text style={styles.saveButtonText}>{editingProduct ? 'Speichern' : 'Hinzufügen'}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -943,7 +1026,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
         <View style={styles.modalContainer}>
           <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
             <Text style={[styles.modalTitle, isDark && styles.textDark]}>
-              Menge aktualisieren
+              Preis aktualisieren
             </Text>
             
             <ScrollView style={styles.modalScrollView} showsVerticalScrollIndicator={false}>
@@ -1000,6 +1083,20 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   })()}
                 </Text>
               )}
+
+              {/* FEATURE 4: Manuelles Datum */}
+              <Text style={[styles.label, isDark && styles.textDark, { marginTop: 15 }]}>
+                Einkaufsdatum
+              </Text>
+              <TextInput
+                style={[styles.input, isDark && styles.inputDark]}
+                placeholder="YYYY-MM-DD"
+                value={updateDate}
+                onChangeText={setUpdateDate}
+              />
+              <Text style={[styles.conversionHint, { marginTop: 4 }]}>
+                z.B. 2024-11-20 (alte Rechnungen nachtragen)
+              </Text>
             </ScrollView>
             
             <View style={styles.modalButtons}>

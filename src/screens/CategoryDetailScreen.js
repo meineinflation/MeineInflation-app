@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, DatePickerAndroid } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, DatePickerAndroid, DatePickerIOS } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -33,6 +33,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [updateQuantityValue, setUpdateQuantityValue] = useState('');
   const [updateQuantityUnit, setUpdateQuantityUnit] = useState('g');
   const [updateDate, setUpdateDate] = useState(new Date().toISOString().split('T')[0]);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [datePickerValue, setDatePickerValue] = useState(new Date());
   const [editingProduct, setEditingProduct] = useState(null);
   const [autoWeight, setAutoWeight] = useState(true);
   const [newProduct, setNewProduct] = useState({
@@ -50,17 +52,23 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const isDark = colorScheme === 'dark';
 
   const handleDatePick = async () => {
-    const currentDate = new Date(updateDate);
-    try {
-      const { action, year, month, day } = await DatePickerAndroid.open({
-        date: currentDate,
-      });
-      if (action === DatePickerAndroid.dateSetAction) {
-        const newDate = new Date(year, month, day);
-        setUpdateDate(newDate.toISOString().split('T')[0]);
+    if (Platform.OS === 'android') {
+      const currentDate = new Date(updateDate);
+      try {
+        const { action, year, month, day } = await DatePickerAndroid.open({
+          date: currentDate,
+        });
+        if (action === DatePickerAndroid.dateSetAction) {
+          const newDate = new Date(year, month, day);
+          setUpdateDate(newDate.toISOString().split('T')[0]);
+        }
+      } catch (err) {
+        console.log('Error opening date picker:', err);
       }
-    } catch (err) {
-      console.log('Error opening date picker:', err);
+    } else {
+      // iOS: Show modal with DatePickerIOS
+      setDatePickerValue(new Date(updateDate));
+      setShowDatePicker(true);
     }
   };
 
@@ -317,17 +325,12 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
     const { price, isDifferential, delta } = parseResult;
     
-    // For Lebensmittel with quantity tracking, open modal for quantity input
-    if (categoryInfo.id === 'lebensmittel' && product.quantityValue) {
-      setCurrentUpdateProduct({ ...product, newPrice: price, isDifferential, delta });
-      setUpdateQuantityValue(product.quantityValue?.toString() || '');
-      setUpdateQuantityUnit(product.quantityUnit || 'g');
-      setShowUpdateModal(true);
-      return;
-    }
-    
-    // For non-Lebensmittel or Lebensmittel without quantity, update directly
-    await confirmPriceUpdate(product, price, isDifferential, delta, null, null);
+    // ALWAYS open modal to allow date selection for all products
+    setCurrentUpdateProduct({ ...product, newPrice: price, isDifferential, delta });
+    setUpdateQuantityValue(product.quantityValue?.toString() || '');
+    setUpdateQuantityUnit(product.quantityUnit || 'g');
+    setUpdateDate(new Date().toISOString().split('T')[0]);
+    setShowUpdateModal(true);
   };
   
   const confirmPriceUpdate = async (product, price, isDifferential, delta, quantityValue, quantityUnit) => {
@@ -1202,6 +1205,38 @@ export default function CategoryDetailScreen({ route, navigation }) {
         </View>
       </Modal>
 
+      {/* iOS DatePicker Modal */}
+      {Platform.OS === 'ios' && (
+        <Modal
+          visible={showDatePicker}
+          animationType="slide"
+          transparent={true}
+          onRequestClose={() => setShowDatePicker(false)}
+        >
+          <View style={[styles.datePickerIOSContainer, isDark && styles.datePickerIOSContainerDark]}>
+            <View style={styles.datePickerIOSHeader}>
+              <TouchableOpacity onPress={() => setShowDatePicker(false)}>
+                <Text style={styles.datePickerIOSCancel}>Abbrechen</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                onPress={() => {
+                  setUpdateDate(datePickerValue.toISOString().split('T')[0]);
+                  setShowDatePicker(false);
+                }}
+              >
+                <Text style={styles.datePickerIOSDone}>Fertig</Text>
+              </TouchableOpacity>
+            </View>
+            <DatePickerIOS
+              date={datePickerValue}
+              onDateChange={setDatePickerValue}
+              mode="date"
+              locale="de-DE"
+            />
+          </View>
+        </Modal>
+      )}
+
       {showScanner && (
         <Modal
           visible={true}
@@ -1728,5 +1763,32 @@ const styles = StyleSheet.create({
   datePickerButtonText: {
     fontSize: 16,
     color: '#333',
+  },
+  datePickerIOSContainer: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+    justifyContent: 'flex-end',
+  },
+  datePickerIOSContainerDark: {
+    backgroundColor: '#1a1a1a',
+  },
+  datePickerIOSHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#ddd',
+  },
+  datePickerIOSCancel: {
+    fontSize: 16,
+    color: '#999',
+  },
+  datePickerIOSDone: {
+    fontSize: 16,
+    color: '#FF6B6B',
+    fontWeight: '600',
   },
 });

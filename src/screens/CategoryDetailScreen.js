@@ -898,6 +898,51 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 />
               </>
             )}
+            
+            {/* PREISHISTORIE BEARBEITEN - Wenn editingProduct */}
+            {editingProduct && editingProduct.history && editingProduct.history.length > 0 && (
+              <>
+                <Text style={[styles.label, isDark && styles.textDark, { marginTop: 20, marginBottom: 10 }]}>
+                  📊 Preishistorie ({editingProduct.history.length})
+                </Text>
+                <View style={[styles.historyContainer, isDark && styles.historyContainerDark]}>
+                  {editingProduct.history.map((entry, idx) => (
+                    <View key={idx} style={[styles.historyEntry, isDark && styles.historyEntryDark]}>
+                      <View style={styles.historyEntryContent}>
+                        <Text style={[styles.historyPrice, isDark && styles.textDark]}>
+                          €{parseFloat(entry.price).toFixed(2)}
+                        </Text>
+                        <Text style={[styles.historyDate, isDark && styles.textDark]}>
+                          {new Date(entry.date).toLocaleDateString('de-DE')}
+                        </Text>
+                      </View>
+                      <TouchableOpacity
+                        style={styles.historyDeleteButton}
+                        onPress={() => {
+                          Alert.alert(
+                            'Löschen?',
+                            `Preis €${parseFloat(entry.price).toFixed(2)} vom ${new Date(entry.date).toLocaleDateString('de-DE')} löschen?`,
+                            [
+                              { text: 'Abbrechen', style: 'cancel' },
+                              {
+                                text: 'Löschen',
+                                style: 'destructive',
+                                onPress: () => {
+                                  const newHistory = editingProduct.history.filter((_, i) => i !== idx);
+                                  setEditingProduct({ ...editingProduct, history: newHistory });
+                                }
+                              }
+                            ]
+                          );
+                        }}
+                      >
+                        <Ionicons name="trash-outline" size={18} color="#ff4444" />
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+                </View>
+              </>
+            )}
             </ScrollView>
             
             <View style={styles.modalButtons}>

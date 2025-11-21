@@ -94,3 +94,51 @@ The app includes 7 main categories: Housing, Food, Mobility, Insurance, Leisure 
 - **React Native Share**: Sharing text content.
 - **@expo/vector-icons (Ionicons)**: UI icons.
 - **RevenueCat**: In-App Subscriptions (für 1.1.0+)
+- **@react-native-community/datetimepicker**: DatePicker for iOS & Android (v8.5.0)
+
+---
+
+## WORK IN PROGRESS - DatePicker Fix (Nov 21, 2025)
+
+### Issue
+Added price update date picker modal in `CategoryDetailScreen.js`. DatePicker was implemented using `@react-native-community/datetimepicker`. 
+
+**Problem:** Error "A date or time must be specified as `value` prop" when trying to interact with components.
+
+**Root Cause:** 
+- Originally tried using `DatePickerIOS` imported from `react-native` (deprecated in SDK 54)
+- Switched to `@react-native-community/datetimepicker` but used wrong prop names and component approach
+- The package expects `value` prop (not `date`), and component is named `DateTimePicker` (not `DatePickerIOS`)
+- iOS modal handling is automatic in this package, not manual
+
+### Solution (TODO for tomorrow)
+In `src/screens/CategoryDetailScreen.js`:
+
+1. **Line 3:** Fix import
+   ```javascript
+   import DateTimePicker from '@react-native-community/datetimepicker';
+   ```
+
+2. **Lines 1231-1236:** Fix component usage (replace iOS-only modal code)
+   ```javascript
+   <DateTimePicker
+     value={datePickerValue}
+     mode="date"
+     display="spinner"
+     onChange={(event, selectedDate) => {
+       if (selectedDate) {
+         setDatePickerValue(selectedDate);
+         setUpdateDate(selectedDate.toISOString().split('T')[0]);
+       }
+     }}
+   />
+   ```
+
+3. **Remove the entire iOS-specific Modal wrapper (lines 1209-1239)** - DateTimePicker handles both platforms automatically
+
+4. **Replace with simple Android DatePicker button approach:**
+   - Keep the button that triggers `handleDatePick()`
+   - On Android: Use DatePickerAndroid.open() (already working)
+   - On iOS: Show the DateTimePicker component directly in a modal (simpler approach)
+
+**Status:** Package installed, imports need correction. Should work once prop names are fixed.

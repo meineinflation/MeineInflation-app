@@ -3,7 +3,7 @@ export default {
     name: "MeineInflation",
     slug: "meineinflation",
     owner: "stephanv",
-    version: "1.0.1",
+    version: "1.0.2",
     orientation: "portrait",
     icon: "./assets/icon.png",
     scheme: "meineinflation",

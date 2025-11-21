@@ -105,20 +105,143 @@
 
 ## Release Notes für TestFlight/AppStore
 
-### 🎯 Highlights Version 1.0.2
-
-**Neue Funktionen für bessere Kontrolle:**
-
-1. **Produkte bearbeiten** - Klick den Stift neben einem Produkt um es zu ändern
-2. **Automatische Gewichtung** - Wähle ob die App Gewichtungen automatisch verwalten soll
-3. **Shrinkflation-Tracking** - Tracke Menge und Einheit um echte Preiserhöhungen vs. kleinere Portionen zu erkennen
-4. **Historische Daten** - Gib Datum ein für alte Rechnungen und historische Preise
-
-**Technisch:**
-- OTA Updates funktionieren jetzt automatisch
-- Bessere Splashscreen Experience
-- Stabilere Datenverwaltung für alte und neue Instanzen
+### 🎯 Highlights Version 1.0.2 - Ausführliche Übersicht
 
 ---
 
-*Fragen oder Feedback? Kontakt uns auf der App oder GitHub!*
+## **1️⃣ Produkte bearbeiten - Volle Kontrolle** ✏️
+
+**Was ist neu?**
+- Neben jedem Produkt erscheint jetzt ein **Stift-Icon (Edit-Button)**
+- Ein Klick darauf öffnet ein Modal mit ALLEN Produktinformationen
+
+**Was kannst du ändern?**
+- ✏️ **Produktname** - z.B. "Bio Milch 1L" → "Bio Milch 0,5L" (falls Größe geändert)
+- 📊 **Gewichtung** - Budget-Anteil anpassen (z.B. von 2% auf 5%)
+- 📱 **Barcode** - Barcode hinzufügen oder korrigieren
+- 💾 **Änderungen speichern** - Ein Klick speichert alles
+
+**Beispiel Use-Case:**
+Du hast "Eier" mit 10% Gewichtung eingegeben, aber merkst dann dass es nur 2% sein sollte? Jetzt kannst du das direkt ändern ohne das Produkt zu löschen! 🎉
+
+---
+
+## **2️⃣ Auto-Gewichtung Toggle - Flex zwischen Auto & Manuell** 🎛️
+
+**Was ist neu?**
+- Beim "Ausgabe hinzufügen" findest du einen neuen **Toggle-Schalter**
+- **Toggle AN (Standard):** App schlägt Gewichtung automatisch vor
+- **Toggle AUS:** Du gibst die Gewichtung manuell ein
+
+**Intelligente Auto-Vorschläge basieren auf:**
+- 60+ Keyword-Muster (z.B. "Miete" → 30%, "Milch" → 3%, "Strom" → 8%)
+- Deine Ländereinstellung (AT vs DE)
+- Kategorie des Produkts
+
+**Beispiele für Auto-Gewichtung:**
+| Produkt | Auto-Gewichtung |
+|---------|-----------------|
+| "Wohnungsmiete" | 30% |
+| "Vollmilch 1L" | 3% |
+| "Stromrechnung" | 8% |
+| "KFZ Versicherung" | 5% |
+| "Kinoticket" | 1% |
+
+**Du kannst jederzeit:**
+- ✅ Die Vorschläge annehmen (Standard)
+- ✏️ Die Gewichtung manuell überschreiben
+- 🔄 Toggle AUS schalten für komplette Kontrolle
+
+---
+
+## **3️⃣ Shrinkflation-Tracking - Erkenne versteckte Preiserhöhungen** 📦
+
+**Was ist neu?**
+- Bei **Lebensmittel** und **Gesundheit** sind jetzt 2 neue Felder PFLICHT:
+  - 📏 **Menge** (z.B. 1, 0.5, 250)
+  - 📋 **Einheit** (z.B. L, kg, Stück, ml)
+
+**Warum ist das wichtig?**
+Hersteller machen oft Shrinkflation - sie senken die Produktmenge statt den Preis zu erhöhen!
+
+**Beispiel:**
+- Alte Schokolade: 1€ für 100g = 1€/100g
+- Neue Schokolade: 1€ für 85g = 1,18€/100g = **18% Preiserhöhung!!**
+
+**Ohne Menge:** App zeigt "Preis unverändert" ❌  
+**Mit Menge:** App berechnet "Preis pro Unit" und zeigt echte Inflation! ✅
+
+**So funktioniert's:**
+1. "Milch 1L" bei 1,50€ eingeben + Menge: 1, Einheit: L
+2. Später "Milch 0,75L" bei 1,50€ eingeben + Menge: 0,75, Einheit: L
+3. App rechnet automatisch: War 1,50€/L, jetzt 2€/L = **33% teurer!**
+
+---
+
+## **4️⃣ Historische Daten - Alte Rechnungen erfassen** 📅
+
+**Was ist neu?**
+- Im "Preis aktualisieren"-Dialog findest du jetzt einen **Datepicker**
+- Standardmäßig: Heute's Datum
+- **Du kannst jedes beliebige Datum eingeben**
+
+**Wann brauchst du das?**
+- 📄 **Alte Rechnungen:** "Achja, die Stromrechnung von Oktober war 150€"
+- 🏠 **Miete rückwirkend:** Februar-Miete jetzt eingeben
+- 🛒 **Supermarkt-Quittung:** "Die war glaub ich von vor 2 Wochen"
+- 💡 **Historische Preise:** Preise von 2023 nachträglich eintragen
+
+**Beispiel-Workflow:**
+1. Öffne "Strom" Kategorie
+2. Klick auf die aktuelle Stromrechnung (Aug 2025: 120€)
+3. "Preis aktualisieren" → Modal öffnet sich
+4. Datum-Picker: Wähle "Oktober 2025"
+5. Gib neuen Preis ein: 150€
+6. Speichern → App kennt jetzt ECHTE Oktober-Rechnung!
+
+---
+
+## **5️⃣ OTA Updates - App aktualisiert sich selbst** 🔄
+
+**Was ist neu?**
+- Die App **prüft automatisch auf Updates**
+- Wenn neue Version verfügbar: Silent Update im Hintergrund
+- Beim nächsten App-Start: **Neue Features sofort da**
+- Keine App Store Updates nötig!
+
+**Wie funktioniert's?**
+- App lädt "production" Channel von Expo
+- Prüfung erfolgt regelmäßig automatisch
+- Updates sind getestet + freigegeben
+- Du brauchst NICHTS zu tun ✅
+
+---
+
+## **📱 Technische Verbesserungen (hinter den Kulissen)**
+
+- ✅ Besseres Splashscreen-Design (sauberer, ohne Glitches)
+- ✅ Database-Migration für alle Nutzer (neue Felder)
+- ✅ Stabilere Synchronisation zwischen Screens
+- ✅ Schnellere Performance
+
+---
+
+## **🚀 Wie du die Features nutzt**
+
+**Erste Schritte nach Update:**
+
+1. **App öffnet sich** → Splashscreen mit neuem Design (2 Sekunden)
+2. **Dashboard:** Wie gewohnt, aber jetzt mit Edit-Icons bei Produkten
+3. **"Ausgabe hinzufügen":** Neuer Toggle für Auto-Gewichtung sichtbar
+4. **Lebensmittel/Gesundheit:** Menge + Einheit sind jetzt Pflichtfelder
+5. **Preis aktualisieren:** Neuer Datepicker im Modal
+
+**Probiere die Features:**
+- ✏️ Edit ein bestehendes Produkt (Klick Stift-Icon)
+- 🎛️ Schalte Auto-Gewichtung AUS und gib Gewichtung manuell ein
+- 📦 Aktualisiere "Milch" und gib Größe ein (1L, 0,5L, etc.)
+- 📅 Gib beim nächsten Preis-Update ein altes Datum ein
+
+---
+
+*Fragen oder Bugs? Kontakt uns direkt in TestFlight oder über die App!*

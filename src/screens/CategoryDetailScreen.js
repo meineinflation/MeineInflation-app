@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, DatePickerAndroid } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -48,6 +48,21 @@ export default function CategoryDetailScreen({ route, navigation }) {
   });
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+
+  const handleDatePick = async () => {
+    const currentDate = new Date(updateDate);
+    try {
+      const { action, year, month, day } = await DatePickerAndroid.open({
+        date: currentDate,
+      });
+      if (action === DatePickerAndroid.dateSetAction) {
+        const newDate = new Date(year, month, day);
+        setUpdateDate(newDate.toISOString().split('T')[0]);
+      }
+    } catch (err) {
+      console.log('Error opening date picker:', err);
+    }
+  };
 
   const loadData = async () => {
     try {
@@ -1131,16 +1146,19 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
               {/* FEATURE 4: Manuelles Datum */}
               <Text style={[styles.label, isDark && styles.textDark, { marginTop: 15 }]}>
-                Einkaufsdatum
+                📅 Einkaufsdatum
               </Text>
-              <TextInput
-                style={[styles.input, isDark && styles.inputDark]}
-                placeholder="YYYY-MM-DD"
-                value={updateDate}
-                onChangeText={setUpdateDate}
-              />
+              <TouchableOpacity
+                style={[styles.datePickerButton, isDark && styles.datePickerButtonDark]}
+                onPress={handleDatePick}
+              >
+                <Ionicons name="calendar-outline" size={18} color={isDark ? '#fff' : '#333'} style={{ marginRight: 8 }} />
+                <Text style={[styles.datePickerButtonText, isDark && styles.textDark]}>
+                  {new Date(updateDate).toLocaleDateString('de-DE', { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' })}
+                </Text>
+              </TouchableOpacity>
               <Text style={[styles.conversionHint, { marginTop: 4 }]}>
-                z.B. 2024-11-20 (alte Rechnungen nachtragen)
+                Wähle das Einkaufsdatum (für alte Rechnungen)
               </Text>
             </ScrollView>
             
@@ -1690,5 +1708,25 @@ const styles = StyleSheet.create({
   },
   historyDeleteButton: {
     padding: 8,
+  },
+  datePickerButton: {
+    backgroundColor: '#f9f9f9',
+    borderRadius: 8,
+    padding: 12,
+    paddingHorizontal: 15,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 6,
+    marginBottom: 10,
+  },
+  datePickerButtonDark: {
+    backgroundColor: '#2a2a2a',
+    borderColor: '#444',
+  },
+  datePickerButtonText: {
+    fontSize: 16,
+    color: '#333',
   },
 });

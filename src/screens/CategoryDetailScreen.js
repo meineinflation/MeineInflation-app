@@ -1179,24 +1179,60 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
               {/* FEATURE 4: Manuelles Datum */}
               <Text style={[styles.label, isDark && styles.textDark, { marginTop: 15 }]}>
-                📅 Einkaufsdatum
+                📅 Rechnungsdatum
               </Text>
-              <TouchableOpacity
-                style={[styles.datePickerButton, isDark && styles.datePickerButtonDark]}
-                onPress={handleDatePick}
-              >
-                <Ionicons name="calendar-outline" size={18} color={isDark ? '#fff' : '#333'} style={{ marginRight: 8 }} />
-                <Text style={[styles.datePickerButtonText, isDark && styles.textDark]} numberOfLines={1} ellipsizeMode="tail">
-                  {(() => {
-                    if (!updateDate) return 'Wähle Datum';
+              
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 8 }}>
+                <TouchableOpacity
+                  style={[styles.dateArrowButton, isDark && styles.dateArrowButtonDark]}
+                  onPress={() => {
                     const [year, month, day] = updateDate.split('-');
-                    const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-                    return date.toLocaleDateString('de-DE', { weekday: 'short', month: 'short', day: 'numeric' });
-                  })()}
-                </Text>
-              </TouchableOpacity>
+                    const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                    const newDate = new Date(currentDate);
+                    newDate.setDate(newDate.getDate() - 1);
+                    const y = newDate.getFullYear();
+                    const m = String(newDate.getMonth() + 1).padStart(2, '0');
+                    const d = String(newDate.getDate()).padStart(2, '0');
+                    setUpdateDate(`${y}-${m}-${d}`);
+                  }}
+                >
+                  <Ionicons name="chevron-back" size={20} color={isDark ? '#fff' : '#333'} />
+                </TouchableOpacity>
+                
+                <TouchableOpacity
+                  style={[styles.datePickerButton, isDark && styles.datePickerButtonDark, { flex: 1 }]}
+                  onPress={handleDatePick}
+                >
+                  <Ionicons name="calendar-outline" size={18} color={isDark ? '#fff' : '#333'} style={{ marginRight: 8 }} />
+                  <Text style={[styles.datePickerButtonText, isDark && styles.textDark]} numberOfLines={1} ellipsizeMode="tail">
+                    {(() => {
+                      if (!updateDate) return 'Wähle Datum';
+                      const [year, month, day] = updateDate.split('-');
+                      const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                      return date.toLocaleDateString('de-DE', { weekday: 'short', month: 'short', day: 'numeric' });
+                    })()}
+                  </Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity
+                  style={[styles.dateArrowButton, isDark && styles.dateArrowButtonDark]}
+                  onPress={() => {
+                    const [year, month, day] = updateDate.split('-');
+                    const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                    const newDate = new Date(currentDate);
+                    newDate.setDate(newDate.getDate() + 1);
+                    const y = newDate.getFullYear();
+                    const m = String(newDate.getMonth() + 1).padStart(2, '0');
+                    const d = String(newDate.getDate()).padStart(2, '0');
+                    setUpdateDate(`${y}-${m}-${d}`);
+                  }}
+                >
+                  <Ionicons name="chevron-forward" size={20} color={isDark ? '#fff' : '#333'} />
+                </TouchableOpacity>
+              </View>
+              
               <Text style={[styles.conversionHint, { marginTop: 4 }]}>
-                Wähle das Einkaufsdatum (für alte Rechnungen)
+                Wähle das Rechnungsdatum (für alte Rechnungen)
               </Text>
             </ScrollView>
             

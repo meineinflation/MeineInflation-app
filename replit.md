@@ -7,8 +7,19 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Konsistentes Design**: Harmonisierte Schriftgrößen und -gewichte über alle Screens (inspiriert vom Dashboard "Meine Inflation"-Stil: 26px, fontWeight '600')
 - **Clean UI**: Keine doppelten Überschriften, klare Hierarchien, wichtige Actions hervorgehoben
 
-## Recent Changes (20. November 2024)
-- **Dark Mode Switch** 🌓:
+## Recent Changes (21. November 2025)
+
+### Version 1.0.2 - Build Complete ✅ (21. November 2025)
+- **Produkt-Bearbeitung:** Edit-Icon in Produktliste hinzugefügt
+- **Auto-Gewichtung Toggle:** Switch in Add-Form, intelligente Vorschläge (60+ Patterns)
+- **Menge+Einheit Pflicht:** Validation für Lebensmittel & Gesundheit (Shrinkflation-Erkennung)
+- **Historisches Datum:** Datepicker im Preis-Update Modal für alte Rechnungen
+- **OTA Updates:** "production" Channel konfiguriert - automatische Updates funktionieren
+- **Splashscreen:** Neue saubere Design, 2-Sekunden Delay
+- **EAS Build:** Version 1.0.2 erfolgreich gebaut und zu App Store Connect hochgeladen
+- **TestFlight:** Update wird in den nächsten Minuten für Tester verfügbar sein
+
+### Previous: Dark Mode Switch 🌓:
   - Neuer manueller Dark Mode Toggle in Einstellungen (Hell | Auto | Dunkel)
   - ThemeContext verwaltet Theme-Präferenz app-weit (AsyncStorage Persistenz)
   - Überschreibt System-Einstellungen wenn gewünscht, "Auto" folgt iOS Dark Mode

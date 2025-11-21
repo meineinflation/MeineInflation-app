@@ -80,6 +80,16 @@ export default function CategoryDetailScreen({ route, navigation }) {
       } catch (err) {
         console.log('Error opening date picker:', err);
       }
+    } else {
+      // iOS: Open simple date selector - click to cycle through dates
+      const [year, month, day] = updateDate.split('-');
+      const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+      const newDate = new Date(currentDate);
+      newDate.setDate(newDate.getDate() - 1); // Go back 1 day
+      const y = newDate.getFullYear();
+      const m = String(newDate.getMonth() + 1).padStart(2, '0');
+      const d = String(newDate.getDate()).padStart(2, '0');
+      setUpdateDate(`${y}-${m}-${d}`);
     }
   };
 
@@ -1116,51 +1126,55 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 Neuer Preis: {currentUpdateProduct && formatPrice(currentUpdateProduct.newPrice, currentUpdateProduct)}
               </Text>
               
-              <Text style={[styles.label, isDark && styles.textDark]}>
-                Aktuelle Menge & Einheit
-                <Text style={styles.conversionHint}> • Für Shrinkflation-Tracking</Text>
-              </Text>
-              
-              <View style={{ flexDirection: 'row', marginTop: 8, alignItems: 'center' }}>
-                <TextInput
-                  style={[styles.input, isDark && styles.inputDark, { flex: 0.4, marginRight: 10 }]}
-                  placeholder="z.B. 500"
-                  placeholderTextColor={isDark ? '#666' : '#999'}
-                  keyboardType="decimal-pad"
-                  value={updateQuantityValue}
-                  onChangeText={setUpdateQuantityValue}
-                />
-                
-                <View style={{ flex: 0.6 }}>
-                  <Picker
-                    selectedValue={updateQuantityUnit}
-                    style={{ height: 50 }}
-                    itemStyle={{ height: 44, fontSize: 16 }}
-                    onValueChange={(value) => setUpdateQuantityUnit(value)}
-                  >
-                    {QUANTITY_UNITS.map(unit => (
-                      <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
-                    ))}
-                  </Picker>
-                </View>
-              </View>
-              
-              {currentUpdateProduct && updateQuantityValue && (
-                <Text style={[styles.pricePerUnitHint, isDark && styles.textDark]}>
-                  ≈ {(() => {
-                    try {
-                      const qty = parseFloat(updateQuantityValue.replace(',', '.'));
-                      if (!isNaN(qty) && qty > 0) {
-                        const ppu = calculatePricePerUnit(currentUpdateProduct.newPrice, qty, updateQuantityUnit);
-                        const { baseUnit } = normalizeQuantity(qty, updateQuantityUnit);
-                        return formatPricePerUnit(ppu, baseUnit);
-                      }
-                      return '--';
-                    } catch {
-                      return '--';
-                    }
-                  })()}
-                </Text>
+              {categoryInfo.id === 'lebensmittel' && (
+                <>
+                  <Text style={[styles.label, isDark && styles.textDark]}>
+                    Aktuelle Menge & Einheit
+                    <Text style={styles.conversionHint}> • Für Shrinkflation-Tracking</Text>
+                  </Text>
+                  
+                  <View style={{ flexDirection: 'row', marginTop: 8, alignItems: 'center' }}>
+                    <TextInput
+                      style={[styles.input, isDark && styles.inputDark, { flex: 0.4, marginRight: 10 }]}
+                      placeholder="z.B. 500"
+                      placeholderTextColor={isDark ? '#666' : '#999'}
+                      keyboardType="decimal-pad"
+                      value={updateQuantityValue}
+                      onChangeText={setUpdateQuantityValue}
+                    />
+                    
+                    <View style={{ flex: 0.6 }}>
+                      <Picker
+                        selectedValue={updateQuantityUnit}
+                        style={{ height: 50 }}
+                        itemStyle={{ height: 44, fontSize: 16 }}
+                        onValueChange={(value) => setUpdateQuantityUnit(value)}
+                      >
+                        {QUANTITY_UNITS.map(unit => (
+                          <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
+                        ))}
+                      </Picker>
+                    </View>
+                  </View>
+                  
+                  {currentUpdateProduct && updateQuantityValue && (
+                    <Text style={[styles.pricePerUnitHint, isDark && styles.textDark]}>
+                      ≈ {(() => {
+                        try {
+                          const qty = parseFloat(updateQuantityValue.replace(',', '.'));
+                          if (!isNaN(qty) && qty > 0) {
+                            const ppu = calculatePricePerUnit(currentUpdateProduct.newPrice, qty, updateQuantityUnit);
+                            const { baseUnit } = normalizeQuantity(qty, updateQuantityUnit);
+                            return formatPricePerUnit(ppu, baseUnit);
+                          }
+                          return '--';
+                        } catch {
+                          return '--';
+                        }
+                      })()}
+                    </Text>
+                  )}
+                </>
               )}
 
               {/* FEATURE 4: Manuelles Datum */}
@@ -1570,10 +1584,12 @@ const styles = StyleSheet.create({
   },
   modalButton: {
     flex: 1,
-    padding: 15,
+    padding: 12,
     borderRadius: 10,
     alignItems: 'center',
+    justifyContent: 'center',
     marginHorizontal: 5,
+    minHeight: 44,
   },
   cancelButton: {
     backgroundColor: '#e0e0e0',
@@ -1588,7 +1604,8 @@ const styles = StyleSheet.create({
   saveButtonText: {
     color: '#fff',
     fontWeight: 'bold',
-    fontSize: 14,
+    fontSize: 13,
+    numberOfLines: 1,
   },
   scannedPrice: {
     fontSize: 16,

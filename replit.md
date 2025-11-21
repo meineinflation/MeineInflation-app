@@ -36,7 +36,11 @@ MeineInflation is a React Native Expo app that enables users to track personal i
 ### Deployment Timeline
 - **Version 1.0.2** (Current): Kostenlos, TestFlight im Review ⏳
 - **Version 1.1.0** (Next): Premium mit In-App Purchases, **Ziel: Live im App Store** 🎯
-- **Nächster Build:** Frage ob Live-Version ready
+- **OTA Updates Strategy**: Bundle all non-build features (bug fixes, UI tweaks, API changes) into OTA releases to ship faster 🚀
+
+### Feature Roadmap (Pending)
+- SearchScreen: Full product editing with Edit button + modal (Name, Weight, Unit)
+- Barcode scan enhancement: Option to auto-update product data from barcode scan during edit
 
 ---
 

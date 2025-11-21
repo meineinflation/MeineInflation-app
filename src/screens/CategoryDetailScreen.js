@@ -1651,4 +1651,44 @@ const styles = StyleSheet.create({
     marginTop: 4,
     textAlign: 'center',
   },
+  historyContainer: {
+    backgroundColor: '#f9f9f9',
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 15,
+    borderLeftWidth: 4,
+    borderLeftColor: '#FF6B6B',
+  },
+  historyContainerDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  historyEntry: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    marginBottom: 6,
+    backgroundColor: '#fff',
+    borderRadius: 6,
+  },
+  historyEntryDark: {
+    backgroundColor: '#2a2a2a',
+  },
+  historyEntryContent: {
+    flex: 1,
+  },
+  historyPrice: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+  },
+  historyDate: {
+    fontSize: 12,
+    color: '#999',
+    marginTop: 2,
+  },
+  historyDeleteButton: {
+    padding: 8,
+  },
 });

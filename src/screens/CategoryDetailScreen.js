@@ -1231,8 +1231,22 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 </TouchableOpacity>
               </View>
               
+              <TextInput
+                style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14 }]}
+                placeholder="YYYY-MM-DD (z.B. 2024-01-15)"
+                placeholderTextColor={isDark ? '#666' : '#999'}
+                value={updateDate}
+                onChangeText={(text) => {
+                  // Accept only YYYY-MM-DD format
+                  if (text.match(/^\d{4}-\d{2}-\d{2}$/) || text === '') {
+                    setUpdateDate(text);
+                  }
+                }}
+                maxLength={10}
+              />
+              
               <Text style={[styles.conversionHint, { marginTop: 4 }]}>
-                Wähle das Rechnungsdatum (für alte Rechnungen)
+                Rechnungsdatum: Pfeile zum Wechseln oder direkt eingeben
               </Text>
             </ScrollView>
             

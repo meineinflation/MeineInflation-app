@@ -1182,71 +1182,29 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 📅 Rechnungsdatum
               </Text>
               
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 8 }}>
-                <TouchableOpacity
-                  style={[styles.dateArrowButton, isDark && styles.dateArrowButtonDark]}
-                  onPress={() => {
-                    const [year, month, day] = updateDate.split('-');
-                    const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-                    const newDate = new Date(currentDate);
-                    newDate.setDate(newDate.getDate() - 1);
-                    const y = newDate.getFullYear();
-                    const m = String(newDate.getMonth() + 1).padStart(2, '0');
-                    const d = String(newDate.getDate()).padStart(2, '0');
-                    setUpdateDate(`${y}-${m}-${d}`);
-                  }}
-                >
-                  <Ionicons name="chevron-back" size={20} color={isDark ? '#fff' : '#333'} />
-                </TouchableOpacity>
-                
-                <TouchableOpacity
-                  style={[styles.datePickerButton, isDark && styles.datePickerButtonDark, { flex: 1 }]}
-                  onPress={handleDatePick}
-                >
-                  <Ionicons name="calendar-outline" size={18} color={isDark ? '#fff' : '#333'} style={{ marginRight: 8 }} />
-                  <Text style={[styles.datePickerButtonText, isDark && styles.textDark]} numberOfLines={1} ellipsizeMode="tail">
-                    {(() => {
-                      if (!updateDate) return 'Wähle Datum';
-                      const [year, month, day] = updateDate.split('-');
-                      const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-                      return date.toLocaleDateString('de-DE', { weekday: 'short', month: 'short', day: 'numeric' });
-                    })()}
-                  </Text>
-                </TouchableOpacity>
-                
-                <TouchableOpacity
-                  style={[styles.dateArrowButton, isDark && styles.dateArrowButtonDark]}
-                  onPress={() => {
-                    const [year, month, day] = updateDate.split('-');
-                    const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-                    const newDate = new Date(currentDate);
-                    newDate.setDate(newDate.getDate() + 1);
-                    const y = newDate.getFullYear();
-                    const m = String(newDate.getMonth() + 1).padStart(2, '0');
-                    const d = String(newDate.getDate()).padStart(2, '0');
-                    setUpdateDate(`${y}-${m}-${d}`);
-                  }}
-                >
-                  <Ionicons name="chevron-forward" size={20} color={isDark ? '#fff' : '#333'} />
-                </TouchableOpacity>
-              </View>
-              
               <TextInput
                 style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14 }]}
-                placeholder="YYYY-MM-DD (z.B. 2024-01-15)"
+                placeholder="DD-MM-YYYY (z.B. 15.01.2024)"
                 placeholderTextColor={isDark ? '#666' : '#999'}
-                value={updateDate}
+                value={(() => {
+                  if (!updateDate) return '';
+                  const [year, month, day] = updateDate.split('-');
+                  return `${day}.${month}.${year}`;
+                })()}
                 onChangeText={(text) => {
-                  // Accept only YYYY-MM-DD format
-                  if (text.match(/^\d{4}-\d{2}-\d{2}$/) || text === '') {
-                    setUpdateDate(text);
+                  // Parse DD.MM.YYYY format
+                  if (text === '') {
+                    setUpdateDate('');
+                  } else if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
+                    const [day, month, year] = text.split('.');
+                    setUpdateDate(`${year}-${month}-${day}`);
                   }
                 }}
                 maxLength={10}
               />
               
               <Text style={[styles.conversionHint, { marginTop: 4 }]}>
-                Rechnungsdatum: Pfeile zum Wechseln oder direkt eingeben
+                Format: DD.MM.YYYY (z.B. 15.01.2024)
               </Text>
             </ScrollView>
             

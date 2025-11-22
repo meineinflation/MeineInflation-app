@@ -511,12 +511,9 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   modalScrollContainer: {
-    flex: 1,
-    justifyContent: 'center',
+    flexGrow: 1,
   },
   modalContent: {
     backgroundColor: '#fff',

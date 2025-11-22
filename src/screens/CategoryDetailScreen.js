@@ -661,7 +661,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               </View>
             </View>
             <Text style={[styles.productDetails, isDark && styles.textDark]}>
-              {product.subCategory ? `${ENERGY_SUBCATEGORIES.find(e => e.id === product.subCategory)?.name || product.subCategory} • ` : ''}{product.unit} • Gewichtung: {product.weight}%
+              {product.subCategory ? `${ENERGY_SUBCATEGORIES.find(e => e.id === product.subCategory)?.name || product.subCategory} • ` : ''}{product.unit && product.unit !== 'Monat' ? `${product.unit} • ` : ''}Gewichtung: {product.weight}%
             </Text>
             {bitcoinMode ? (
               <View style={styles.priceColumn}>

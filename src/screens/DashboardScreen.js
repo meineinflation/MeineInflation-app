@@ -16,6 +16,7 @@ export default function DashboardScreen({ navigation }) {
   const [country, setCountry] = useState('AT');
   const [bitcoinMode, setBitcoinMode] = useState(false);
   const [categoryData, setCategoryData] = useState([]);
+  const [settings, setSettings] = useState(null);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -31,20 +32,21 @@ export default function DashboardScreen({ navigation }) {
 
   const loadData = async () => {
     try {
-      const settings = await require('../services/database').getSettings();
-      setCountry(settings.country);
-      setBitcoinMode(settings.bitcoinStandard || false);
+      const userSettings = await require('../services/database').getSettings();
+      setSettings(userSettings);
+      setCountry(userSettings.country);
+      setBitcoinMode(userSettings.bitcoinStandard || false);
       
       const prods = await getProducts();
       setProducts(prods);
       
       // Always fetch inflation data (even without products, to show official rate)
-      const data = await getInflationData(prods, settings.country, settings.bitcoinStandard || false);
+      const data = await getInflationData(prods, userSettings.country, userSettings.bitcoinStandard || false);
       setInflationData(data);
       
       if (prods.length > 0) {
         // Filter categories based on user selection
-        const selectedCategories = settings?.selectedCategories || [];
+        const selectedCategories = userSettings?.selectedCategories || [];
         const visibleCategories = CATEGORIES.filter(cat => 
           selectedCategories.length === 0 || selectedCategories.includes(cat.id)
         );
@@ -182,7 +184,10 @@ export default function DashboardScreen({ navigation }) {
             </Text>
             
             <View style={styles.quickAddGrid}>
-              {visibleCategories.slice(0, 6).map((category) => (
+              {(settings?.selectedCategories?.length === 0 || !settings?.selectedCategories
+                ? CATEGORIES
+                : CATEGORIES.filter(cat => settings.selectedCategories.includes(cat.id))
+              ).slice(0, 6).map((category) => (
                 <TouchableOpacity
                   key={category.id}
                   style={[styles.quickAddCard, { borderColor: category.color }]}

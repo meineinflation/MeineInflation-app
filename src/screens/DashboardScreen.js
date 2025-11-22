@@ -163,17 +163,6 @@ export default function DashboardScreen({ navigation }) {
         <Text style={styles.shareButtonText}>{i18n.t('common.share')}</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity 
-        style={[styles.statsButton, isDark && styles.statsButtonDark]}
-        onPress={() => navigation.navigate('AdvancedStats')}
-      >
-        <Ionicons name="stats-chart" size={20} color="#9C27B0" />
-        <Text style={[styles.statsButtonText, isDark && styles.textDark]}>
-          Erweiterte Statistiken
-        </Text>
-        <Ionicons name="chevron-forward" size={20} color={isDark ? '#666' : '#999'} />
-      </TouchableOpacity>
-
       <View style={styles.breakdown}>
         <Text style={[styles.breakdownTitle, isDark && styles.textDark]}>
           Übersicht

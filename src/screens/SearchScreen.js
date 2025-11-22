@@ -78,7 +78,7 @@ export default function SearchScreen({ navigation }) {
     setEditName(product.name || '');
     setEditPrice(product.startPrice?.toString() || '');
     setEditWeight(product.weight?.toString() || '0');
-    setEditUnit(product.unit || '');
+    setEditUnit((product.unit && product.unit !== 'Monat') ? product.unit : '');
     setEditQuantityValue(product.quantityValue?.toString() || '');
     setShowEditModal(true);
   };

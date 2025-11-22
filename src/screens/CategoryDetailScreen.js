@@ -464,8 +464,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
     setEditingProduct(product);
     setNewProduct({
       name: product.name,
-      unit: product.unit,
-      frequency: product.frequency,
+      unit: product.unit || '',
+      frequency: product.frequency || 'monthly',
       price: product.startPrice.toString(),
       weight: product.weight.toString(),
       barcode: product.barcode || '',

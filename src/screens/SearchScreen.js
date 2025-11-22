@@ -106,7 +106,7 @@ export default function SearchScreen({ navigation }) {
         ...editingProduct,
         name: editName.trim(),
         weight,
-        unit: editUnit.trim(),
+        unit: editUnit.trim() || editingProduct.unit,
         startPrice: price,
         ...(editQuantityValue && {
           quantityValue: parseFloat(editQuantityValue.replace(',', '.')),
@@ -114,6 +114,7 @@ export default function SearchScreen({ navigation }) {
       };
       await updateProduct(updated);
       setShowEditModal(false);
+      setEditingProduct(null);
       await loadProducts();
       Alert.alert('Erfolg', `${editName} wurde aktualisiert!`);
     } catch (error) {

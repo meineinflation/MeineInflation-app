@@ -101,20 +101,15 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 
 ## Recent Updates (Nov 22, 2025)
 
-### DatePicker Fix - COMPLETED ✅ ✅
-**Problem:** No visual DatePicker for selecting invoice dates - users had to manually type DD.MM.YYYY format. DatePicker was only visible in Update Modal (Lebensmittel) but missing in Add Product Form.
-
-**Solution Implemented:**
-1. **Added DatePicker to Add Product Form** - Now available for **ALL categories** (Versicherungen, Strom, Miete etc.)
-2. Calendar button (📅 icon) next to date input field in both Add & Update forms
-3. **Android:** Native DateTimePicker dialog with display="default"
-4. **iOS:** Modal with DateTimePicker component in spinner mode + "Abbrechen"/"Fertig" buttons
-5. Date picker pre-fills with current selected date
-6. Historical data support: Users can add past invoices (e.g., Jahresrechnungen from 2-3 years ago)
-7. Removed deprecated `DatePickerAndroid` import (deprecated in React Native 0.73)
+### Rechnungsdatum Feature - COMPLETED ✅
+**Feature:** Manual invoice date input for all categories
+- Simple TextInput field for DD.MM.YYYY format
+- Available in both Add Product Form and Price Update Modal
+- Supports historical dates (e.g., past invoices from 2-3 years ago)
+- Perfect for Versicherungen, Strom-Jahresrechnungen, etc.
 
 **Files Changed:**
-- `src/screens/CategoryDetailScreen.js` - Added calendar button to Add Product Form, iOS/Android DatePicker modals, fixed date handling
+- `src/screens/CategoryDetailScreen.js` - Added manual date input to Add Product Form and Update Modal
 
 ### Share Feature - COMPLETED ✅
 **Implemented:** Social media share with 1080x1080px Instagram-optimized image

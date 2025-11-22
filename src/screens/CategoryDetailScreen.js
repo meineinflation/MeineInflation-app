@@ -875,28 +875,21 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 </Text>
               )}
             </Text>
-            <View style={styles.inputWithButton}>
-              <TextInput
-                style={[styles.input, isDark && styles.inputDark, { flex: 1 }]}
-                placeholder={
-                  categoryInfo.id === 'lebensmittel' || categoryInfo.id === 'gesundheit' ? 'z.B. 15' :
-                  newProduct.frequency === 'monthly' ? 'z.B. 50' :
-                  newProduct.frequency === 'quarterly' ? 'z.B. 150 (→ 50/Monat)' :
-                  'z.B. 600 (→ 50/Monat)'
-                }
-                placeholderTextColor={isDark ? '#666' : '#999'}
-                keyboardType="decimal-pad"
-                value={newProduct.price}
-                onChangeText={(text) => setNewProduct({ ...newProduct, price: text })}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
-              />
-              {newProduct.price.length > 0 && (
-                <TouchableOpacity onPress={() => Keyboard.dismiss()} style={styles.inputDoneButton}>
-                  <Ionicons name="checkmark-circle" size={24} color="#4CAF50" />
-                </TouchableOpacity>
-              )}
-            </View>
+            <TextInput
+              style={[styles.input, isDark && styles.inputDark]}
+              placeholder={
+                categoryInfo.id === 'lebensmittel' || categoryInfo.id === 'gesundheit' ? 'z.B. 15' :
+                newProduct.frequency === 'monthly' ? 'z.B. 50' :
+                newProduct.frequency === 'quarterly' ? 'z.B. 150 (→ 50/Monat)' :
+                'z.B. 600 (→ 50/Monat)'
+              }
+              placeholderTextColor={isDark ? '#666' : '#999'}
+              keyboardType="decimal-pad"
+              value={newProduct.price}
+              onChangeText={(text) => setNewProduct({ ...newProduct, price: text })}
+              returnKeyType="done"
+              onSubmitEditing={() => Keyboard.dismiss()}
+            />
             
             {categoryInfo.id === 'lebensmittel' && (
               <>
@@ -979,23 +972,16 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     <Ionicons name="help-circle-outline" size={20} color={isDark ? '#999' : '#666'} />
                   </TouchableOpacity>
                 </View>
-                <View style={styles.inputWithButton}>
-                  <TextInput
-                    style={[styles.input, isDark && styles.inputDark, { flex: 1 }]}
-                    placeholder="z.B. 10"
-                    placeholderTextColor={isDark ? '#666' : '#999'}
-                    keyboardType="decimal-pad"
-                    value={newProduct.weight}
-                    onChangeText={(text) => setNewProduct({ ...newProduct, weight: text })}
-                    returnKeyType="done"
-                    onSubmitEditing={() => Keyboard.dismiss()}
-                  />
-                  {newProduct.weight.length > 0 && (
-                    <TouchableOpacity onPress={() => Keyboard.dismiss()} style={styles.inputDoneButton}>
-                      <Ionicons name="checkmark-circle" size={24} color="#4CAF50" />
-                    </TouchableOpacity>
-                  )}
-                </View>
+                <TextInput
+                  style={[styles.input, isDark && styles.inputDark]}
+                  placeholder="z.B. 10"
+                  placeholderTextColor={isDark ? '#666' : '#999'}
+                  keyboardType="decimal-pad"
+                  value={newProduct.weight}
+                  onChangeText={(text) => setNewProduct({ ...newProduct, weight: text })}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                />
               </>
             )}
             
@@ -1472,16 +1458,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#2a2a2a',
     color: '#e0e0e0',
     borderColor: '#444',
-  },
-  inputWithButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    position: 'relative',
-  },
-  inputDoneButton: {
-    position: 'absolute',
-    right: 10,
-    padding: 5,
   },
   frequencyContainer: {
     flexDirection: 'row',

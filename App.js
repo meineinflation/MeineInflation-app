@@ -260,6 +260,12 @@ function AppContent() {
               <Ionicons name="wallet" size={size} color={color} />
             ),
           }}
+          listeners={({ navigation }) => ({
+            tabPress: (e) => {
+              // Reset stack to root when tab is pressed
+              navigation.navigate('Ausgaben', { screen: 'Categories' });
+            },
+          })}
         />
         <Tab.Screen 
           name="Statistics" 

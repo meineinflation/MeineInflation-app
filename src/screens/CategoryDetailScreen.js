@@ -495,6 +495,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
         unit: newProduct.unit,
         weight,
         barcode: newProduct.barcode,
+        startPrice: price,
+        ...(categoryInfo.id === 'lebensmittel' && newProduct.quantityValue && {
+          quantityValue: parseFloat(newProduct.quantityValue.replace(',', '.')),
+          quantityUnit: newProduct.quantityUnit,
+        }),
       };
       
       await updateProduct(updated);

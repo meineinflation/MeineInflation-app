@@ -15,9 +15,10 @@ export default function SearchScreen({ navigation }) {
   const [editingProduct, setEditingProduct] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editName, setEditName] = useState('');
+  const [editPrice, setEditPrice] = useState('');
   const [editWeight, setEditWeight] = useState('');
   const [editUnit, setEditUnit] = useState('');
-  const [editBarcode, setEditBarcode] = useState('');
+  const [editQuantityValue, setEditQuantityValue] = useState('');
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -72,13 +73,13 @@ export default function SearchScreen({ navigation }) {
     }
   };
 
-  // Edit Product Modal
   const handleEditProduct = (product) => {
     setEditingProduct(product);
     setEditName(product.name || '');
+    setEditPrice(product.startPrice?.toString() || '');
     setEditWeight(product.weight?.toString() || '0');
     setEditUnit(product.unit || '');
-    setEditBarcode(product.barcode || '');
+    setEditQuantityValue(product.quantityValue?.toString() || '');
     setShowEditModal(true);
   };
 
@@ -88,7 +89,13 @@ export default function SearchScreen({ navigation }) {
       return;
     }
 
-    const weight = parseFloat(editWeight);
+    const price = parseFloat(editPrice.replace(',', '.'));
+    const weight = parseFloat(editWeight.replace(',', '.'));
+    
+    if (isNaN(price) || price <= 0) {
+      Alert.alert('Fehler', 'Preis muss eine gültige Zahl sein');
+      return;
+    }
     if (isNaN(weight) || weight < 0) {
       Alert.alert('Fehler', 'Gewichtung muss eine gültige Zahl sein');
       return;
@@ -98,9 +105,12 @@ export default function SearchScreen({ navigation }) {
       const updated = {
         ...editingProduct,
         name: editName.trim(),
-        weight: weight,
+        weight,
         unit: editUnit.trim(),
-        barcode: editBarcode.trim(),
+        startPrice: price,
+        ...(editQuantityValue && {
+          quantityValue: parseFloat(editQuantityValue.replace(',', '.')),
+        }),
       };
       await updateProduct(updated);
       setShowEditModal(false);
@@ -112,7 +122,6 @@ export default function SearchScreen({ navigation }) {
     }
   };
 
-  // Filter products based on search query
   const filteredProducts = products.filter(product => {
     if (!product) return false;
     const name = (product.name || '').toLowerCase();
@@ -248,57 +257,74 @@ export default function SearchScreen({ navigation }) {
         onRequestClose={() => setShowEditModal(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
-            <Text style={[styles.modalTitle, isDark && styles.textDark]}>Artikel bearbeiten</Text>
-            
-            <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
-            <TextInput
-              style={[styles.modalInput, isDark && styles.modalInputDark]}
-              value={editName}
-              onChangeText={setEditName}
-              placeholderTextColor={isDark ? '#666' : '#999'}
-            />
-            
-            <Text style={[styles.label, isDark && styles.textDark]}>Gewichtung (%)</Text>
-            <TextInput
-              style={[styles.modalInput, isDark && styles.modalInputDark]}
-              value={editWeight}
-              onChangeText={setEditWeight}
-              keyboardType="decimal-pad"
-              placeholderTextColor={isDark ? '#666' : '#999'}
-            />
-            
-            <Text style={[styles.label, isDark && styles.textDark]}>Einheit</Text>
-            <TextInput
-              style={[styles.modalInput, isDark && styles.modalInputDark]}
-              value={editUnit}
-              onChangeText={setEditUnit}
-              placeholderTextColor={isDark ? '#666' : '#999'}
-            />
-            
-            <Text style={[styles.label, isDark && styles.textDark]}>Barcode</Text>
-            <TextInput
-              style={[styles.modalInput, isDark && styles.modalInputDark]}
-              value={editBarcode}
-              onChangeText={setEditBarcode}
-              placeholderTextColor={isDark ? '#666' : '#999'}
-            />
-            
-            <View style={styles.modalButtons}>
-              <TouchableOpacity
-                style={[styles.modalButton, styles.cancelButton]}
-                onPress={() => setShowEditModal(false)}
-              >
-                <Text style={styles.modalButtonText}>Abbrechen</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalButton, styles.saveButton]}
-                onPress={handleSaveEdit}
-              >
-                <Text style={styles.modalButtonText}>Speichern</Text>
-              </TouchableOpacity>
+          <ScrollView style={styles.modalScrollContainer}>
+            <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
+              <Text style={[styles.modalTitle, isDark && styles.textDark]}>Artikel bearbeiten</Text>
+              
+              <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
+              <TextInput
+                style={[styles.modalInput, isDark && styles.modalInputDark]}
+                value={editName}
+                onChangeText={setEditName}
+                placeholderTextColor={isDark ? '#666' : '#999'}
+              />
+              
+              <Text style={[styles.label, isDark && styles.textDark]}>Startpreis (€)</Text>
+              <TextInput
+                style={[styles.modalInput, isDark && styles.modalInputDark]}
+                value={editPrice}
+                onChangeText={setEditPrice}
+                keyboardType="decimal-pad"
+                placeholderTextColor={isDark ? '#666' : '#999'}
+              />
+              
+              <Text style={[styles.label, isDark && styles.textDark]}>Einheit</Text>
+              <TextInput
+                style={[styles.modalInput, isDark && styles.modalInputDark]}
+                value={editUnit}
+                onChangeText={setEditUnit}
+                placeholderTextColor={isDark ? '#666' : '#999'}
+              />
+              
+              <Text style={[styles.label, isDark && styles.textDark]}>Gewichtung (%)</Text>
+              <TextInput
+                style={[styles.modalInput, isDark && styles.modalInputDark]}
+                value={editWeight}
+                onChangeText={setEditWeight}
+                keyboardType="decimal-pad"
+                placeholderTextColor={isDark ? '#666' : '#999'}
+              />
+              
+              {editingProduct?.category === 'lebensmittel' && (
+                <>
+                  <Text style={[styles.label, isDark && styles.textDark]}>Menge (optional)</Text>
+                  <TextInput
+                    style={[styles.modalInput, isDark && styles.modalInputDark]}
+                    value={editQuantityValue}
+                    onChangeText={setEditQuantityValue}
+                    keyboardType="decimal-pad"
+                    placeholder="z.B. 500"
+                    placeholderTextColor={isDark ? '#666' : '#999'}
+                  />
+                </>
+              )}
+              
+              <View style={styles.modalButtons}>
+                <TouchableOpacity
+                  style={[styles.modalButton, styles.cancelButton]}
+                  onPress={() => setShowEditModal(false)}
+                >
+                  <Text style={styles.modalButtonText}>Abbrechen</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.modalButton, styles.saveButton]}
+                  onPress={handleSaveEdit}
+                >
+                  <Text style={styles.modalButtonText}>Speichern</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
+          </ScrollView>
         </View>
       </Modal>
     </>
@@ -486,12 +512,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  modalScrollContainer: {
+    flex: 1,
+    justifyContent: 'center',
+  },
   modalContent: {
     backgroundColor: '#fff',
     borderRadius: 16,
     padding: 20,
-    width: '85%',
-    maxWidth: 400,
+    marginHorizontal: '7.5%',
+    marginVertical: 50,
   },
   modalContentDark: {
     backgroundColor: '#2a2a2a',

@@ -256,9 +256,9 @@ export default function SearchScreen({ navigation }) {
         animationType="fade"
         onRequestClose={() => setShowEditModal(false)}
       >
-        <TouchableWithoutFeedback onPress={() => { Keyboard.dismiss(); }}>
+        <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
           <View style={styles.modalOverlay}>
-            <ScrollView style={styles.modalScrollContainer} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+            <ScrollView style={styles.modalScrollContainer} contentContainerStyle={{ flexGrow: 1 }}>
               <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
                 <Text style={[styles.modalTitle, isDark && styles.textDark]}>Artikel bearbeiten</Text>
                 

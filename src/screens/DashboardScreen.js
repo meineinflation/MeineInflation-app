@@ -168,9 +168,37 @@ export default function DashboardScreen({ navigation }) {
           Übersicht
         </Text>
         {categoryData.length === 0 ? (
-          <Text style={[styles.noProducts, isDark && styles.textDark]}>
-            {i18n.t('dashboard.noProducts')}
-          </Text>
+          <View style={styles.emptyState}>
+            <View style={styles.emptyIllustration}>
+              <Ionicons name="receipt-outline" size={60} color="#FF6B6B" />
+              <Ionicons name="cart-outline" size={50} color="#4CAF50" style={styles.emptyIcon2} />
+              <Ionicons name="wallet-outline" size={55} color="#2196F3" style={styles.emptyIcon3} />
+            </View>
+            <Text style={[styles.emptyTitle, isDark && styles.textDark]}>
+              Trage erste Ausgaben ein!
+            </Text>
+            <Text style={[styles.emptySubtitle, isDark && styles.textDarkMuted]}>
+              Wähle eine Kategorie unten oder tippe{'\n'}direkt in die Suche im Ausgaben-Tab
+            </Text>
+            
+            <View style={styles.quickAddGrid}>
+              {visibleCategories.slice(0, 6).map((category) => (
+                <TouchableOpacity
+                  key={category.id}
+                  style={[styles.quickAddCard, { borderColor: category.color }]}
+                  onPress={() => navigation.navigate('Ausgaben', {
+                    screen: 'CategoryDetail',
+                    params: { category }
+                  })}
+                >
+                  <Ionicons name={category.iconName} size={32} color={category.color} />
+                  <Text style={[styles.quickAddLabel, isDark && styles.textDark]}>
+                    {category.name}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
         ) : (
           <>
             <View style={styles.pieContainer}>
@@ -400,5 +428,71 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     fontWeight: 'bold',
+  },
+  emptyState: {
+    alignItems: 'center',
+    paddingVertical: 30,
+  },
+  emptyIllustration: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 25,
+    height: 80,
+  },
+  emptyIcon2: {
+    position: 'absolute',
+    left: 70,
+    top: 15,
+  },
+  emptyIcon3: {
+    position: 'absolute',
+    right: 70,
+    top: 5,
+  },
+  emptyTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  emptySubtitle: {
+    fontSize: 14,
+    color: '#666',
+    textAlign: 'center',
+    marginBottom: 30,
+    lineHeight: 20,
+    paddingHorizontal: 20,
+  },
+  quickAddGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 15,
+    paddingHorizontal: 10,
+  },
+  quickAddCard: {
+    width: 100,
+    height: 100,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 10,
+  },
+  quickAddLabel: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#333',
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  textDark: {
+    color: '#e0e0e0',
+  },
+  textDarkMuted: {
+    color: '#999',
   },
 });

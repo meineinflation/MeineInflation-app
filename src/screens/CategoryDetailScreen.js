@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, DatePickerAndroid } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, DatePickerAndroid, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
@@ -714,7 +714,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
       </View>
 
       <Modal visible={showAddForm} animationType="slide" transparent={true}>
-        <View style={styles.modalContainer}>
+        <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
+          <View style={styles.modalContainer} pointerEvents="box-only">
           <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
             <Text style={[styles.modalTitle, isDark && styles.textDark]}>{editingProduct ? 'Ausgabe bearbeiten' : 'Neue Ausgabe'}</Text>
             
@@ -1015,7 +1016,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </TouchableWithoutFeedback>
       </Modal>
 
       <Modal visible={showAssignModal} animationType="slide" transparent={true}>

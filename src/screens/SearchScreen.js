@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, useColorScheme, Alert, Modal } from 'react-native';
+import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, useColorScheme, Alert, Modal, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getProducts, updateProduct } from '../services/database';
@@ -256,76 +256,78 @@ export default function SearchScreen({ navigation }) {
         animationType="fade"
         onRequestClose={() => setShowEditModal(false)}
       >
-        <View style={styles.modalOverlay}>
-          <ScrollView style={styles.modalScrollContainer}>
-            <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
-              <Text style={[styles.modalTitle, isDark && styles.textDark]}>Artikel bearbeiten</Text>
-              
-              <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
-              <TextInput
-                style={[styles.modalInput, isDark && styles.modalInputDark]}
-                value={editName}
-                onChangeText={setEditName}
-                placeholderTextColor={isDark ? '#666' : '#999'}
-              />
-              
-              <Text style={[styles.label, isDark && styles.textDark]}>Startpreis (€)</Text>
-              <TextInput
-                style={[styles.modalInput, isDark && styles.modalInputDark]}
-                value={editPrice}
-                onChangeText={setEditPrice}
-                keyboardType="decimal-pad"
-                placeholderTextColor={isDark ? '#666' : '#999'}
-              />
-              
-              <Text style={[styles.label, isDark && styles.textDark]}>Einheit</Text>
-              <TextInput
-                style={[styles.modalInput, isDark && styles.modalInputDark]}
-                value={editUnit}
-                onChangeText={setEditUnit}
-                placeholderTextColor={isDark ? '#666' : '#999'}
-              />
-              
-              <Text style={[styles.label, isDark && styles.textDark]}>Gewichtung (%)</Text>
-              <TextInput
-                style={[styles.modalInput, isDark && styles.modalInputDark]}
-                value={editWeight}
-                onChangeText={setEditWeight}
-                keyboardType="decimal-pad"
-                placeholderTextColor={isDark ? '#666' : '#999'}
-              />
-              
-              {editingProduct?.category === 'lebensmittel' && (
-                <>
-                  <Text style={[styles.label, isDark && styles.textDark]}>Menge (optional)</Text>
-                  <TextInput
-                    style={[styles.modalInput, isDark && styles.modalInputDark]}
-                    value={editQuantityValue}
-                    onChangeText={setEditQuantityValue}
-                    keyboardType="decimal-pad"
-                    placeholder="z.B. 500"
-                    placeholderTextColor={isDark ? '#666' : '#999'}
-                  />
-                </>
-              )}
-              
-              <View style={styles.modalButtons}>
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.cancelButton]}
-                  onPress={() => setShowEditModal(false)}
-                >
-                  <Text style={styles.modalButtonText}>Abbrechen</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.saveButton]}
-                  onPress={handleSaveEdit}
-                >
-                  <Text style={styles.modalButtonText}>Speichern</Text>
-                </TouchableOpacity>
+        <TouchableWithoutFeedback onPress={() => { Keyboard.dismiss(); }}>
+          <View style={styles.modalOverlay}>
+            <ScrollView style={styles.modalScrollContainer} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+              <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
+                <Text style={[styles.modalTitle, isDark && styles.textDark]}>Artikel bearbeiten</Text>
+                
+                <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
+                <TextInput
+                  style={[styles.modalInput, isDark && styles.modalInputDark]}
+                  value={editName}
+                  onChangeText={setEditName}
+                  placeholderTextColor={isDark ? '#666' : '#999'}
+                />
+                
+                <Text style={[styles.label, isDark && styles.textDark]}>Startpreis (€)</Text>
+                <TextInput
+                  style={[styles.modalInput, isDark && styles.modalInputDark]}
+                  value={editPrice}
+                  onChangeText={setEditPrice}
+                  keyboardType="decimal-pad"
+                  placeholderTextColor={isDark ? '#666' : '#999'}
+                />
+                
+                <Text style={[styles.label, isDark && styles.textDark]}>Einheit</Text>
+                <TextInput
+                  style={[styles.modalInput, isDark && styles.modalInputDark]}
+                  value={editUnit}
+                  onChangeText={setEditUnit}
+                  placeholderTextColor={isDark ? '#666' : '#999'}
+                />
+                
+                <Text style={[styles.label, isDark && styles.textDark]}>Gewichtung (%)</Text>
+                <TextInput
+                  style={[styles.modalInput, isDark && styles.modalInputDark]}
+                  value={editWeight}
+                  onChangeText={setEditWeight}
+                  keyboardType="decimal-pad"
+                  placeholderTextColor={isDark ? '#666' : '#999'}
+                />
+                
+                {editingProduct?.category === 'lebensmittel' && (
+                  <>
+                    <Text style={[styles.label, isDark && styles.textDark]}>Menge (optional)</Text>
+                    <TextInput
+                      style={[styles.modalInput, isDark && styles.modalInputDark]}
+                      value={editQuantityValue}
+                      onChangeText={setEditQuantityValue}
+                      keyboardType="decimal-pad"
+                      placeholder="z.B. 500"
+                      placeholderTextColor={isDark ? '#666' : '#999'}
+                    />
+                  </>
+                )}
+                
+                <View style={styles.modalButtons}>
+                  <TouchableOpacity
+                    style={[styles.modalButton, styles.cancelButton]}
+                    onPress={() => setShowEditModal(false)}
+                  >
+                    <Text style={styles.modalButtonText}>Abbrechen</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.modalButton, styles.saveButton]}
+                    onPress={handleSaveEdit}
+                  >
+                    <Text style={styles.modalButtonText}>Speichern</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-            </View>
-          </ScrollView>
-        </View>
+            </ScrollView>
+          </View>
+        </TouchableWithoutFeedback>
       </Modal>
     </>
   );

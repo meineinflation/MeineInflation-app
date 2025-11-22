@@ -712,6 +712,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   keyboardType="decimal-pad"
                   value={priceInputs[product.id] || ''}
                   onChangeText={(text) => setPriceInputs({ ...priceInputs, [product.id]: text })}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
                 />
                 <TouchableOpacity
                   style={styles.confirmButton}
@@ -747,6 +749,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
               placeholderTextColor={isDark ? '#666' : '#999'}
               value={newProduct.name}
               onChangeText={(text) => setNewProduct({ ...newProduct, name: text })}
+              returnKeyType="done"
+              onSubmitEditing={() => Keyboard.dismiss()}
             />
             
             {categoryInfo.id === 'energie' && (
@@ -869,6 +873,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
               keyboardType="decimal-pad"
               value={newProduct.price}
               onChangeText={(text) => setNewProduct({ ...newProduct, price: text })}
+              returnKeyType="done"
+              onSubmitEditing={() => Keyboard.dismiss()}
             />
             
             {categoryInfo.id === 'lebensmittel' && (
@@ -886,6 +892,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     keyboardType="decimal-pad"
                     value={newProduct.quantityValue}
                     onChangeText={(text) => setNewProduct({ ...newProduct, quantityValue: text })}
+                    returnKeyType="done"
+                    onSubmitEditing={() => Keyboard.dismiss()}
                   />
                   
                   <View style={{ flex: 0.6 }}>
@@ -957,6 +965,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   keyboardType="decimal-pad"
                   value={newProduct.weight}
                   onChangeText={(text) => setNewProduct({ ...newProduct, weight: text })}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
                 />
               </>
             )}
@@ -1159,6 +1169,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
                       keyboardType="decimal-pad"
                       value={updateQuantityValue}
                       onChangeText={setUpdateQuantityValue}
+                      returnKeyType="done"
+                      onSubmitEditing={() => Keyboard.dismiss()}
                     />
                     
                     <View style={{ flex: 0.6 }}>
@@ -1219,6 +1231,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   }
                 }}
                 maxLength={10}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
               />
               
               <Text style={[styles.conversionHint, { marginTop: 4 }]}>

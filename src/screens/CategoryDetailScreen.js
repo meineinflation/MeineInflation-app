@@ -1397,7 +1397,7 @@ const styles = StyleSheet.create({
   },
   productDetails: {
     fontSize: 14,
-    color: '#666',
+    color: '#555',
     marginBottom: 10,
   },
   priceRow: {
@@ -1420,10 +1420,14 @@ const styles = StyleSheet.create({
     padding: 12,
     fontSize: 16,
     marginTop: 5,
+    color: '#000',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
   },
   inputDark: {
     backgroundColor: '#2a2a2a',
     color: '#e0e0e0',
+    borderColor: '#444',
   },
   frequencyContainer: {
     flexDirection: 'row',
@@ -1598,7 +1602,7 @@ const styles = StyleSheet.create({
   },
   conversionHint: {
     fontSize: 12,
-    color: '#999',
+    color: '#666',
     fontWeight: '400',
   },
   modalButtons: {
@@ -1732,7 +1736,7 @@ const styles = StyleSheet.create({
   },
   fieldHint: {
     fontSize: 11,
-    color: '#999',
+    color: '#666',
     marginTop: 4,
     textAlign: 'center',
   },

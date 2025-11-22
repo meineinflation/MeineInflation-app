@@ -33,7 +33,7 @@ export interface PriceHistory {
 
 export type QuantityUnit = 'g' | 'kg' | 'ml' | 'l' | 'Stk';
 
-export type Category = 'wohnen' | 'lebensmittel' | 'mobilitaet' | 'versicherungen' | 'freizeit' | 'gesundheit' | 'sonstiges' | 'energie';
+export type Category = 'wohnen' | 'lebensmittel' | 'mobilitaet' | 'versicherungen' | 'freizeit' | 'gesundheit' | 'kinder' | 'sonstiges' | 'energie';
 
 export type EnergySubCategory = 'strom' | 'gas' | 'netzgebuehren';
 
@@ -72,6 +72,7 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: 'versicherungen', name: 'Versicherungen', iconName: 'shield-checkmark', color: '#9C27B0' },
   { id: 'freizeit', name: 'Freizeit & Bildung', iconName: 'game-controller', color: '#FF9800' },
   { id: 'gesundheit', name: 'Gesundheit', iconName: 'medkit', color: '#E91E63' },
+  { id: 'kinder', name: 'Kinder', iconName: 'happy', color: '#00BCD4' },
   { id: 'sonstiges', name: 'Sonstiges', iconName: 'cube', color: '#607D8B' },
 ];
 
@@ -84,6 +85,7 @@ export const CATEGORY_DEFAULT_WEIGHTS: Record<Category, number> = {
   versicherungen: 2,  // Durchschnitt für einzelne Versicherung
   freizeit: 2,        // Durchschnitt für einzelne Freizeit-Ausgabe
   gesundheit: 2,      // Durchschnitt für einzelne Gesundheits-Ausgabe
+  kinder: 3,          // Durchschnitt für einzelne Kinder-Ausgabe (z.B. Kindergarten, Windeln)
   sonstiges: 2,       // Durchschnitt für einzelne Sonstige-Ausgabe
 };
 
@@ -139,6 +141,14 @@ export const PRODUCT_WEIGHT_SUGGESTIONS: Record<string, number> = {
   'medikamente': 1,
   'arzt': 2,
   
+  // Kinder
+  'kindergarten': 8,
+  'windeln': 3,
+  'babynahrung': 3,
+  'kinderbetreuung': 8,
+  'spielzeug': 2,
+  'kinderkleidung': 3,
+  
   // Sonstiges
   'internet': 2,
   'telefon': 2,
@@ -178,6 +188,10 @@ export const DEFAULT_PRODUCTS_AT: Omit<Product, 'id' | 'currentPrice' | 'history
   { name: 'Zusatzversicherung', category: 'gesundheit', unit: 'Monat', frequency: 'monthly', startPrice: 50, weight: 3 },
   { name: 'Medikamente', category: 'gesundheit', unit: 'Monat', frequency: 'monthly', startPrice: 20, weight: 1 },
   
+  // Kinder
+  { name: 'Kindergarten', category: 'kinder', unit: 'Monat', frequency: 'monthly', startPrice: 300, weight: 8 },
+  { name: 'Windeln', category: 'kinder', unit: 'Monat', frequency: 'monthly', startPrice: 60, weight: 3 },
+  
   // Sonstiges
   { name: 'Telefon/Internet', category: 'sonstiges', unit: 'Monat', frequency: 'monthly', startPrice: 40, weight: 2 },
   { name: 'Kleidung', category: 'sonstiges', unit: 'Monat', frequency: 'monthly', startPrice: 60, weight: 3 },
@@ -215,6 +229,10 @@ export const DEFAULT_PRODUCTS_DE: Omit<Product, 'id' | 'currentPrice' | 'history
   // Gesundheit
   { name: 'Zusatzversicherung', category: 'gesundheit', unit: 'Monat', frequency: 'monthly', startPrice: 45, weight: 3 },
   { name: 'Medikamente', category: 'gesundheit', unit: 'Monat', frequency: 'monthly', startPrice: 18, weight: 1 },
+  
+  // Kinder
+  { name: 'Kindergarten', category: 'kinder', unit: 'Monat', frequency: 'monthly', startPrice: 280, weight: 8 },
+  { name: 'Windeln', category: 'kinder', unit: 'Monat', frequency: 'monthly', startPrice: 55, weight: 3 },
   
   // Sonstiges
   { name: 'Telefon/Internet', category: 'sonstiges', unit: 'Monat', frequency: 'monthly', startPrice: 35, weight: 2 },

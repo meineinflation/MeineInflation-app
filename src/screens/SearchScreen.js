@@ -106,7 +106,7 @@ export default function SearchScreen({ navigation }) {
         ...editingProduct,
         name: editName.trim(),
         weight,
-        unit: editUnit.trim() || editingProduct.unit,
+        unit: editUnit.trim(),
         startPrice: price,
         ...(editQuantityValue && {
           quantityValue: parseFloat(editQuantityValue.replace(',', '.')),

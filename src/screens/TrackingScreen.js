@@ -175,9 +175,14 @@ export default function TrackingScreen({ navigation, route }) {
           onSubmitEditing={() => Keyboard.dismiss()}
         />
         {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchQuery('')} style={styles.clearButton}>
-            <Ionicons name="close-circle" size={20} color={isDark ? '#999' : '#666'} />
-          </TouchableOpacity>
+          <>
+            <TouchableOpacity onPress={() => Keyboard.dismiss()} style={styles.doneButton}>
+              <Ionicons name="checkmark-circle" size={22} color="#4CAF50" />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setSearchQuery('')} style={styles.clearButton}>
+              <Ionicons name="close-circle" size={20} color={isDark ? '#999' : '#666'} />
+            </TouchableOpacity>
+          </>
         )}
       </View>
 
@@ -301,6 +306,10 @@ const styles = StyleSheet.create({
   },
   searchInputDark: {
     color: '#e0e0e0',
+  },
+  doneButton: {
+    padding: 5,
+    marginRight: 8,
   },
   clearButton: {
     padding: 5,

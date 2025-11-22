@@ -34,8 +34,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [updateQuantityValue, setUpdateQuantityValue] = useState('');
   const [updateQuantityUnit, setUpdateQuantityUnit] = useState('g');
   const [updateDate, setUpdateDate] = useState(new Date().toISOString().split('T')[0]);
+  const [addDate, setAddDate] = useState(new Date().toISOString().split('T')[0]);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showAddDatePicker, setShowAddDatePicker] = useState(false);
   const [datePickerValue, setDatePickerValue] = useState(new Date());
+  const [addDatePickerValue, setAddDatePickerValue] = useState(new Date());
   const [editingProduct, setEditingProduct] = useState(null);
   const [autoWeight, setAutoWeight] = useState(true);
   const [newProduct, setNewProduct] = useState({
@@ -67,6 +70,14 @@ export default function CategoryDetailScreen({ route, navigation }) {
     const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
     setDatePickerValue(currentDate);
     setShowDatePicker(true);
+  };
+
+  const handleAddDatePick = () => {
+    // Parse current addDate and set addDatePickerValue
+    const [year, month, day] = addDate.split('-');
+    const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+    setAddDatePickerValue(currentDate);
+    setShowAddDatePicker(true);
   };
 
   const loadData = async () => {
@@ -281,7 +292,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
     const historyEntry = { 
       price: monthlyPrice, 
-      date: new Date().toISOString(),
+      date: `${addDate}T00:00:00.000Z`,
       ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
     };
 
@@ -316,6 +327,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
         quantityValue: '',
         quantityUnit: 'g',
       });
+      setAddDate(new Date().toISOString().split('T')[0]);
       setShowAddForm(false);
       await loadData();
     } catch (error) {
@@ -961,6 +973,47 @@ export default function CategoryDetailScreen({ route, navigation }) {
               </>
             )}
             
+            {/* FEATURE: Rechnungsdatum */}
+            <Text style={[styles.label, isDark && styles.textDark, { marginTop: 15 }]}>
+              📅 Rechnungsdatum
+            </Text>
+            
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <TextInput
+                style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14, flex: 1 }]}
+                placeholder="DD.MM.YYYY (z.B. 15.01.2024)"
+                placeholderTextColor={isDark ? '#666' : '#999'}
+                value={(() => {
+                  if (!addDate) return '';
+                  const [year, month, day] = addDate.split('-');
+                  return `${day}.${month}.${year}`;
+                })()}
+                onChangeText={(text) => {
+                  // Parse DD.MM.YYYY format
+                  if (text === '') {
+                    setAddDate('');
+                  } else if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
+                    const [day, month, year] = text.split('.');
+                    setAddDate(`${year}-${month}-${day}`);
+                  }
+                }}
+                maxLength={10}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+              />
+              
+              <TouchableOpacity
+                style={[styles.datePickerButton, isDark && styles.datePickerButtonDark, { marginTop: 8 }]}
+                onPress={handleAddDatePick}
+              >
+                <Ionicons name="calendar-outline" size={20} color={isDark ? '#fff' : '#333'} />
+              </TouchableOpacity>
+            </View>
+            
+            <Text style={[styles.conversionHint, { marginTop: 4 }]}>
+              Trage das Rechnungsdatum ein - auch vergangene Daten möglich (z.B. für Jahresabrechnungen).
+            </Text>
+            
             {/* PREISHISTORIE BEARBEITEN - Wenn editingProduct */}
             {editingProduct && editingProduct.history && editingProduct.history.length > 0 && (
               <>
@@ -1014,6 +1067,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   setShowAddForm(false);
                   setEditingProduct(null);
                   setAutoWeight(true);
+                  setAddDate(new Date().toISOString().split('T')[0]);
                 }}
               >
                 <Text style={styles.cancelButtonText}>Abbrechen</Text>
@@ -1340,6 +1394,73 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
                 const day = String(selectedDate.getDate()).padStart(2, '0');
                 setUpdateDate(`${year}-${month}-${day}`);
+              }
+            }}
+          />
+        )
+      )}
+
+      {/* Add Product Date Picker Modal (iOS) / Native Dialog (Android) */}
+      {showAddDatePicker && (
+        Platform.OS === 'ios' ? (
+          <Modal
+            visible={true}
+            transparent={true}
+            animationType="fade"
+            onRequestClose={() => setShowAddDatePicker(false)}
+          >
+            <TouchableWithoutFeedback onPress={() => setShowAddDatePicker(false)}>
+              <View style={styles.modalOverlay}>
+                <TouchableWithoutFeedback>
+                  <View style={[styles.datePickerIOSContainer, isDark && styles.datePickerIOSContainerDark]}>
+                    <View style={styles.datePickerIOSHeader}>
+                      <TouchableOpacity
+                        onPress={() => setShowAddDatePicker(false)}
+                        style={styles.datePickerIOSCancel}
+                      >
+                        <Text style={{ color: '#666', fontSize: 16 }}>Abbrechen</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          const year = addDatePickerValue.getFullYear();
+                          const month = String(addDatePickerValue.getMonth() + 1).padStart(2, '0');
+                          const day = String(addDatePickerValue.getDate()).padStart(2, '0');
+                          setAddDate(`${year}-${month}-${day}`);
+                          setShowAddDatePicker(false);
+                        }}
+                        style={styles.datePickerIOSDone}
+                      >
+                        <Text style={{ color: '#007AFF', fontSize: 16, fontWeight: '600' }}>Fertig</Text>
+                      </TouchableOpacity>
+                    </View>
+                    <DateTimePicker
+                      value={addDatePickerValue}
+                      mode="date"
+                      display="spinner"
+                      onChange={(event, selectedDate) => {
+                        if (selectedDate) {
+                          setAddDatePickerValue(selectedDate);
+                        }
+                      }}
+                      textColor={isDark ? '#fff' : '#000'}
+                    />
+                  </View>
+                </TouchableWithoutFeedback>
+              </View>
+            </TouchableWithoutFeedback>
+          </Modal>
+        ) : (
+          <DateTimePicker
+            value={addDatePickerValue}
+            mode="date"
+            display="default"
+            onChange={(event, selectedDate) => {
+              setShowAddDatePicker(false);
+              if (event.type === 'set' && selectedDate) {
+                const year = selectedDate.getFullYear();
+                const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                const day = String(selectedDate.getDate()).padStart(2, '0');
+                setAddDate(`${year}-${month}-${day}`);
               }
             }}
           />

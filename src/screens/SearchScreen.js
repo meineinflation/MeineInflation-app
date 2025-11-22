@@ -158,7 +158,7 @@ export default function SearchScreen({ navigation }) {
                     {categoryInfo.name}
                   </Text>
                   <Text style={[styles.productDetails, isDark && styles.textDark]}>
-                    {product.unit || 'N/A'} • Gewichtung: {product.weight || 0}%
+                    {product.unit && product.unit !== 'Monat' ? `${product.unit} • ` : ''}Gewichtung: {product.weight || 0}%
                   </Text>
                   <View style={styles.priceRow}>
                     <Text style={[styles.priceLabel, isDark && styles.textDark]}>

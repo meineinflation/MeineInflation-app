@@ -47,10 +47,10 @@ MeineInflation is a React Native Expo app that enables users to track personal i
 
 ## Deployment & Publishing Status
 
-### Current Build: 1.0.2 (TestFlight - In Review)
+### Current Build: 1.0.2 (TestFlight - APPROVED! ✅)
 - ✅ iOS: EAS Build erfolgreich, zu App Store Connect hochgeladen
-- ⏳ Apple: Externe TestFlight Bewertung PENDING (warten auf Feedback)
-- 🔄 Tester: Noch nicht verfügbar (warten auf Apple Genehmigung)
+- ✅ Apple: Externe TestFlight Bewertung APPROVED!
+- 🎉 Tester: Können jetzt einfach hinzugefügt werden!
 - 📌 OTA Updates: "production" Channel konfiguriert (automatische Updates funktionieren)
 
 ### Next Build: 1.1.0 (Target: Live App Store)

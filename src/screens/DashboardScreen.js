@@ -1,13 +1,16 @@
-import { useState, useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, RefreshControl, Share, Dimensions } from 'react-native';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, RefreshControl, Share, Dimensions, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { Pie, PolarChart } from 'victory-native';
+import { captureRef } from 'react-native-view-shot';
+import * as Sharing from 'expo-sharing';
 import { getProducts } from '../services/database';
 import { getInflationData, getInflationColor } from '../services/inflation';
 import { onProductsRefresh } from '../services/eventBus';
 import { CATEGORIES } from '../types';
 import i18n from '../utils/i18n';
+import ShareCard from '../components/ShareCard';
 
 export default function DashboardScreen({ navigation }) {
   const [products, setProducts] = useState([]);
@@ -19,6 +22,7 @@ export default function DashboardScreen({ navigation }) {
   const [settings, setSettings] = useState(null);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const shareCardRef = useRef();
 
   // Helper to format rate with explicit sign
   const formatRate = (rate) => {
@@ -94,20 +98,31 @@ export default function DashboardScreen({ navigation }) {
   const handleShare = async () => {
     if (!inflationData) return;
     
-    const countryLabel = country === 'AT' ? 'AT' : 'DE';
-    const shareText = `Meine persönliche Inflationsrate: ${formatRate(inflationData.personalRate)}%\nOffizielle ${countryLabel}-Rate: ${formatRate(inflationData.officialRate)}%\n\nTracke deine Inflation mit MeineInflation!`;
-    
     try {
-      await Share.share({
-        message: shareText,
+      // Capture the share card as an image
+      const uri = await captureRef(shareCardRef, {
+        format: 'png',
+        quality: 1,
       });
+      
+      // Share the image
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(uri, {
+          mimeType: 'image/png',
+          dialogTitle: 'Meine Inflation teilen',
+        });
+      } else {
+        Alert.alert('Fehler', 'Teilen ist auf diesem Gerät nicht verfügbar');
+      }
     } catch (error) {
       console.error('Error sharing:', error);
+      Alert.alert('Fehler', 'Bild konnte nicht geteilt werden');
     }
   };
 
 
   return (
+    <>
     <ScrollView 
       style={[styles.container, isDark && styles.containerDark]}
       refreshControl={
@@ -222,6 +237,21 @@ export default function DashboardScreen({ navigation }) {
         </View>
       )}
     </ScrollView>
+    
+    {/* Hidden ShareCard for capturing and sharing */}
+    {inflationData && (
+      <View style={{ position: 'absolute', left: -10000, top: 0 }}>
+        <View ref={shareCardRef} collapsable={false}>
+          <ShareCard
+            personalRate={inflationData.personalRate}
+            officialRate={inflationData.officialRate}
+            country={country}
+            chartData={null}
+          />
+        </View>
+      </View>
+    )}
+  </>
   );
 }
 

@@ -714,9 +714,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
       </View>
 
       <Modal visible={showAddForm} animationType="slide" transparent={true}>
-        <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
-          <View style={styles.modalContainer} pointerEvents="box-only">
-            <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
+        <View style={styles.modalContainer}>
+          <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
             <Text style={[styles.modalTitle, isDark && styles.textDark]}>{editingProduct ? 'Ausgabe bearbeiten' : 'Neue Ausgabe'}</Text>
             
             <ScrollView style={styles.modalScrollView} showsVerticalScrollIndicator={false}>
@@ -996,28 +995,27 @@ export default function CategoryDetailScreen({ route, navigation }) {
             )}
             </ScrollView>
             
-              <View style={styles.modalButtons}>
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.cancelButton]}
-                  onPress={() => {
-                    setShowAddForm(false);
-                    setEditingProduct(null);
-                    setAutoWeight(true);
-                  }}
-                >
-                  <Text style={styles.cancelButtonText}>Abbrechen</Text>
-                </TouchableOpacity>
-                
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.saveButton, { backgroundColor: categoryInfo.color }]}
-                  onPress={editingProduct ? handleSaveEditProduct : handleAddProduct}
-                >
-                  <Text style={styles.saveButtonText}>{editingProduct ? 'Speichern' : 'Hinzufügen'}</Text>
-                </TouchableOpacity>
-              </View>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.cancelButton]}
+                onPress={() => {
+                  setShowAddForm(false);
+                  setEditingProduct(null);
+                  setAutoWeight(true);
+                }}
+              >
+                <Text style={styles.cancelButtonText}>Abbrechen</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={[styles.modalButton, styles.saveButton, { backgroundColor: categoryInfo.color }]}
+                onPress={editingProduct ? handleSaveEditProduct : handleAddProduct}
+              >
+                <Text style={styles.saveButtonText}>{editingProduct ? 'Speichern' : 'Hinzufügen'}</Text>
+              </TouchableOpacity>
             </View>
           </View>
-        </TouchableWithoutFeedback>
+        </View>
       </Modal>
 
       <Modal visible={showAssignModal} animationType="slide" transparent={true}>

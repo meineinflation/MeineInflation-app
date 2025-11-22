@@ -15,7 +15,7 @@ import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
 import { calculatePricePerUnit, formatPricePerUnit, normalizeQuantity, QUANTITY_UNITS, detectShrinkflation } from '../utils/pricePerUnit';
 
 export default function CategoryDetailScreen({ route, navigation }) {
-  const { category } = route.params;
+  const { category, editProductId } = route.params;
   const categoryInfo = CATEGORIES.find(c => c.id === category.id) || category;
   
   const [products, setProducts] = useState([]);
@@ -125,6 +125,16 @@ export default function CategoryDetailScreen({ route, navigation }) {
       loadData();
     }, [categoryInfo.id])
   );
+
+  // Auto-open edit modal when navigating from SearchScreen
+  useEffect(() => {
+    if (editProductId && products.length > 0) {
+      const productToEdit = products.find(p => p.id === editProductId);
+      if (productToEdit) {
+        handleEditProduct(productToEdit);
+      }
+    }
+  }, [editProductId, products]);
 
   // Listen for product refresh events (e.g., after CSV import)
   useEffect(() => {

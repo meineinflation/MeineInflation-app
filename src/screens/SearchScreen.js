@@ -12,13 +12,6 @@ export default function SearchScreen({ navigation }) {
   const [priceInputs, setPriceInputs] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [editingProduct, setEditingProduct] = useState(null);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [editName, setEditName] = useState('');
-  const [editPrice, setEditPrice] = useState('');
-  const [editWeight, setEditWeight] = useState('');
-  const [editUnit, setEditUnit] = useState('');
-  const [editQuantityValue, setEditQuantityValue] = useState('');
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -74,53 +67,10 @@ export default function SearchScreen({ navigation }) {
   };
 
   const handleEditProduct = (product) => {
-    setEditingProduct(product);
-    setEditName(product.name || '');
-    setEditPrice(product.startPrice?.toString() || '');
-    setEditWeight(product.weight?.toString() || '0');
-    setEditUnit((product.unit && product.unit !== 'Monat') ? product.unit : '');
-    setEditQuantityValue(product.quantityValue?.toString() || '');
-    setShowEditModal(true);
-  };
-
-  const handleSaveEdit = async () => {
-    if (!editName.trim()) {
-      Alert.alert('Fehler', 'Name darf nicht leer sein');
-      return;
-    }
-
-    const price = parseFloat(editPrice.replace(',', '.'));
-    const weight = parseFloat(editWeight.replace(',', '.'));
-    
-    if (isNaN(price) || price <= 0) {
-      Alert.alert('Fehler', 'Preis muss eine gültige Zahl sein');
-      return;
-    }
-    if (isNaN(weight) || weight < 0) {
-      Alert.alert('Fehler', 'Gewichtung muss eine gültige Zahl sein');
-      return;
-    }
-
-    try {
-      const updated = {
-        ...editingProduct,
-        name: editName.trim(),
-        weight,
-        unit: editUnit.trim(),
-        startPrice: price,
-        ...(editQuantityValue && {
-          quantityValue: parseFloat(editQuantityValue.replace(',', '.')),
-        }),
-      };
-      await updateProduct(updated);
-      setShowEditModal(false);
-      setEditingProduct(null);
-      await loadProducts();
-      Alert.alert('Erfolg', `${editName} wurde aktualisiert!`);
-    } catch (error) {
-      console.error('Error saving product:', error);
-      Alert.alert('Fehler', 'Artikel konnte nicht aktualisiert werden');
-    }
+    navigation.navigate('CategoryDetail', {
+      categoryId: product.category,
+      editProductId: product.id
+    });
   };
 
   const filteredProducts = products.filter(product => {
@@ -254,87 +204,6 @@ export default function SearchScreen({ navigation }) {
           </View>
         )}
       </ScrollView>
-
-      {/* Edit Modal */}
-      <Modal
-        visible={showEditModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowEditModal(false)}
-      >
-        <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
-          <View style={styles.modalOverlay}>
-            <ScrollView style={styles.modalScrollContainer} contentContainerStyle={{ flexGrow: 1 }}>
-              <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
-                <Text style={[styles.modalTitle, isDark && styles.textDark]}>Artikel bearbeiten</Text>
-                
-                <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
-                <TextInput
-                  style={[styles.modalInput, isDark && styles.modalInputDark]}
-                  value={editName}
-                  onChangeText={setEditName}
-                  placeholderTextColor={isDark ? '#666' : '#999'}
-                />
-                
-                <Text style={[styles.label, isDark && styles.textDark]}>Startpreis (€)</Text>
-                <TextInput
-                  style={[styles.modalInput, isDark && styles.modalInputDark]}
-                  value={editPrice}
-                  onChangeText={setEditPrice}
-                  keyboardType="decimal-pad"
-                  placeholderTextColor={isDark ? '#666' : '#999'}
-                />
-                
-                <Text style={[styles.label, isDark && styles.textDark]}>Einheit</Text>
-                <TextInput
-                  style={[styles.modalInput, isDark && styles.modalInputDark]}
-                  value={editUnit}
-                  onChangeText={setEditUnit}
-                  placeholderTextColor={isDark ? '#666' : '#999'}
-                />
-                
-                <Text style={[styles.label, isDark && styles.textDark]}>Gewichtung (%)</Text>
-                <TextInput
-                  style={[styles.modalInput, isDark && styles.modalInputDark]}
-                  value={editWeight}
-                  onChangeText={setEditWeight}
-                  keyboardType="decimal-pad"
-                  placeholderTextColor={isDark ? '#666' : '#999'}
-                />
-                
-                {editingProduct?.category === 'lebensmittel' && (
-                  <>
-                    <Text style={[styles.label, isDark && styles.textDark]}>Menge (optional)</Text>
-                    <TextInput
-                      style={[styles.modalInput, isDark && styles.modalInputDark]}
-                      value={editQuantityValue}
-                      onChangeText={setEditQuantityValue}
-                      keyboardType="decimal-pad"
-                      placeholder="z.B. 500"
-                      placeholderTextColor={isDark ? '#666' : '#999'}
-                    />
-                  </>
-                )}
-                
-                <View style={styles.modalButtons}>
-                  <TouchableOpacity
-                    style={[styles.modalButton, styles.cancelButton]}
-                    onPress={() => setShowEditModal(false)}
-                  >
-                    <Text style={styles.modalButtonText}>Abbrechen</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.modalButton, styles.saveButton]}
-                    onPress={handleSaveEdit}
-                  >
-                    <Text style={styles.modalButtonText}>Speichern</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </ScrollView>
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
     </>
   );
 }

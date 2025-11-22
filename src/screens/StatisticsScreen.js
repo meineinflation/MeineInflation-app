@@ -105,18 +105,29 @@ export default function StatisticsScreen() {
           ))}
         </View>
 
-        {/* Coming Soon */}
-        <View style={[styles.comingSoonCard, isDark && styles.comingSoonCardDark]}>
-          <Ionicons name="rocket-outline" size={32} color="#FF6B6B" />
-          <Text style={[styles.comingSoonTitle, isDark && styles.textDark]}>
-            Mehr Statistiken kommen bald!
+        {/* Premium Feature */}
+        <View style={[styles.premiumCard, isDark && styles.premiumCardDark]}>
+          <View style={styles.premiumBadge}>
+            <Ionicons name="star" size={18} color="#FFF" />
+            <Text style={styles.premiumBadgeText}>PREMIUM</Text>
+          </View>
+          <Text style={[styles.premiumTitle, isDark && styles.textDark]}>
+            Erweiterte Statistiken
           </Text>
-          <Text style={[styles.comingSoonText, isDark && styles.textDarkMuted]}>
-            • Preisentwicklung über Zeit{'\n'}
-            • Inflations-Vergleiche{'\n'}
-            • Detaillierte Trends{'\n'}
-            • Export-Funktionen
+          <Text style={[styles.premiumText, isDark && styles.textDarkMuted]}>
+            Schalte Premium frei für:{'\n\n'}
+            📊 Preisentwicklung über Zeit{'\n'}
+            📈 Detaillierte Trends & Analysen{'\n'}
+            📥 CSV Import & Export{'\n'}
+            📱 Barcode Scanner{'\n'}
+            ∞ Unlimitierte Artikel
           </Text>
+          <View style={styles.premiumPricing}>
+            <Text style={styles.premiumPrice}>€3,99/Monat</Text>
+            <Text style={[styles.premiumPriceOr, isDark && styles.textDarkMuted]}>oder</Text>
+            <Text style={styles.premiumPriceYear}>€35,99/Jahr</Text>
+            <Text style={styles.premiumSavings}>(-25%)</Text>
+          </View>
         </View>
       </View>
     </ScrollView>
@@ -269,27 +280,78 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 3,
   },
-  comingSoonCard: {
-    backgroundColor: '#FFF8E1',
+  premiumCard: {
+    backgroundColor: '#FFF',
     borderRadius: 15,
     padding: 25,
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#FFD700',
+    shadowColor: '#FFD700',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 5,
   },
-  comingSoonCardDark: {
-    backgroundColor: '#2a2410',
+  premiumCardDark: {
+    backgroundColor: '#1e1e1e',
+    borderColor: '#FFA000',
   },
-  comingSoonTitle: {
-    fontSize: 18,
+  premiumBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFD700',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginBottom: 15,
+  },
+  premiumBadgeText: {
+    color: '#000',
+    fontWeight: 'bold',
+    fontSize: 12,
+    marginLeft: 5,
+    letterSpacing: 1,
+  },
+  premiumTitle: {
+    fontSize: 22,
     fontWeight: 'bold',
     color: '#333',
-    marginTop: 15,
-    marginBottom: 10,
+    marginBottom: 15,
   },
-  comingSoonText: {
-    fontSize: 14,
+  premiumText: {
+    fontSize: 15,
     color: '#666',
     textAlign: 'center',
-    lineHeight: 22,
+    lineHeight: 26,
+    marginBottom: 20,
+  },
+  premiumPricing: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+  },
+  premiumPrice: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#4CAF50',
+  },
+  premiumPriceOr: {
+    fontSize: 14,
+    color: '#666',
+    marginHorizontal: 8,
+  },
+  premiumPriceYear: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#2196F3',
+  },
+  premiumSavings: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#FF6B6B',
+    marginLeft: 5,
   },
   textDark: {
     color: '#e0e0e0',

@@ -510,7 +510,6 @@ export default function CategoryDetailScreen({ route, navigation }) {
       });
       setShowAddForm(false);
       await loadData();
-      eventEmitter.emit('dataUpdated');
       Alert.alert('Erfolg', 'Ausgabe aktualisiert');
     } catch (error) {
       Alert.alert('Fehler', 'Ausgabe konnte nicht aktualisiert werden');

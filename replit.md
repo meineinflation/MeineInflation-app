@@ -99,47 +99,24 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 
 ---
 
-## WORK IN PROGRESS - DatePicker Fix (Nov 21, 2025)
+## Recent Updates (Nov 22, 2025)
 
-### Issue
-Added price update date picker modal in `CategoryDetailScreen.js`. DatePicker was implemented using `@react-native-community/datetimepicker`. 
+### DatePicker Fix - COMPLETED ✅
+**Problem:** No visual DatePicker for selecting invoice dates - users had to manually type DD.MM.YYYY format.
 
-**Problem:** Error "A date or time must be specified as `value` prop" when trying to interact with components.
+**Solution Implemented:**
+1. Added calendar button (📅 icon) next to date input field
+2. **Android:** Uses native `DatePickerAndroid.open()` 
+3. **iOS:** Modal with `DateTimePicker` component in spinner mode
+4. Date picker pre-fills with current selected date
+5. "Abbrechen" and "Fertig" buttons for iOS
 
-**Root Cause:** 
-- Originally tried using `DatePickerIOS` imported from `react-native` (deprecated in SDK 54)
-- Switched to `@react-native-community/datetimepicker` but used wrong prop names and component approach
-- The package expects `value` prop (not `date`), and component is named `DateTimePicker` (not `DatePickerIOS`)
-- iOS modal handling is automatic in this package, not manual
+**Files Changed:**
+- `src/screens/CategoryDetailScreen.js` - Added calendar button, iOS DatePicker modal, fixed handleDatePick()
 
-### Solution (TODO for tomorrow)
-In `src/screens/CategoryDetailScreen.js`:
-
-1. **Line 3:** Fix import
-   ```javascript
-   import DateTimePicker from '@react-native-community/datetimepicker';
-   ```
-
-2. **Lines 1231-1236:** Fix component usage (replace iOS-only modal code)
-   ```javascript
-   <DateTimePicker
-     value={datePickerValue}
-     mode="date"
-     display="spinner"
-     onChange={(event, selectedDate) => {
-       if (selectedDate) {
-         setDatePickerValue(selectedDate);
-         setUpdateDate(selectedDate.toISOString().split('T')[0]);
-       }
-     }}
-   />
-   ```
-
-3. **Remove the entire iOS-specific Modal wrapper (lines 1209-1239)** - DateTimePicker handles both platforms automatically
-
-4. **Replace with simple Android DatePicker button approach:**
-   - Keep the button that triggers `handleDatePick()`
-   - On Android: Use DatePickerAndroid.open() (already working)
-   - On iOS: Show the DateTimePicker component directly in a modal (simpler approach)
-
-**Status:** Package installed, imports need correction. Should work once prop names are fixed.
+### Share Feature - COMPLETED ✅
+**Implemented:** Social media share with 1080x1080px Instagram-optimized image
+- ShareCard component with red branding (#FF6B6B)
+- Share button moved to white Dashboard area (above category grid)
+- Captures inflation data as PNG via react-native-view-shot
+- Shares via expo-sharing (Instagram, Facebook, WhatsApp compatible)

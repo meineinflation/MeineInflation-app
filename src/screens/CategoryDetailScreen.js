@@ -80,17 +80,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
       } catch (err) {
         console.log('Error opening date picker:', err);
       }
-    } else {
-      // iOS: Open simple date selector - click to cycle through dates
-      const [year, month, day] = updateDate.split('-');
-      const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-      const newDate = new Date(currentDate);
-      newDate.setDate(newDate.getDate() - 1); // Go back 1 day
-      const y = newDate.getFullYear();
-      const m = String(newDate.getMonth() + 1).padStart(2, '0');
-      const d = String(newDate.getDate()).padStart(2, '0');
-      setUpdateDate(`${y}-${m}-${d}`);
     }
+    // iOS uses modal with DateTimePicker component (see showDatePicker state)
   };
 
   const loadData = async () => {
@@ -1226,28 +1217,47 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 📅 Rechnungsdatum
               </Text>
               
-              <TextInput
-                style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14 }]}
-                placeholder="DD-MM-YYYY (z.B. 15.01.2024)"
-                placeholderTextColor={isDark ? '#666' : '#999'}
-                value={(() => {
-                  if (!updateDate) return '';
-                  const [year, month, day] = updateDate.split('-');
-                  return `${day}.${month}.${year}`;
-                })()}
-                onChangeText={(text) => {
-                  // Parse DD.MM.YYYY format
-                  if (text === '') {
-                    setUpdateDate('');
-                  } else if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
-                    const [day, month, year] = text.split('.');
-                    setUpdateDate(`${year}-${month}-${day}`);
-                  }
-                }}
-                maxLength={10}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
-              />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <TextInput
+                  style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14, flex: 1 }]}
+                  placeholder="DD.MM.YYYY (z.B. 15.01.2024)"
+                  placeholderTextColor={isDark ? '#666' : '#999'}
+                  value={(() => {
+                    if (!updateDate) return '';
+                    const [year, month, day] = updateDate.split('-');
+                    return `${day}.${month}.${year}`;
+                  })()}
+                  onChangeText={(text) => {
+                    // Parse DD.MM.YYYY format
+                    if (text === '') {
+                      setUpdateDate('');
+                    } else if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
+                      const [day, month, year] = text.split('.');
+                      setUpdateDate(`${year}-${month}-${day}`);
+                    }
+                  }}
+                  maxLength={10}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                />
+                
+                <TouchableOpacity
+                  style={[styles.datePickerButton, isDark && styles.datePickerButtonDark, { marginTop: 8 }]}
+                  onPress={() => {
+                    if (Platform.OS === 'android') {
+                      handleDatePick();
+                    } else {
+                      // Parse current updateDate and set datePickerValue
+                      const [year, month, day] = updateDate.split('-');
+                      const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                      setDatePickerValue(currentDate);
+                      setShowDatePicker(true);
+                    }
+                  }}
+                >
+                  <Ionicons name="calendar-outline" size={20} color={isDark ? '#fff' : '#333'} />
+                </TouchableOpacity>
+              </View>
               
               <Text style={[styles.conversionHint, { marginTop: 4 }]}>
                 Rechnungsdatum eingeben. Auch vergangenes möglich.
@@ -1294,6 +1304,55 @@ export default function CategoryDetailScreen({ route, navigation }) {
         </View>
       </Modal>
 
+      {/* iOS Date Picker Modal */}
+      {Platform.OS === 'ios' && showDatePicker && (
+        <Modal
+          visible={true}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setShowDatePicker(false)}
+        >
+          <TouchableWithoutFeedback onPress={() => setShowDatePicker(false)}>
+            <View style={styles.modalOverlay}>
+              <TouchableWithoutFeedback>
+                <View style={[styles.datePickerIOSContainer, isDark && styles.datePickerIOSContainerDark]}>
+                  <View style={styles.datePickerIOSHeader}>
+                    <TouchableOpacity
+                      onPress={() => setShowDatePicker(false)}
+                      style={styles.datePickerIOSCancel}
+                    >
+                      <Text style={{ color: '#666', fontSize: 16 }}>Abbrechen</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => {
+                        const year = datePickerValue.getFullYear();
+                        const month = String(datePickerValue.getMonth() + 1).padStart(2, '0');
+                        const day = String(datePickerValue.getDate()).padStart(2, '0');
+                        setUpdateDate(`${year}-${month}-${day}`);
+                        setShowDatePicker(false);
+                      }}
+                      style={styles.datePickerIOSDone}
+                    >
+                      <Text style={{ color: '#007AFF', fontSize: 16, fontWeight: '600' }}>Fertig</Text>
+                    </TouchableOpacity>
+                  </View>
+                  <DateTimePicker
+                    value={datePickerValue}
+                    mode="date"
+                    display="spinner"
+                    onChange={(event, selectedDate) => {
+                      if (selectedDate) {
+                        setDatePickerValue(selectedDate);
+                      }
+                    }}
+                    textColor={isDark ? '#fff' : '#000'}
+                  />
+                </View>
+              </TouchableWithoutFeedback>
+            </View>
+          </TouchableWithoutFeedback>
+        </Modal>
+      )}
 
       {showScanner && (
         <Modal

@@ -165,90 +165,65 @@ export default function DashboardScreen({ navigation }) {
         <Text style={styles.shareButtonText}>{i18n.t('common.share')}</Text>
       </TouchableOpacity>
 
-      <View style={styles.breakdown}>
-        <Text style={[styles.breakdownTitle, isDark && styles.textDark]}>
-          Übersicht
+      {/* Quick Add - Kategorien */}
+      <View style={styles.quickAddSection}>
+        <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+          Neue Ausgabe hinzufügen
         </Text>
-        {categoryData.length === 0 ? (
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIllustration}>
-              <Ionicons name="receipt-outline" size={60} color="#FF6B6B" />
-              <Ionicons name="cart-outline" size={50} color="#4CAF50" style={styles.emptyIcon2} />
-              <Ionicons name="wallet-outline" size={55} color="#2196F3" style={styles.emptyIcon3} />
-            </View>
-            <Text style={[styles.emptyTitle, isDark && styles.textDark]}>
-              Trage erste Ausgaben ein!
-            </Text>
-            <Text style={[styles.emptySubtitle, isDark && styles.textDarkMuted]}>
-              Wähle eine Kategorie unten oder tippe{'\n'}direkt in die Suche im Ausgaben-Tab
-            </Text>
-            
-            <View style={styles.quickAddGrid}>
-              {(settings?.selectedCategories?.length === 0 || !settings?.selectedCategories
-                ? CATEGORIES
-                : CATEGORIES.filter(cat => settings.selectedCategories.includes(cat.id))
-              ).slice(0, 6).map((category) => (
-                <TouchableOpacity
-                  key={category.id}
-                  style={[styles.quickAddCard, { borderColor: category.color }]}
-                  onPress={() => navigation.navigate('Ausgaben', {
-                    screen: 'CategoryDetail',
-                    params: { category }
-                  })}
-                >
-                  <Ionicons name={category.iconName} size={32} color={category.color} />
-                  <Text style={[styles.quickAddLabel, isDark && styles.textDark]}>
-                    {category.name}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-        ) : (
-          <>
-            <View style={styles.pieContainer}>
-              <PolarChart
-                data={categoryData.map(item => ({
-                  value: item.weight,
-                  color: item.category.color,
-                  label: `${item.category.name}\n${item.weight.toFixed(0)}%`
-                }))}
-                labelKey="label"
-                valueKey="value"
-                colorKey="color"
-              >
-                <Pie.Chart innerRadius={60} />
-              </PolarChart>
-            </View>
-            <View style={styles.legendContainer}>
-              {categoryData.map((item, index) => (
-                <TouchableOpacity
-                  key={item.category.id}
-                  style={[styles.legendItem, isDark && styles.legendItemDark]}
-                  onPress={() => navigation.navigate('Ausgaben', {
-                    screen: 'Categories',
-                    params: { openCategoryId: item.category.id }
-                  })}
-                >
-                  <View style={[styles.legendIconWrapper, { backgroundColor: item.category.color + '20' }]}>
-                    <Ionicons 
-                      name={item.category.iconName} 
-                      size={20} 
-                      color={item.category.color} 
-                    />
-                  </View>
-                  <Text style={[styles.legendText, isDark && styles.textDark]}>
-                    {item.category.name}
-                  </Text>
-                  <Text style={[styles.legendWeight, isDark && styles.textDark]}>
-                    {item.weight.toFixed(0)}% ({item.count})
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </>
-        )}
+        <View style={styles.categoriesGrid}>
+          {(settings?.selectedCategories?.length === 0 || !settings?.selectedCategories
+            ? CATEGORIES
+            : CATEGORIES.filter(cat => settings.selectedCategories.includes(cat.id))
+          ).map((category) => (
+            <TouchableOpacity
+              key={category.id}
+              style={[styles.categoryQuickCard, { borderColor: category.color }]}
+              onPress={() => navigation.navigate('Ausgaben', {
+                screen: 'CategoryDetail',
+                params: { category }
+              })}
+            >
+              <Ionicons name={category.iconName} size={28} color={category.color} />
+              <Text style={[styles.categoryQuickLabel, isDark && styles.textDark]} numberOfLines={2}>
+                {category.name}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
       </View>
+
+      {/* Zuletzt hinzugefügt */}
+      {products.length > 0 && (
+        <View style={styles.recentSection}>
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Zuletzt hinzugefügt
+          </Text>
+          {products.slice(0, 5).map((product) => {
+            const category = CATEGORIES.find(cat => cat.id === product.category);
+            return (
+              <TouchableOpacity
+                key={product.id}
+                style={[styles.recentItem, isDark && styles.recentItemDark]}
+                onPress={() => navigation.navigate('Ausgaben', {
+                  screen: 'CategoryDetail',
+                  params: { category, editProductId: product.id }
+                })}
+              >
+                <View style={[styles.recentIcon, { backgroundColor: category?.color + '20' }]}>
+                  <Ionicons name={category?.iconName || 'cube'} size={20} color={category?.color || '#666'} />
+                </View>
+                <View style={styles.recentInfo}>
+                  <Text style={[styles.recentName, isDark && styles.textDark]}>{product.name}</Text>
+                  <Text style={[styles.recentDetails, isDark && styles.textDarkMuted]}>
+                    {category?.name || product.category} • {product.weight}%
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={isDark ? '#666' : '#999'} />
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
     </ScrollView>
   );
 }
@@ -493,6 +468,74 @@ const styles = StyleSheet.create({
     color: '#333',
     marginTop: 8,
     textAlign: 'center',
+  },
+  quickAddSection: {
+    padding: 20,
+    paddingTop: 10,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 15,
+  },
+  categoriesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  categoryQuickCard: {
+    width: '30%',
+    aspectRatio: 1,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 8,
+  },
+  categoryQuickLabel: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#333',
+    marginTop: 6,
+    textAlign: 'center',
+  },
+  recentSection: {
+    padding: 20,
+    paddingTop: 0,
+  },
+  recentItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 10,
+  },
+  recentItemDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  recentIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  recentInfo: {
+    flex: 1,
+  },
+  recentName: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: '#333',
+    marginBottom: 2,
+  },
+  recentDetails: {
+    fontSize: 13,
+    color: '#666',
   },
   textDark: {
     color: '#e0e0e0',

@@ -1,11 +1,12 @@
 import { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, useColorScheme } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, useColorScheme, TouchableOpacity } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { Pie, PolarChart } from 'victory-native';
 import { getProducts, getSettings } from '../services/database';
 import { CATEGORIES } from '../types';
 
-export default function StatisticsScreen() {
+export default function StatisticsScreen({ navigation }) {
   const [products, setProducts] = useState([]);
   const [settings, setSettings] = useState(null);
   const colorScheme = useColorScheme();
@@ -27,11 +28,17 @@ export default function StatisticsScreen() {
     }, [])
   );
 
+  // Filter categories based on user selection
+  const visibleCategories = CATEGORIES.filter(cat => {
+    const selectedCategories = settings?.selectedCategories || [];
+    return selectedCategories.length === 0 || selectedCategories.includes(cat.id);
+  });
+
   // Calculate statistics
   const totalProducts = products.length;
   const totalWeight = products.reduce((sum, p) => sum + (parseFloat(p.weight) || 0), 0);
   
-  const categoryStats = CATEGORIES.map(cat => {
+  const categoryStats = visibleCategories.map(cat => {
     const categoryProducts = products.filter(p => p.category === cat.id);
     const totalWeight = categoryProducts.reduce((sum, p) => sum + (parseFloat(p.weight) || 0), 0);
     return {
@@ -67,10 +74,33 @@ export default function StatisticsScreen() {
           </View>
         </View>
 
+        {/* Pie Chart - Übersicht */}
+        {categoryStats.length > 0 && (
+          <View style={[styles.section, isDark && styles.sectionDark]}>
+            <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+              Verteilung nach Gewichtung
+            </Text>
+            <View style={styles.pieContainer}>
+              <PolarChart
+                data={categoryStats.map(item => ({
+                  value: item.weight,
+                  color: item.category.color,
+                  label: `${item.category.name}\n${item.weight.toFixed(0)}%`
+                }))}
+                labelKey="label"
+                valueKey="value"
+                colorKey="color"
+              >
+                <Pie.Chart innerRadius={60} />
+              </PolarChart>
+            </View>
+          </View>
+        )}
+
         {/* Category Breakdown */}
         <View style={[styles.section, isDark && styles.sectionDark]}>
           <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-            Kategorien-Verteilung
+            Kategorien-Details
           </Text>
           
           {categoryStats.map((stat) => (
@@ -222,6 +252,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#333',
     marginBottom: 20,
+  },
+  pieContainer: {
+    alignItems: 'center',
+    marginVertical: 10,
   },
   categoryRow: {
     flexDirection: 'row',

@@ -132,6 +132,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
       const productToEdit = products.find(p => p.id === editProductId);
       if (productToEdit) {
         handleEditProduct(productToEdit);
+        // Clear the editProductId parameter to prevent reopening
+        navigation.setParams({ editProductId: undefined });
       }
     }
   }, [editProductId, products]);

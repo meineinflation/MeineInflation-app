@@ -43,8 +43,14 @@ export default function DashboardScreen({ navigation }) {
       setInflationData(data);
       
       if (prods.length > 0) {
+        // Filter categories based on user selection
+        const selectedCategories = settings?.selectedCategories || [];
+        const visibleCategories = CATEGORIES.filter(cat => 
+          selectedCategories.length === 0 || selectedCategories.includes(cat.id)
+        );
+        
         // Calculate category breakdown
-        const catData = CATEGORIES.map(cat => {
+        const catData = visibleCategories.map(cat => {
           const categoryProducts = prods.filter(p => p.category === cat.id);
           const totalWeight = categoryProducts.reduce((sum, p) => sum + (parseFloat(p.weight) || 0), 0);
           return {

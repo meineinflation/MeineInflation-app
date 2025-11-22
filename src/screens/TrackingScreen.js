@@ -10,12 +10,14 @@ import i18n from '../utils/i18n';
 
 export default function TrackingScreen({ navigation, route }) {
   const [productCounts, setProductCounts] = useState({});
+  const [settings, setSettings] = useState(null);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
   const loadData = async () => {
     try {
-      const prods = await getProducts();
+      const [prods, userSettings] = await Promise.all([getProducts(), getSettings()]);
+      setSettings(userSettings);
       
       // Count products per category
       const counts = {};
@@ -129,10 +131,17 @@ export default function TrackingScreen({ navigation, route }) {
     navigation.navigate('CategoryDetail', { category });
   };
 
+  // Filter categories based on user selection
+  const visibleCategories = CATEGORIES.filter(cat => {
+    const selectedCategories = settings?.selectedCategories || [];
+    // Show all if none selected, otherwise only show selected
+    return selectedCategories.length === 0 || selectedCategories.includes(cat.id);
+  });
+
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
       <View style={styles.grid}>
-        {CATEGORIES.map((category) => (
+        {visibleCategories.map((category) => (
           <TouchableOpacity
             key={category.id}
             style={[styles.categoryCard, isDark && styles.categoryCardDark]}

@@ -6,6 +6,7 @@ import { getSettings, saveSettings, getProducts, addProduct, updateProduct } fro
 import { scheduleMonthlyNotification, cancelMonthlyNotification, requestNotificationPermissions } from '../services/notifications';
 import { emitProductsRefresh } from '../services/eventBus';
 import { useTheme } from '../contexts/ThemeContext';
+import { CATEGORIES } from '../types';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
@@ -95,6 +96,26 @@ export default function SettingsScreen({ navigation }) {
         ? 'Alle Preise werden jetzt in Satoshis angezeigt. Die Inflation wird basierend auf Bitcoin berechnet.'
         : 'Alle Preise werden wieder in Euro angezeigt.'
     );
+  };
+
+  const toggleCategory = async (categoryId) => {
+    const currentSelected = settings.selectedCategories || [];
+    const isSelected = currentSelected.includes(categoryId);
+    
+    let newSelected;
+    if (isSelected) {
+      newSelected = currentSelected.filter(id => id !== categoryId);
+    } else {
+      newSelected = [...currentSelected, categoryId];
+    }
+    
+    const newSettings = {
+      ...settings,
+      selectedCategories: newSelected,
+    };
+    setSettings(newSettings);
+    await saveSettings(newSettings);
+    emitProductsRefresh();
   };
 
   const handleUpgrade = () => {
@@ -476,7 +497,56 @@ export default function SettingsScreen({ navigation }) {
             </TouchableOpacity>
           </View>
         </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+          Sichtbare Kategorien
+        </Text>
+        <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
+          Wähle, welche Kategorien du verwenden möchtest
+        </Text>
         
+        {CATEGORIES.map((category) => {
+          const isSelected = (settings.selectedCategories || []).length === 0 || 
+                            (settings.selectedCategories || []).includes(category.id);
+          
+          return (
+            <TouchableOpacity
+              key={category.id}
+              style={[styles.categoryItem, isDark && styles.categoryItemDark]}
+              onPress={() => toggleCategory(category.id)}
+            >
+              <View style={styles.categoryItemLeft}>
+                <Ionicons 
+                  name={category.iconName} 
+                  size={24} 
+                  color={category.color}
+                  style={styles.categoryIcon}
+                />
+                <Text style={[styles.categoryName, isDark && styles.textDark]}>
+                  {category.name}
+                </Text>
+              </View>
+              
+              <Ionicons 
+                name={isSelected ? 'checkmark-circle' : 'ellipse-outline'} 
+                size={24} 
+                color={isSelected ? '#4CAF50' : '#ccc'}
+              />
+            </TouchableOpacity>
+          );
+        })}
+        
+        <View style={[styles.infoBanner, isDark && styles.infoBannerDark, { marginTop: 12 }]}>
+          <Ionicons name="information-circle" size={20} color="#2196F3" />
+          <Text style={[styles.infoBannerText, isDark && styles.textDark]}>
+            Nicht ausgewählte Kategorien werden im Dashboard und in den Ausgaben ausgeblendet. Wenn du keine Kategorie auswählst, werden alle angezeigt.
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.section}>
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <View style={styles.settingLabelContainer}>
             <Text style={[styles.settingLabel, isDark && styles.textDark]}>
@@ -974,5 +1044,45 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     flex: 1,
     lineHeight: 18,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 4,
+  },
+  sectionSubtitle: {
+    fontSize: 14,
+    color: '#999',
+    marginBottom: 12,
+  },
+  categoryItem: {
+    backgroundColor: '#fff',
+    padding: 16,
+    borderRadius: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  categoryItemDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  categoryItemLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  categoryIcon: {
+    marginRight: 12,
+  },
+  categoryName: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#333',
   },
 });

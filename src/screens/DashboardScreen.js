@@ -178,10 +178,7 @@ export default function DashboardScreen({ navigation }) {
             <TouchableOpacity
               key={category.id}
               style={[styles.categoryQuickCard, { borderColor: category.color }]}
-              onPress={() => navigation.navigate('Ausgaben', {
-                screen: 'CategoryDetail',
-                params: { category }
-              })}
+              onPress={() => navigation.navigate('CategoryDetail', { category })}
             >
               <Ionicons name={category.iconName} size={28} color={category.color} />
               <Text style={[styles.categoryQuickLabel, isDark && styles.textDark]} numberOfLines={2}>
@@ -204,9 +201,9 @@ export default function DashboardScreen({ navigation }) {
               <TouchableOpacity
                 key={product.id}
                 style={[styles.recentItem, isDark && styles.recentItemDark]}
-                onPress={() => navigation.navigate('Ausgaben', {
-                  screen: 'CategoryDetail',
-                  params: { category, editProductId: product.id }
+                onPress={() => navigation.navigate('CategoryDetail', { 
+                  category, 
+                  editProductId: product.id 
                 })}
               >
                 <View style={[styles.recentIcon, { backgroundColor: category?.color + '20' }]}>

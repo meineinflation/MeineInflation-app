@@ -128,6 +128,14 @@ function AppContent() {
             headerShown: false,
           }}
         />
+        <Stack.Screen 
+          name="CategoryDetail" 
+          component={CategoryDetailScreen}
+          options={({ route }) => ({ 
+            title: route.params?.category?.name || 'Kategorie',
+            headerShown: true,
+          })}
+        />
       </Stack.Navigator>
     );
   }

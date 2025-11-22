@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, useColorScheme, Alert } from 'react-native';
+import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, useColorScheme, Alert, Modal } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getProducts, updateProduct } from '../services/database';
@@ -41,14 +41,12 @@ export default function SearchScreen({ navigation }) {
   );
 
   const handleUpdatePrice = async (product, newPrice) => {
-    // Guard gegen leere/undefined Eingaben
     const rawPrice = (newPrice ?? '').trim();
     if (!rawPrice) {
       Alert.alert('Fehler', 'Bitte gib einen Preis ein');
       return;
     }
 
-    // Unterstütze deutsches Komma als Dezimaltrennzeichen
     const price = parseFloat(rawPrice.replace(',', '.'));
     if (isNaN(price) || price <= 0) {
       Alert.alert('Fehler', 'Bitte gib einen gültigen Preis ein');
@@ -73,7 +71,45 @@ export default function SearchScreen({ navigation }) {
     }
   };
 
-  // Filter products based on search query (with safe field access)
+  // Edit Product Modal
+  const handleEditProduct = (product) => {
+    setEditingProduct(product);
+    setEditName(product.name || '');
+    setEditWeight(product.weight?.toString() || '0');
+    setEditUnit(product.unit || '');
+    setShowEditModal(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editName.trim()) {
+      Alert.alert('Fehler', 'Name darf nicht leer sein');
+      return;
+    }
+
+    const weight = parseFloat(editWeight);
+    if (isNaN(weight) || weight < 0) {
+      Alert.alert('Fehler', 'Gewichtung muss eine gültige Zahl sein');
+      return;
+    }
+
+    try {
+      const updated = {
+        ...editingProduct,
+        name: editName.trim(),
+        weight: weight,
+        unit: editUnit.trim(),
+      };
+      await updateProduct(updated);
+      setShowEditModal(false);
+      await loadProducts();
+      Alert.alert('Erfolg', `${editName} wurde aktualisiert!`);
+    } catch (error) {
+      console.error('Error saving product:', error);
+      Alert.alert('Fehler', 'Artikel konnte nicht aktualisiert werden');
+    }
+  };
+
+  // Filter products based on search query
   const filteredProducts = products.filter(product => {
     if (!product) return false;
     const name = (product.name || '').toLowerCase();
@@ -84,66 +120,72 @@ export default function SearchScreen({ navigation }) {
   });
 
   return (
-    <ScrollView style={[styles.container, isDark && styles.containerDark]}>
-      <TextInput
-        style={[styles.searchInput, isDark && styles.searchInputDark]}
-        placeholder={i18n.t('search.placeholder')}
-        placeholderTextColor={isDark ? '#666' : '#999'}
-        value={searchQuery}
-        onChangeText={setSearchQuery}
-        autoCorrect={false}
-      />
+    <>
+      <ScrollView style={[styles.container, isDark && styles.containerDark]}>
+        <TextInput
+          style={[styles.searchInput, isDark && styles.searchInputDark]}
+          placeholder={i18n.t('search.placeholder')}
+          placeholderTextColor={isDark ? '#666' : '#999'}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          autoCorrect={false}
+        />
 
-      <Text style={[styles.resultCount, isDark && styles.textDark]}>
-        {filteredProducts.length} {filteredProducts.length === 1 ? i18n.t('search.resultSingular') : i18n.t('search.resultPlural')}
-      </Text>
+        <Text style={[styles.resultCount, isDark && styles.textDark]}>
+          {filteredProducts.length} {filteredProducts.length === 1 ? i18n.t('search.resultSingular') : i18n.t('search.resultPlural')}
+        </Text>
 
-      {loading && (
-        <View style={styles.emptyState}>
-          <Text style={[styles.emptyText, isDark && styles.textDark]}>Lade Artikel...</Text>
-        </View>
-      )}
+        {loading && (
+          <View style={styles.emptyState}>
+            <Text style={[styles.emptyText, isDark && styles.textDark]}>Lade Artikel...</Text>
+          </View>
+        )}
 
-      {error && (
-        <View style={styles.emptyState}>
-          <Text style={[styles.errorText, isDark && styles.textDark]}>{error}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={loadProducts}>
-            <Text style={styles.retryButtonText}>Erneut versuchen</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+        {error && (
+          <View style={styles.emptyState}>
+            <Text style={[styles.errorText, isDark && styles.textDark]}>{error}</Text>
+            <TouchableOpacity style={styles.retryButton} onPress={loadProducts}>
+              <Text style={styles.retryButtonText}>Erneut versuchen</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
-      {!loading && !error && (
-        <View style={styles.productsList}>
-          {filteredProducts.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Text style={[styles.emptyText, isDark && styles.textDark]}>
-                {searchQuery ? i18n.t('search.noResults') : i18n.t('search.noProducts')}
-              </Text>
-            </View>
-          ) : (
-            filteredProducts.map(product => {
-              // Normalize prices to ensure they're numbers
-              const startPrice = parseFloat(product.startPrice);
-              const currentPrice = parseFloat(product.currentPrice);
-              const safeStartPrice = Number.isFinite(startPrice) ? startPrice : 0;
-              const safeCurrentPrice = Number.isFinite(currentPrice) ? currentPrice : 0;
-              
-              // Get category info
-              const categoryInfo = CATEGORIES.find(c => c.id === product.category) || { iconName: 'cube', name: 'Sonstiges', color: '#607D8B' };
-              
-              return (
-                <View key={product.id} style={[styles.productCard, isDark && styles.productCardDark]}>
-                  <View style={styles.productHeader}>
-                    <View style={styles.productNameRow}>
-                      <View style={[styles.categoryIconWrapper, { backgroundColor: categoryInfo.color + '20' }]}>
-                        <Ionicons 
-                          name={categoryInfo.iconName} 
-                          size={16} 
-                          color={categoryInfo.color} 
-                        />
+        {!loading && !error && (
+          <View style={styles.productsList}>
+            {filteredProducts.length === 0 ? (
+              <View style={styles.emptyState}>
+                <Text style={[styles.emptyText, isDark && styles.textDark]}>
+                  {searchQuery ? i18n.t('search.noResults') : i18n.t('search.noProducts')}
+                </Text>
+              </View>
+            ) : (
+              filteredProducts.map(product => {
+                const startPrice = parseFloat(product.startPrice);
+                const currentPrice = parseFloat(product.currentPrice);
+                const safeStartPrice = Number.isFinite(startPrice) ? startPrice : 0;
+                const safeCurrentPrice = Number.isFinite(currentPrice) ? currentPrice : 0;
+                
+                const categoryInfo = CATEGORIES.find(c => c.id === product.category) || { iconName: 'cube', name: 'Sonstiges', color: '#607D8B' };
+                
+                return (
+                  <View key={product.id} style={[styles.productCard, isDark && styles.productCardDark]}>
+                    <View style={styles.productHeader}>
+                      <View style={styles.productNameRow}>
+                        <View style={[styles.categoryIconWrapper, { backgroundColor: categoryInfo.color + '20' }]}>
+                          <Ionicons 
+                            name={categoryInfo.iconName} 
+                            size={16} 
+                            color={categoryInfo.color} 
+                          />
+                        </View>
+                        <Text style={[styles.productName, isDark && styles.textDark]}>{product.name || 'Unbenannt'}</Text>
                       </View>
-                      <Text style={[styles.productName, isDark && styles.textDark]}>{product.name || 'Unbenannt'}</Text>
+                      <TouchableOpacity 
+                        style={styles.editButton}
+                        onPress={() => handleEditProduct(product)}
+                      >
+                        <Ionicons name="pencil" size={18} color={isDark ? '#fff' : '#333'} />
+                      </TouchableOpacity>
                     </View>
                     {product.barcode && (
                       <View style={styles.barcodeRow}>
@@ -153,48 +195,102 @@ export default function SearchScreen({ navigation }) {
                         </Text>
                       </View>
                     )}
-                  </View>
-                  <Text style={[styles.categoryLabel, isDark && styles.textDark]}>
-                    {categoryInfo.name}
-                  </Text>
-                  <Text style={[styles.productDetails, isDark && styles.textDark]}>
-                    {product.unit && product.unit !== 'Monat' ? `${product.unit} • ` : ''}Gewichtung: {product.weight || 0}%
-                  </Text>
-                  <View style={styles.priceRow}>
-                    <Text style={[styles.priceLabel, isDark && styles.textDark]}>
-                      Start: €{safeStartPrice.toFixed(2)}
+                    <Text style={[styles.categoryLabel, isDark && styles.textDark]}>
+                      {categoryInfo.name}
                     </Text>
-                    <Text style={[styles.priceLabel, isDark && styles.textDark]}>
-                      Aktuell: €{safeCurrentPrice.toFixed(2)}
+                    <Text style={[styles.productDetails, isDark && styles.textDark]}>
+                      {product.unit && product.unit !== 'Monat' ? `${product.unit} • ` : ''}Gewichtung: {product.weight || 0}%
                     </Text>
+                    <View style={styles.priceRow}>
+                      <Text style={[styles.priceLabel, isDark && styles.textDark]}>
+                        Start: €{safeStartPrice.toFixed(2)}
+                      </Text>
+                      <Text style={[styles.priceLabel, isDark && styles.textDark]}>
+                        Aktuell: €{safeCurrentPrice.toFixed(2)}
+                      </Text>
+                    </View>
+                  <View style={styles.priceInputRow}>
+                    <TextInput
+                      style={[styles.priceInput, isDark && styles.inputDark]}
+                      placeholder="Neuer Preis..."
+                      placeholderTextColor={isDark ? '#666' : '#999'}
+                      keyboardType="decimal-pad"
+                      value={priceInputs[product.id] || ''}
+                      onChangeText={(text) => setPriceInputs({ ...priceInputs, [product.id]: text })}
+                    />
+                    <TouchableOpacity
+                      style={[
+                        styles.confirmButton,
+                        (!priceInputs[product.id] || !priceInputs[product.id].trim()) && styles.confirmButtonDisabled
+                      ]}
+                      onPress={() => handleUpdatePrice(product, priceInputs[product.id])}
+                      disabled={!priceInputs[product.id] || !priceInputs[product.id].trim()}
+                    >
+                      <Text style={styles.confirmButtonText}>✓</Text>
+                    </TouchableOpacity>
+                    </View>
                   </View>
-                <View style={styles.priceInputRow}>
-                  <TextInput
-                    style={[styles.priceInput, isDark && styles.inputDark]}
-                    placeholder="Neuer Preis..."
-                    placeholderTextColor={isDark ? '#666' : '#999'}
-                    keyboardType="decimal-pad"
-                    value={priceInputs[product.id] || ''}
-                    onChangeText={(text) => setPriceInputs({ ...priceInputs, [product.id]: text })}
-                  />
-                  <TouchableOpacity
-                    style={[
-                      styles.confirmButton,
-                      (!priceInputs[product.id] || !priceInputs[product.id].trim()) && styles.confirmButtonDisabled
-                    ]}
-                    onPress={() => handleUpdatePrice(product, priceInputs[product.id])}
-                    disabled={!priceInputs[product.id] || !priceInputs[product.id].trim()}
-                  >
-                    <Text style={styles.confirmButtonText}>✓</Text>
-                  </TouchableOpacity>
-                  </View>
-                </View>
-              );
-            })
-          )}
+                );
+              })
+            )}
+          </View>
+        )}
+      </ScrollView>
+
+      {/* Edit Modal */}
+      <Modal
+        visible={showEditModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowEditModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
+            <Text style={[styles.modalTitle, isDark && styles.textDark]}>Artikel bearbeiten</Text>
+            
+            <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
+            <TextInput
+              style={[styles.modalInput, isDark && styles.modalInputDark]}
+              value={editName}
+              onChangeText={setEditName}
+              placeholderTextColor={isDark ? '#666' : '#999'}
+            />
+            
+            <Text style={[styles.label, isDark && styles.textDark]}>Gewichtung (%)</Text>
+            <TextInput
+              style={[styles.modalInput, isDark && styles.modalInputDark]}
+              value={editWeight}
+              onChangeText={setEditWeight}
+              keyboardType="decimal-pad"
+              placeholderTextColor={isDark ? '#666' : '#999'}
+            />
+            
+            <Text style={[styles.label, isDark && styles.textDark]}>Einheit</Text>
+            <TextInput
+              style={[styles.modalInput, isDark && styles.modalInputDark]}
+              value={editUnit}
+              onChangeText={setEditUnit}
+              placeholderTextColor={isDark ? '#666' : '#999'}
+            />
+            
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.cancelButton]}
+                onPress={() => setShowEditModal(false)}
+              >
+                <Text style={styles.modalButtonText}>Abbrechen</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.saveButton]}
+                onPress={handleSaveEdit}
+              >
+                <Text style={styles.modalButtonText}>Speichern</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </View>
-      )}
-    </ScrollView>
+      </Modal>
+    </>
   );
 }
 
@@ -315,6 +411,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    marginBottom: 4,
   },
   barcodeLabel: {
     fontSize: 12,
@@ -367,5 +464,73 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 24,
     fontWeight: 'bold',
+  },
+  editButton: {
+    padding: 8,
+  },
+  /* Modal Styles */
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 20,
+    width: '85%',
+    maxWidth: 400,
+  },
+  modalContentDark: {
+    backgroundColor: '#2a2a2a',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    marginBottom: 20,
+    color: '#333',
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 8,
+    color: '#333',
+  },
+  modalInput: {
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 15,
+    fontSize: 16,
+    backgroundColor: '#f9f9f9',
+  },
+  modalInputDark: {
+    backgroundColor: '#1a1a1a',
+    borderColor: '#444',
+    color: '#fff',
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 20,
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  cancelButton: {
+    backgroundColor: '#ddd',
+  },
+  saveButton: {
+    backgroundColor: '#4CAF50',
+  },
+  modalButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
   },
 });

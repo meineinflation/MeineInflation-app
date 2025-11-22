@@ -40,7 +40,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [autoWeight, setAutoWeight] = useState(true);
   const [newProduct, setNewProduct] = useState({
     name: '',
-    unit: 'Monat',
+    unit: '',
     frequency: 'monthly',
     price: '',
     weight: '',
@@ -302,7 +302,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       name: newProduct.name,
       category: categoryInfo.id,
       ...(categoryInfo.id === 'energie' && { subCategory: newProduct.subCategory }),
-      unit: 'Monat',
+      unit: newProduct.unit,
       frequency: newProduct.frequency,  // Store billing frequency for correct normalization
       startPrice: monthlyPrice,
       currentPrice: monthlyPrice,
@@ -319,7 +319,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       await addProduct(product);
       setNewProduct({ 
         name: '', 
-        unit: 'Monat', 
+        unit: '', 
         frequency: 'monthly', 
         price: '', 
         weight: '', 
@@ -499,7 +499,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       await updateProduct(updated);
       setEditingProduct(null);
       setNewProduct({
-        name: '', unit: 'Monat', frequency: 'monthly', price: '', weight: '',
+        name: '', unit: '', frequency: 'monthly', price: '', weight: '',
         barcode: '', subCategory: undefined, quantityValue: '', quantityUnit: 'g',
       });
       setShowAddForm(false);

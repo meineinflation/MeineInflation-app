@@ -1203,6 +1203,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 maxLength={10}
               />
               
+              <Text style={[styles.conversionHint, { marginTop: 4 }]}>
+                Rechnungsdatum eingeben. Auch vergangenes möglich.
+              </Text>
             </ScrollView>
             
             <View style={styles.modalButtons}>

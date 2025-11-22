@@ -501,6 +501,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
         return;
       }
       
+      // Check if price changed
+      const priceChanged = price !== editingProduct.startPrice;
+      
       const updated = {
         ...editingProduct,
         name: newProduct.name,
@@ -508,6 +511,17 @@ export default function CategoryDetailScreen({ route, navigation }) {
         weight,
         barcode: newProduct.barcode,
         startPrice: price,
+        // If price changed, update currentPrice and add to history
+        ...(priceChanged && {
+          currentPrice: price,
+          history: [
+            ...(editingProduct.history || []),
+            {
+              date: new Date().toISOString(),
+              price: price,
+            }
+          ]
+        }),
         ...(categoryInfo.id === 'lebensmittel' && newProduct.quantityValue && {
           quantityValue: parseFloat(newProduct.quantityValue.replace(',', '.')),
           quantityUnit: newProduct.quantityUnit,

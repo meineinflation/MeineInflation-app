@@ -17,6 +17,7 @@ export default function SearchScreen({ navigation }) {
   const [editName, setEditName] = useState('');
   const [editWeight, setEditWeight] = useState('');
   const [editUnit, setEditUnit] = useState('');
+  const [editBarcode, setEditBarcode] = useState('');
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -77,6 +78,7 @@ export default function SearchScreen({ navigation }) {
     setEditName(product.name || '');
     setEditWeight(product.weight?.toString() || '0');
     setEditUnit(product.unit || '');
+    setEditBarcode(product.barcode || '');
     setShowEditModal(true);
   };
 
@@ -98,6 +100,7 @@ export default function SearchScreen({ navigation }) {
         name: editName.trim(),
         weight: weight,
         unit: editUnit.trim(),
+        barcode: editBarcode.trim(),
       };
       await updateProduct(updated);
       setShowEditModal(false);
@@ -270,6 +273,14 @@ export default function SearchScreen({ navigation }) {
               style={[styles.modalInput, isDark && styles.modalInputDark]}
               value={editUnit}
               onChangeText={setEditUnit}
+              placeholderTextColor={isDark ? '#666' : '#999'}
+            />
+            
+            <Text style={[styles.label, isDark && styles.textDark]}>Barcode</Text>
+            <TextInput
+              style={[styles.modalInput, isDark && styles.modalInputDark]}
+              value={editBarcode}
+              onChangeText={setEditBarcode}
               placeholderTextColor={isDark ? '#666' : '#999'}
             />
             

@@ -492,6 +492,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       const updated = {
         ...editingProduct,
         name: newProduct.name,
+        unit: newProduct.unit,
         weight,
         barcode: newProduct.barcode,
       };

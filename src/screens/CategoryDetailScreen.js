@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, DatePickerAndroid, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
@@ -61,27 +61,12 @@ export default function CategoryDetailScreen({ route, navigation }) {
     return `${year}-${month}-${day}`;
   };
 
-  const handleDatePick = async () => {
-    if (Platform.OS === 'android') {
-      // Parse existing date
-      const [year, month, day] = updateDate.split('-');
-      const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-      try {
-        const { action, year: resYear, month: resMonth, day: resDay } = await DatePickerAndroid.open({
-          date: currentDate,
-        });
-        if (action === DatePickerAndroid.dateSetAction) {
-          const newDate = new Date(resYear, resMonth, resDay);
-          const year = newDate.getFullYear();
-          const month = String(newDate.getMonth() + 1).padStart(2, '0');
-          const day = String(newDate.getDate()).padStart(2, '0');
-          setUpdateDate(`${year}-${month}-${day}`);
-        }
-      } catch (err) {
-        console.log('Error opening date picker:', err);
-      }
-    }
-    // iOS uses modal with DateTimePicker component (see showDatePicker state)
+  const handleDatePick = () => {
+    // Parse current updateDate and set datePickerValue
+    const [year, month, day] = updateDate.split('-');
+    const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+    setDatePickerValue(currentDate);
+    setShowDatePicker(true);
   };
 
   const loadData = async () => {
@@ -1243,17 +1228,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 
                 <TouchableOpacity
                   style={[styles.datePickerButton, isDark && styles.datePickerButtonDark, { marginTop: 8 }]}
-                  onPress={() => {
-                    if (Platform.OS === 'android') {
-                      handleDatePick();
-                    } else {
-                      // Parse current updateDate and set datePickerValue
-                      const [year, month, day] = updateDate.split('-');
-                      const currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-                      setDatePickerValue(currentDate);
-                      setShowDatePicker(true);
-                    }
-                  }}
+                  onPress={handleDatePick}
                 >
                   <Ionicons name="calendar-outline" size={20} color={isDark ? '#fff' : '#333'} />
                 </TouchableOpacity>
@@ -1304,54 +1279,71 @@ export default function CategoryDetailScreen({ route, navigation }) {
         </View>
       </Modal>
 
-      {/* iOS Date Picker Modal */}
-      {Platform.OS === 'ios' && showDatePicker && (
-        <Modal
-          visible={true}
-          transparent={true}
-          animationType="fade"
-          onRequestClose={() => setShowDatePicker(false)}
-        >
-          <TouchableWithoutFeedback onPress={() => setShowDatePicker(false)}>
-            <View style={styles.modalOverlay}>
-              <TouchableWithoutFeedback>
-                <View style={[styles.datePickerIOSContainer, isDark && styles.datePickerIOSContainerDark]}>
-                  <View style={styles.datePickerIOSHeader}>
-                    <TouchableOpacity
-                      onPress={() => setShowDatePicker(false)}
-                      style={styles.datePickerIOSCancel}
-                    >
-                      <Text style={{ color: '#666', fontSize: 16 }}>Abbrechen</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => {
-                        const year = datePickerValue.getFullYear();
-                        const month = String(datePickerValue.getMonth() + 1).padStart(2, '0');
-                        const day = String(datePickerValue.getDate()).padStart(2, '0');
-                        setUpdateDate(`${year}-${month}-${day}`);
-                        setShowDatePicker(false);
+      {/* Date Picker Modal (iOS) / Native Dialog (Android) */}
+      {showDatePicker && (
+        Platform.OS === 'ios' ? (
+          <Modal
+            visible={true}
+            transparent={true}
+            animationType="fade"
+            onRequestClose={() => setShowDatePicker(false)}
+          >
+            <TouchableWithoutFeedback onPress={() => setShowDatePicker(false)}>
+              <View style={styles.modalOverlay}>
+                <TouchableWithoutFeedback>
+                  <View style={[styles.datePickerIOSContainer, isDark && styles.datePickerIOSContainerDark]}>
+                    <View style={styles.datePickerIOSHeader}>
+                      <TouchableOpacity
+                        onPress={() => setShowDatePicker(false)}
+                        style={styles.datePickerIOSCancel}
+                      >
+                        <Text style={{ color: '#666', fontSize: 16 }}>Abbrechen</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          const year = datePickerValue.getFullYear();
+                          const month = String(datePickerValue.getMonth() + 1).padStart(2, '0');
+                          const day = String(datePickerValue.getDate()).padStart(2, '0');
+                          setUpdateDate(`${year}-${month}-${day}`);
+                          setShowDatePicker(false);
+                        }}
+                        style={styles.datePickerIOSDone}
+                      >
+                        <Text style={{ color: '#007AFF', fontSize: 16, fontWeight: '600' }}>Fertig</Text>
+                      </TouchableOpacity>
+                    </View>
+                    <DateTimePicker
+                      value={datePickerValue}
+                      mode="date"
+                      display="spinner"
+                      onChange={(event, selectedDate) => {
+                        if (selectedDate) {
+                          setDatePickerValue(selectedDate);
+                        }
                       }}
-                      style={styles.datePickerIOSDone}
-                    >
-                      <Text style={{ color: '#007AFF', fontSize: 16, fontWeight: '600' }}>Fertig</Text>
-                    </TouchableOpacity>
+                      textColor={isDark ? '#fff' : '#000'}
+                    />
                   </View>
-                  <DateTimePicker
-                    value={datePickerValue}
-                    mode="date"
-                    display="spinner"
-                    onChange={(event, selectedDate) => {
-                      if (selectedDate) {
-                        setDatePickerValue(selectedDate);
-                      }
-                    }}
-                    textColor={isDark ? '#fff' : '#000'}
-                  />
-                </View>
-              </TouchableWithoutFeedback>
-            </View>
-          </TouchableWithoutFeedback>
-        </Modal>
+                </TouchableWithoutFeedback>
+              </View>
+            </TouchableWithoutFeedback>
+          </Modal>
+        ) : (
+          <DateTimePicker
+            value={datePickerValue}
+            mode="date"
+            display="default"
+            onChange={(event, selectedDate) => {
+              setShowDatePicker(false);
+              if (event.type === 'set' && selectedDate) {
+                const year = selectedDate.getFullYear();
+                const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                const day = String(selectedDate.getDate()).padStart(2, '0');
+                setUpdateDate(`${year}-${month}-${day}`);
+              }
+            }}
+          />
+        )
       )}
 
       {showScanner && (

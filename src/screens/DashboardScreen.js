@@ -170,15 +170,15 @@ export default function DashboardScreen({ navigation }) {
               : i18n.t('dashboard.sameAsOfficial')}
           </Text>
         )}
+        
+        <TouchableOpacity 
+          style={styles.shareButton}
+          onPress={handleShare}
+          disabled={!inflationData}
+        >
+          <Text style={styles.shareButtonText}>{i18n.t('common.share')}</Text>
+        </TouchableOpacity>
       </View>
-
-      <TouchableOpacity 
-        style={styles.shareButton}
-        onPress={handleShare}
-        disabled={!inflationData}
-      >
-        <Text style={styles.shareButtonText}>{i18n.t('common.share')}</Text>
-      </TouchableOpacity>
 
       {/* Quick Add - Kategorien */}
       <View style={styles.quickAddSection}>
@@ -347,8 +347,7 @@ const styles = StyleSheet.create({
   },
   shareButton: {
     backgroundColor: '#FF6B6B',
-    marginHorizontal: 20,
-    marginBottom: 15,
+    marginTop: 20,
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',

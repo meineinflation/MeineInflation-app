@@ -11,10 +11,9 @@ import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import DashboardScreen from './src/screens/DashboardScreen';
 import TrackingScreen from './src/screens/TrackingScreen';
 import CategoryDetailScreen from './src/screens/CategoryDetailScreen';
-import SearchScreen from './src/screens/SearchScreen';
+import StatisticsScreen from './src/screens/StatisticsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import HelpScreen from './src/screens/HelpScreen';
-import AdvancedStatsScreen from './src/screens/AdvancedStatsScreen';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -129,14 +128,6 @@ function AppContent() {
             headerShown: false,
           }}
         />
-        <Stack.Screen 
-          name="AdvancedStats" 
-          component={AdvancedStatsScreen}
-          options={{ 
-            title: 'Erweiterte Statistiken',
-            headerShown: true,
-          }}
-        />
       </Stack.Navigator>
     );
   }
@@ -173,8 +164,8 @@ function AppContent() {
     );
   }
 
-  // Stack Navigator for Search
-  function SearchStack() {
+  // Stack Navigator for Statistics
+  function StatisticsStack() {
     return (
       <Stack.Navigator
         screenOptions={{
@@ -185,10 +176,10 @@ function AppContent() {
         }}
       >
         <Stack.Screen 
-          name="SearchMain" 
-          component={SearchScreen}
+          name="StatisticsMain" 
+          component={StatisticsScreen}
           options={{ 
-            title: 'Suche',
+            title: 'Statistik',
             headerShown: true,
           }}
         />
@@ -263,15 +254,15 @@ function AppContent() {
           }}
         />
         <Tab.Screen 
-          name="Search" 
-          component={SearchStack}
+          name="Statistics" 
+          component={StatisticsStack}
           options={{ 
-            title: 'Suche',
-            tabBarLabel: 'Suche',
-            tabBarAccessibilityLabel: 'Suche Tab',
+            title: 'Statistik',
+            tabBarLabel: 'Statistik',
+            tabBarAccessibilityLabel: 'Statistik Tab',
             headerShown: false,
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="search" size={size} color={color} />
+              <Ionicons name="bar-chart-outline" size={size} color={color} />
             ),
           }}
         />

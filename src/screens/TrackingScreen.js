@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, Alert, TextInput } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +11,8 @@ import i18n from '../utils/i18n';
 export default function TrackingScreen({ navigation, route }) {
   const [productCounts, setProductCounts] = useState({});
   const [settings, setSettings] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [allProducts, setAllProducts] = useState([]);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -18,6 +20,7 @@ export default function TrackingScreen({ navigation, route }) {
     try {
       const [prods, userSettings] = await Promise.all([getProducts(), getSettings()]);
       setSettings(userSettings);
+      setAllProducts(prods);
       
       // Count products per category
       const counts = {};
@@ -138,38 +141,123 @@ export default function TrackingScreen({ navigation, route }) {
     return selectedCategories.length === 0 || selectedCategories.includes(cat.id);
   });
 
+  // Filter products based on search
+  const filteredProducts = allProducts.filter(product => {
+    if (!searchQuery.trim()) return false;
+    const query = searchQuery.toLowerCase();
+    return product.name.toLowerCase().includes(query) ||
+           product.category.toLowerCase().includes(query) ||
+           (product.barcode && product.barcode.includes(query));
+  });
+
+  const handleEditProduct = (product) => {
+    const category = CATEGORIES.find(cat => cat.id === product.category);
+    navigation.navigate('CategoryDetail', {
+      category: category,
+      editProductId: product.id
+    });
+  };
+
+  const showSearchResults = searchQuery.trim().length > 0;
+
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
-      <View style={styles.grid}>
-        {visibleCategories.map((category) => (
-          <TouchableOpacity
-            key={category.id}
-            style={[styles.categoryCard, isDark && styles.categoryCardDark]}
-            onPress={() => handleCategoryPress(category)}
-          >
-            <View style={[styles.iconContainer, { backgroundColor: category.color + '20' }]}>
-              <Ionicons 
-                name={category.iconName} 
-                size={32} 
-                color={category.color} 
-              />
-            </View>
-            <Text style={[styles.categoryName, isDark && styles.textDark]}>
-              {category.name}
-            </Text>
-            <View style={[styles.badge, { backgroundColor: category.color }]}>
-              <Text style={styles.badgeText}>
-                {productCounts[category.id] || 0}
+      {/* Search Bar */}
+      <View style={[styles.searchContainer, isDark && styles.searchContainerDark]}>
+        <Ionicons name="search" size={20} color={isDark ? '#999' : '#666'} style={styles.searchIcon} />
+        <TextInput
+          style={[styles.searchInput, isDark && styles.searchInputDark]}
+          placeholder="Suche nach Name, Kategorie oder Barcode..."
+          placeholderTextColor={isDark ? '#666' : '#999'}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+        {searchQuery.length > 0 && (
+          <TouchableOpacity onPress={() => setSearchQuery('')} style={styles.clearButton}>
+            <Ionicons name="close-circle" size={20} color={isDark ? '#999' : '#666'} />
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* Search Results */}
+      {showSearchResults ? (
+        <View style={styles.searchResults}>
+          {filteredProducts.length > 0 ? (
+            filteredProducts.map((product) => {
+              const category = CATEGORIES.find(cat => cat.id === product.category);
+              const displayUnit = product.unit && product.unit !== 'Monat' 
+                ? product.unit 
+                : (product.quantityValue && product.quantityUnit 
+                  ? `${product.quantityValue} ${product.quantityUnit}` 
+                  : '');
+              
+              return (
+                <TouchableOpacity
+                  key={product.id}
+                  style={[styles.searchResultItem, isDark && styles.searchResultItemDark]}
+                  onPress={() => handleEditProduct(product)}
+                >
+                  <View style={styles.searchResultLeft}>
+                    <View style={[styles.searchResultIcon, { backgroundColor: category?.color + '20' }]}>
+                      <Ionicons name={category?.iconName || 'cube'} size={24} color={category?.color || '#666'} />
+                    </View>
+                    <View style={styles.searchResultInfo}>
+                      <Text style={[styles.searchResultName, isDark && styles.textDark]}>{product.name}</Text>
+                      <Text style={[styles.searchResultDetails, isDark && styles.textDarkMuted]}>
+                        {category?.name || product.category}
+                        {displayUnit && ` • ${displayUnit}`}
+                        {` • Gewichtung: ${product.weight}%`}
+                      </Text>
+                    </View>
+                  </View>
+                  <Ionicons name="chevron-forward" size={20} color={isDark ? '#666' : '#999'} />
+                </TouchableOpacity>
+              );
+            })
+          ) : (
+            <View style={styles.noResults}>
+              <Ionicons name="search-outline" size={48} color={isDark ? '#666' : '#ccc'} />
+              <Text style={[styles.noResultsText, isDark && styles.textDarkMuted]}>
+                Keine Artikel gefunden
               </Text>
             </View>
-          </TouchableOpacity>
-        ))}
-      </View>
-      
-      {Object.values(productCounts).every(c => c === 0) && (
-        <Text style={[styles.hintText, isDark && styles.textDark]}>
-          Wähle eine Kategorie und füge deine ersten Ausgaben hinzu
-        </Text>
+          )}
+        </View>
+      ) : (
+        // Category Grid (only show when not searching)
+        <>
+          <View style={styles.grid}>
+            {visibleCategories.map((category) => (
+              <TouchableOpacity
+                key={category.id}
+                style={[styles.categoryCard, isDark && styles.categoryCardDark]}
+                onPress={() => handleCategoryPress(category)}
+              >
+                <View style={[styles.iconContainer, { backgroundColor: category.color + '20' }]}>
+                  <Ionicons 
+                    name={category.iconName} 
+                    size={32} 
+                    color={category.color} 
+                  />
+                </View>
+                <Text style={[styles.categoryName, isDark && styles.textDark]}>
+                  {category.name}
+                </Text>
+                <View style={[styles.badge, { backgroundColor: category.color }]}>
+                  <Text style={styles.badgeText}>
+                    {productCounts[category.id] || 0}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+          
+          {Object.values(productCounts).every(c => c === 0) && (
+            <Text style={[styles.hintText, isDark && styles.textDark]}>
+              Wähle eine Kategorie und füge deine ersten Ausgaben hinzu
+            </Text>
+          )}
+        </>
       )}
     </ScrollView>
   );
@@ -182,6 +270,98 @@ const styles = StyleSheet.create({
   },
   containerDark: {
     backgroundColor: '#121212',
+  },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    margin: 15,
+    marginBottom: 10,
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  searchContainerDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  searchIcon: {
+    marginRight: 10,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+    color: '#000',
+  },
+  searchInputDark: {
+    color: '#e0e0e0',
+  },
+  clearButton: {
+    padding: 5,
+  },
+  searchResults: {
+    padding: 15,
+    paddingTop: 5,
+  },
+  searchResultItem: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 15,
+    marginBottom: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  searchResultItemDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  searchResultLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  searchResultIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  searchResultInfo: {
+    flex: 1,
+  },
+  searchResultName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 4,
+  },
+  searchResultDetails: {
+    fontSize: 13,
+    color: '#666',
+  },
+  noResults: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+  noResultsText: {
+    fontSize: 16,
+    color: '#999',
+    marginTop: 12,
+  },
+  textDarkMuted: {
+    color: '#999',
   },
   grid: {
     flexDirection: 'row',

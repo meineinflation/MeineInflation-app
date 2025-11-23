@@ -561,13 +561,48 @@ export default function CategoryDetailScreen({ route, navigation }) {
       return;
     }
     
-    // handleUpdatePrice will validate the price via parsePriceInput
-    await handleUpdatePrice(product, priceToUse);
-    
-    setShowAssignModal(false);
-    setScannedData(null);
-    setSelectedProductId(null);
-    setManualScannedPrice('');
+    try {
+      const price = parseFloat(priceToUse.replace(',', '.'));
+      
+      if (isNaN(price) || price <= 0) {
+        Alert.alert('Fehler', 'Ungültiger Preis');
+        return;
+      }
+      
+      // Update product with scanned data (name, unit) and new price
+      const updated = {
+        ...product,
+        name: scannedData.name || product.name, // Use scanned name if available
+        unit: scannedData.quantityValue && scannedData.quantityUnit 
+          ? `${scannedData.quantityValue}${scannedData.quantityUnit}` 
+          : product.unit, // Use scanned unit if available
+        currentPrice: price,
+        history: [
+          ...(product.history || []),
+          {
+            date: new Date().toISOString(),
+            price: price,
+          }
+        ],
+        ...(scannedData.barcode && { barcode: scannedData.barcode }),
+        ...(categoryInfo.id === 'lebensmittel' && scannedData.quantityValue && {
+          quantityValue: parseFloat(scannedData.quantityValue),
+          quantityUnit: scannedData.quantityUnit,
+        }),
+      };
+      
+      await updateProduct(updated);
+      await loadData();
+      Alert.alert('Erfolg', `Artikel "${scannedData.name || product.name}" aktualisiert`);
+      
+      setShowAssignModal(false);
+      setScannedData(null);
+      setSelectedProductId(null);
+      setManualScannedPrice('');
+    } catch (error) {
+      console.error('Error updating product:', error);
+      Alert.alert('Fehler', 'Produkt konnte nicht aktualisiert werden');
+    }
   };
   
   const handleCreateNew = () => {

@@ -404,7 +404,7 @@ export default function SettingsScreen({ navigation }) {
 
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
-      <View style={styles.section}>
+      <View style={styles.firstSection}>
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <Text style={[styles.settingLabel, isDark && styles.textDark]}>
             Design
@@ -760,6 +760,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: '#fff',
+  },
+  firstSection: {
+    marginTop: 20,
+    paddingHorizontal: 20,
   },
   section: {
     marginTop: 12,

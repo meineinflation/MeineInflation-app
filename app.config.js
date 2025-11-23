@@ -16,7 +16,7 @@ export default {
     ios: {
       supportsTablet: true,
       bundleIdentifier: "com.meineinflation.app",
-      buildNumber: "2",
+      buildNumber: "3",
       config: {
         usesNonExemptEncryption: false
       }
@@ -27,6 +27,7 @@ export default {
         backgroundColor: "#FF6B6B"
       },
       package: "com.meineinflation.app",
+      versionCode: 3,
       permissions: ["RECEIVE_BOOT_COMPLETED", "VIBRATE"]
     },
     web: {

@@ -17,6 +17,15 @@
       "ios": {
         "simulator": false
       }
+    },
+    "production-apk": {
+      "channel": "production",
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": false
+      }
     }
   }
 }

@@ -232,7 +232,7 @@ export default function StatisticsScreen({ navigation }) {
                         {averagePriceIncrease >= 0 ? '+' : ''}{averagePriceIncrease.toFixed(1)}%
                       </Text>
                       <Text style={[styles.statLabel, isDark && styles.textDarkMuted]}>
-                        Durchschnittliche Änderung
+                        Ø Änderung
                       </Text>
                     </View>
                     <View style={styles.statItem}>
@@ -483,13 +483,6 @@ export default function StatisticsScreen({ navigation }) {
               </View>
             )}
 
-            {/* Premium Badge */}
-            <View style={styles.premiumActiveHint}>
-              <Ionicons name="checkmark-circle" size={20} color="#4CAF50" />
-              <Text style={[styles.premiumActiveText, isDark && styles.textDark]}>
-                Premium aktiv • CSV Import/Export & Barcode Scanner verfügbar
-              </Text>
-            </View>
           </>
         ) : (
           // Premium is disabled - Show info card
@@ -502,12 +495,11 @@ export default function StatisticsScreen({ navigation }) {
               Erweiterte Statistiken
             </Text>
             <Text style={[styles.premiumText, isDark && styles.textDarkMuted]}>
-              Diese Features sind bald verfügbar:{'\n\n'}
-              📊 Preisentwicklung über Zeit{'\n'}
-              📈 Detaillierte Trends & Analysen{'\n'}
-              📥 CSV Import & Export{'\n'}
-              📱 Barcode Scanner{'\n'}
-              ∞ Unlimitierte Artikel
+              Erweiterte Premium-Statistiken:{'\n\n'}
+              📊 Top Preistreiber{'\n'}
+              📈 Detaillierte Kategorieanalyse{'\n'}
+              🔮 5-Jahres-Inflationsprognose{'\n'}
+              🇦🇹🇩🇪 Vergleich mit Durchschnitt (AT/DE)
             </Text>
             <TouchableOpacity 
               style={styles.premiumButton}

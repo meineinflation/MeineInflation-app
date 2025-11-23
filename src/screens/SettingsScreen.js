@@ -998,7 +998,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#E3F2FD',
     borderRadius: 8,
     padding: 12,
-    marginTop: 12,
     flexDirection: 'row',
     alignItems: 'flex-start',
   },

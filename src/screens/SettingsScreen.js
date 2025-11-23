@@ -289,7 +289,17 @@ export default function SettingsScreen({ navigation }) {
             isDark && styles.exportButtonDark,
             !settings.isPremium && styles.exportButtonLocked
           ]}
-          onPress={() => navigation.navigate('DataManagement')}
+          onPress={() => {
+            if (!settings.isPremium) {
+              Alert.alert(
+                '🔒 Premium-Feature',
+                'Daten-Management ist ein Premium-Feature.\n\nAktiviere Premium in den Einstellungen, um während der Beta-Phase kostenlosen Zugriff zu erhalten!',
+                [{ text: 'OK' }]
+              );
+            } else {
+              navigation.navigate('DataManagement');
+            }
+          }}
         >
           <View style={styles.exportButtonContent}>
             <Ionicons 

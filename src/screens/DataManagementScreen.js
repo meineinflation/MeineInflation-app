@@ -401,10 +401,7 @@ export default function DataManagementScreen({ navigation }) {
 
         {/* Section: CSV Import */}
         <View style={styles.section}>
-          <View style={styles.sectionTitleRow}>
-            <Text style={[styles.sectionTitle, isDarkMode && styles.textDark]}>Daten importieren</Text>
-            {!isPremium && <Ionicons name="lock-closed" size={18} color="#FF6B6B" style={{ marginLeft: 8 }} />}
-          </View>
+          <Text style={[styles.sectionTitle, isDarkMode && styles.textDark]}>Daten importieren</Text>
           <Text style={[styles.sectionDescription, isDarkMode && styles.textSecondaryDark]}>
             Importiere eine CSV-Datei mit deinen Ausgaben. {!isPremium && '(Premium-Feature)'}
           </Text>

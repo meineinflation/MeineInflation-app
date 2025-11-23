@@ -34,6 +34,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [updateQuantityUnit, setUpdateQuantityUnit] = useState('g');
   const [updateDate, setUpdateDate] = useState(new Date().toISOString().split('T')[0]);
   const [addDate, setAddDate] = useState(new Date().toISOString().split('T')[0]);
+  const [addDateDisplay, setAddDateDisplay] = useState('');
+  const [updateDateDisplay, setUpdateDateDisplay] = useState('');
   const [editingProduct, setEditingProduct] = useState(null);
   const [autoWeight, setAutoWeight] = useState(true);
   const [newProduct, setNewProduct] = useState({
@@ -986,19 +988,26 @@ export default function CategoryDetailScreen({ route, navigation }) {
               style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14 }]}
               placeholder="DD.MM.YYYY (z.B. 15.01.2024)"
               placeholderTextColor={isDark ? '#666' : '#999'}
-              value={(() => {
+              value={addDateDisplay || (() => {
                 if (!addDate) return '';
                 const [year, month, day] = addDate.split('-');
                 return `${day}.${month}.${year}`;
               })()}
               onChangeText={(text) => {
-                // Parse DD.MM.YYYY format
+                setAddDateDisplay(text);
                 if (text === '') {
-                  setAddDate('');
+                  setAddDate(new Date().toISOString().split('T')[0]);
                 } else if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
                   const [day, month, year] = text.split('.');
                   setAddDate(`${year}-${month}-${day}`);
                 }
+              }}
+              onBlur={() => {
+                if (addDateDisplay && addDateDisplay.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
+                  const [day, month, year] = addDateDisplay.split('.');
+                  setAddDate(`${year}-${month}-${day}`);
+                }
+                setAddDateDisplay('');
               }}
               maxLength={10}
               returnKeyType="done"
@@ -1063,6 +1072,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   setEditingProduct(null);
                   setAutoWeight(true);
                   setAddDate(new Date().toISOString().split('T')[0]);
+                  setAddDateDisplay('');
                 }}
               >
                 <Text style={styles.cancelButtonText}>Abbrechen</Text>
@@ -1256,19 +1266,26 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14 }]}
                 placeholder="DD.MM.YYYY (z.B. 15.01.2024)"
                 placeholderTextColor={isDark ? '#666' : '#999'}
-                value={(() => {
+                value={updateDateDisplay || (() => {
                   if (!updateDate) return '';
                   const [year, month, day] = updateDate.split('-');
                   return `${day}.${month}.${year}`;
                 })()}
                 onChangeText={(text) => {
-                  // Parse DD.MM.YYYY format
+                  setUpdateDateDisplay(text);
                   if (text === '') {
-                    setUpdateDate('');
+                    setUpdateDate(new Date().toISOString().split('T')[0]);
                   } else if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
                     const [day, month, year] = text.split('.');
                     setUpdateDate(`${year}-${month}-${day}`);
                   }
+                }}
+                onBlur={() => {
+                  if (updateDateDisplay && updateDateDisplay.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
+                    const [day, month, year] = updateDateDisplay.split('.');
+                    setUpdateDate(`${year}-${month}-${day}`);
+                  }
+                  setUpdateDateDisplay('');
                 }}
                 maxLength={10}
                 returnKeyType="done"
@@ -1286,6 +1303,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 onPress={() => {
                   setShowUpdateModal(false);
                   setCurrentUpdateProduct(null);
+                  setUpdateDateDisplay('');
+                  setUpdateDate(new Date().toISOString().split('T')[0]);
+                  setUpdateQuantityValue('');
+                  setUpdateQuantityUnit('g');
                 }}
               >
                 <Text style={styles.cancelButtonText}>Abbrechen</Text>

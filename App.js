@@ -15,6 +15,7 @@ import CategoryDetailScreen from './src/screens/CategoryDetailScreen';
 import StatisticsScreen from './src/screens/StatisticsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import ManageCategoriesScreen from './src/screens/ManageCategoriesScreen';
+import DataManagementScreen from './src/screens/DataManagementScreen';
 import HelpScreen from './src/screens/HelpScreen';
 
 SplashScreen.preventAutoHideAsync();
@@ -222,6 +223,14 @@ function AppContent() {
           component={ManageCategoriesScreen}
           options={{ 
             title: 'Kategorien verwalten',
+            headerShown: true,
+          }}
+        />
+        <Stack.Screen 
+          name="DataManagement" 
+          component={DataManagementScreen}
+          options={{ 
+            title: 'Daten-Management',
             headerShown: true,
           }}
         />

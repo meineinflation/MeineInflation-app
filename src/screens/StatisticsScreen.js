@@ -101,29 +101,6 @@ export default function StatisticsScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Pie Chart - Übersicht */}
-        {categoryStats.length > 0 && (
-          <View style={[styles.section, isDark && styles.sectionDark]}>
-            <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-              Verteilung nach Gewichtung
-            </Text>
-            <View style={styles.pieContainer}>
-              <PolarChart
-                data={categoryStats.map(item => ({
-                  value: item.weight,
-                  color: item.category.color,
-                  label: `${item.category.name}\n${item.weight.toFixed(0)}%`
-                }))}
-                labelKey="label"
-                valueKey="value"
-                colorKey="color"
-              >
-                <Pie.Chart innerRadius={60} />
-              </PolarChart>
-            </View>
-          </View>
-        )}
-
         {/* Category Breakdown */}
         <View style={[styles.section, isDark && styles.sectionDark]}>
           <Text style={[styles.sectionTitle, isDark && styles.textDark]}>

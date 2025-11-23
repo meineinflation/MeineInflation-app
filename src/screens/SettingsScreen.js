@@ -6,9 +6,6 @@ import { getSettings, saveSettings, getProducts, addProduct, updateProduct } fro
 import { scheduleMonthlyNotification, cancelMonthlyNotification, requestNotificationPermissions } from '../services/notifications';
 import { emitProductsRefresh } from '../services/eventBus';
 import { useTheme } from '../contexts/ThemeContext';
-import * as FileSystem from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
-import * as DocumentPicker from 'expo-document-picker';
 import i18n from '../utils/i18n';
 
 export default function SettingsScreen({ navigation }) {
@@ -114,292 +111,6 @@ export default function SettingsScreen({ navigation }) {
         },
       ]
     );
-  };
-
-  const handleExportCSV = async () => {
-    try {
-      const products = await getProducts();
-      
-      if (products.length === 0) {
-        Alert.alert('Keine Daten', 'Du hast noch keine Ausgaben zum Exportieren.');
-        return;
-      }
-
-      // CSV Header (with quantity and frequency fields)
-      const header = 'Name,Kategorie,Unterkategorie,Startpreis (€),Aktueller Preis (€),Gewichtung (%),Frequenz,Menge,Einheit,Preis/Einheit (€),Erstellt am\n';
-      
-      // CSV Rows
-      const rows = products.map(product => {
-        const name = `"${product.name.replace(/"/g, '""')}"`;
-        const category = product.category;
-        const subCategory = product.subCategory || '';
-        const startPrice = product.startPrice.toFixed(2);
-        const currentPrice = product.currentPrice.toFixed(2);
-        const weight = product.weight.toFixed(1);
-        const frequency = product.frequency || 'monthly';
-        const quantityValue = product.quantityValue || '';
-        const quantityUnit = product.quantityUnit || '';
-        const pricePerUnit = product.pricePerUnit ? product.pricePerUnit.toFixed(2) : '';
-        const createdAt = new Date(product.createdAt).toLocaleDateString('de-DE');
-        
-        return `${name},${category},${subCategory},${startPrice},${currentPrice},${weight},${frequency},${quantityValue},${quantityUnit},${pricePerUnit},${createdAt}`;
-      }).join('\n');
-
-      const csvContent = header + rows;
-      
-      // Save to file
-      const fileName = `meineinflation_export_${new Date().toISOString().split('T')[0]}.csv`;
-      const fileUri = FileSystem.documentDirectory + fileName;
-      
-      await FileSystem.writeAsStringAsync(fileUri, csvContent, {
-        encoding: FileSystem.EncodingType.UTF8,
-      });
-
-      // Share the file
-      const canShare = await Sharing.isAvailableAsync();
-      if (canShare) {
-        await Sharing.shareAsync(fileUri, {
-          mimeType: 'text/csv',
-          dialogTitle: 'Ausgaben exportieren',
-        });
-      } else {
-        Alert.alert('Erfolg', `Daten exportiert nach:\n${fileUri}`);
-      }
-      
-    } catch (error) {
-      console.error('Export error:', error);
-      Alert.alert('Fehler', 'Export fehlgeschlagen. Bitte versuche es erneut.');
-    }
-  };
-
-  const handleImportCSV = async () => {
-    try {
-      // Pick CSV file
-      const result = await DocumentPicker.getDocumentAsync({
-        type: 'text/comma-separated-values',
-        copyToCacheDirectory: true,
-      });
-
-      if (result.canceled) {
-        return;
-      }
-
-      // Read file content
-      const fileUri = result.assets[0].uri;
-      const csvContent = await FileSystem.readAsStringAsync(fileUri, {
-        encoding: FileSystem.EncodingType.UTF8,
-      });
-
-      // Parse CSV
-      const lines = csvContent.split('\n').filter(line => line.trim() !== '');
-      
-      if (lines.length < 2) {
-        Alert.alert('Fehler', 'Die CSV-Datei ist leer oder ungültig.');
-        return;
-      }
-
-      // Skip header row
-      const dataLines = lines.slice(1);
-      
-      const validProducts = [];
-      const errors = [];
-
-      for (let i = 0; i < dataLines.length; i++) {
-        const line = dataLines[i];
-        
-        // Parse CSV line properly (handle quoted strings with embedded commas)
-        const fields = [];
-        let currentField = '';
-        let insideQuotes = false;
-        
-        for (let j = 0; j < line.length; j++) {
-          const char = line[j];
-          const nextChar = line[j + 1];
-          
-          if (char === '"') {
-            if (insideQuotes && nextChar === '"') {
-              // Escaped quote ("")
-              currentField += '"';
-              j++; // Skip next quote
-            } else {
-              // Toggle quote state
-              insideQuotes = !insideQuotes;
-            }
-          } else if (char === ',' && !insideQuotes) {
-            // Field separator
-            fields.push(currentField.trim());
-            currentField = '';
-          } else {
-            currentField += char;
-          }
-        }
-        // Add last field
-        fields.push(currentField.trim());
-        
-        // Backward compatibility: Accept both old (7 fields) and new (10 fields) format
-        if (fields.length < 6) {
-          errors.push(`Zeile ${i + 2}: Ungültiges Format (zu wenig Felder)`);
-          continue;
-        }
-
-        const name = fields[0].trim();
-        const category = fields[1].trim();
-        const subCategory = fields[2].trim();
-        const startPrice = parseFloat(fields[3]);
-        const currentPrice = parseFloat(fields[4]);
-        const weight = parseFloat(fields[5]);
-        
-        // Detect CSV format: Legacy (10 columns) vs New (11 columns with frequency)
-        // Old: Name,Kategorie,Unterkategorie,Start,Current,Weight,Quantity,Unit,PPU,Created
-        // New: Name,Kategorie,Unterkategorie,Start,Current,Weight,Frequency,Quantity,Unit,PPU,Created
-        const hasFrequencyColumn = fields.length >= 11;
-        
-        let frequency, quantityValue, quantityUnit, pricePerUnit;
-        if (hasFrequencyColumn) {
-          // New format with frequency column
-          frequency = fields[6] && ['monthly', 'quarterly', 'yearly'].includes(fields[6].trim()) 
-            ? fields[6].trim() 
-            : 'monthly';
-          quantityValue = fields[7] ? parseFloat(fields[7]) : null;
-          quantityUnit = fields[8] ? fields[8].trim() : null;
-          pricePerUnit = fields[9] ? parseFloat(fields[9]) : null;
-        } else {
-          // Legacy format without frequency column (default to monthly)
-          frequency = 'monthly';
-          quantityValue = fields[6] ? parseFloat(fields[6]) : null;
-          quantityUnit = fields[7] ? fields[7].trim() : null;
-          pricePerUnit = fields[8] ? parseFloat(fields[8]) : null;
-        }
-
-        // Validate required fields
-        if (!name || !category) {
-          errors.push(`Zeile ${i + 2}: Name und Kategorie sind Pflichtfelder`);
-          continue;
-        }
-
-        if (isNaN(startPrice) || isNaN(currentPrice) || isNaN(weight)) {
-          errors.push(`Zeile ${i + 2}: Ungültige Zahlen bei ${name}`);
-          continue;
-        }
-
-        if (startPrice <= 0 || currentPrice <= 0) {
-          errors.push(`Zeile ${i + 2}: Preise müssen > 0 sein bei ${name}`);
-          continue;
-        }
-
-        if (weight < 0) {
-          errors.push(`Zeile ${i + 2}: Gewichtung muss >= 0 sein bei ${name}`);
-          continue;
-        }
-        
-        // Validate quantity fields if present
-        if (quantityValue !== null && (isNaN(quantityValue) || quantityValue <= 0)) {
-          errors.push(`Zeile ${i + 2}: Ungültige Menge bei ${name}`);
-          continue;
-        }
-
-        validProducts.push({
-          name,
-          category,
-          subCategory: subCategory || undefined,
-          startPrice,
-          currentPrice,
-          weight,
-          frequency,
-          ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
-        });
-      }
-
-      if (validProducts.length === 0) {
-        Alert.alert(
-          'Import fehlgeschlagen',
-          errors.length > 0 
-            ? `Keine gültigen Einträge gefunden.\n\n${errors.slice(0, 3).join('\n')}`
-            : 'Die CSV-Datei enthält keine gültigen Daten.'
-        );
-        return;
-      }
-
-      // Ask user about duplicates
-      Alert.alert(
-        'Daten importieren?',
-        `${validProducts.length} gültige Ausgaben gefunden.\n${errors.length > 0 ? `\n⚠️ ${errors.length} Fehler werden übersprungen.` : ''}\n\nWie sollen bestehende Ausgaben behandelt werden?`,
-        [
-          { text: 'Abbrechen', style: 'cancel' },
-          {
-            text: 'Nur neue hinzufügen',
-            onPress: () => importProducts(validProducts, false),
-          },
-          {
-            text: 'Alle importieren',
-            onPress: () => importProducts(validProducts, true),
-          },
-        ]
-      );
-    } catch (error) {
-      console.error('Import error:', error);
-      Alert.alert('Fehler', 'Import fehlgeschlagen. Bitte überprüfe das Dateiformat.');
-    }
-  };
-
-  const importProducts = async (products, allowOverwrite) => {
-    try {
-      const existingProducts = await getProducts();
-      const existingByName = new Map(
-        existingProducts.map(p => [p.name.toLowerCase(), p])
-      );
-      
-      let imported = 0;
-      let updated = 0;
-      let skipped = 0;
-
-      for (const product of products) {
-        const nameLower = product.name.toLowerCase();
-        const existing = existingByName.get(nameLower);
-        
-        if (existing) {
-          if (allowOverwrite) {
-            // Update existing product (including new quantity and frequency fields)
-            await updateProduct({
-              ...existing,
-              category: product.category,
-              subCategory: product.subCategory,
-              startPrice: product.startPrice,
-              currentPrice: product.currentPrice,
-              weight: product.weight,
-              frequency: product.frequency,
-              ...(product.quantityValue && {
-                quantityValue: product.quantityValue,
-                quantityUnit: product.quantityUnit,
-                pricePerUnit: product.pricePerUnit,
-              }),
-              updatedAt: new Date().toISOString(),
-            });
-            updated++;
-          } else {
-            // Skip duplicates
-            skipped++;
-          }
-        } else {
-          // Add new product
-          await addProduct(product);
-          imported++;
-        }
-      }
-
-      // Reload settings and notify all screens to refresh products
-      await loadSettings();
-      emitProductsRefresh();
-
-      Alert.alert(
-        'Import erfolgreich!',
-        `✅ ${imported} neue Ausgaben importiert${updated > 0 ? `\n🔄 ${updated} bestehende aktualisiert` : ''}${skipped > 0 ? `\n⏭️ ${skipped} übersprungen` : ''}`,
-        [{ text: 'OK' }]
-      );
-    } catch (error) {
-      console.error('Error importing products:', error);
-      Alert.alert('Fehler', 'Beim Importieren ist ein Fehler aufgetreten.');
-    }
   };
 
   return (
@@ -573,48 +284,18 @@ export default function SettingsScreen({ navigation }) {
 
       <View style={styles.section}>
         <TouchableOpacity 
-          style={[styles.exportButton, isDark && styles.exportButtonDark]}
-          onPress={handleExportCSV}
-        >
-          <View style={styles.exportButtonContent}>
-            <Ionicons name="download-outline" size={24} color="#FF6B6B" style={styles.exportIcon} />
-            <View style={styles.exportTextContainer}>
-              <Text style={[styles.exportButtonTitle, isDark && styles.textDark]}>
-                Daten exportieren (CSV)
-              </Text>
-              <Text style={[styles.exportButtonSubtitle, isDark && styles.textDarkMuted]}>
-                Alle Ausgaben als Tabelle herunterladen
-              </Text>
-            </View>
-          </View>
-          <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
-        </TouchableOpacity>
-
-        <View style={styles.itemSpacer} />
-        
-        <TouchableOpacity 
           style={[
             styles.exportButton, 
-            isDark && styles.exportButtonDark, 
+            isDark && styles.exportButtonDark,
             !settings.isPremium && styles.exportButtonLocked
           ]}
-          onPress={() => {
-            if (!settings.isPremium) {
-              Alert.alert(
-                '🔒 Premium-Feature',
-                'CSV Import ist ein Premium-Feature.\n\nAktiviere Premium in den Einstellungen, um während der Beta-Phase kostenlosen Zugriff zu erhalten!',
-                [{ text: 'OK' }]
-              );
-              return;
-            }
-            handleImportCSV();
-          }}
+          onPress={() => navigation.navigate('DataManagement')}
         >
           <View style={styles.exportButtonContent}>
             <Ionicons 
-              name={settings.isPremium ? "cloud-upload-outline" : "lock-closed"} 
+              name={settings.isPremium ? "cloud-outline" : "lock-closed"} 
               size={24} 
-              color={settings.isPremium ? "#4CAF50" : "#999"} 
+              color={settings.isPremium ? "#FF6B6B" : "#999"} 
               style={styles.exportIcon} 
             />
             <View style={styles.exportTextContainer}>
@@ -623,10 +304,10 @@ export default function SettingsScreen({ navigation }) {
                 isDark && styles.textDark,
                 !settings.isPremium && styles.exportButtonTitleLocked
               ]}>
-                Daten importieren (CSV) {!settings.isPremium && '🔒'}
+                Daten-Management {!settings.isPremium && '🔒'}
               </Text>
               <Text style={[styles.exportButtonSubtitle, isDark && styles.textDarkMuted]}>
-                CSV-Datei hochladen und Ausgaben automatisch eintragen
+                CSV Export & Import {!settings.isPremium && '(Premium)'}
               </Text>
             </View>
           </View>

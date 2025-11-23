@@ -27,6 +27,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [scannedData, setScannedData] = useState(null);
   const [selectedProductId, setSelectedProductId] = useState(null);
+  const [manualScannedPrice, setManualScannedPrice] = useState('');
   const [priceInputs, setPriceInputs] = useState({});
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [currentUpdateProduct, setCurrentUpdateProduct] = useState(null);
@@ -552,15 +553,21 @@ export default function CategoryDetailScreen({ route, navigation }) {
     const product = products.find(p => p.id === selectedProductId);
     if (!product) return;
     
-    // Extract price from scanned data and convert to string
-    const scannedPrice = scannedData.price?.toString() ?? '';
+    // Use manual price if available, otherwise use scanned price
+    const priceToUse = manualScannedPrice || scannedData.price?.toString() || '';
+    
+    if (!priceToUse) {
+      Alert.alert('Fehler', 'Bitte gib einen Preis ein');
+      return;
+    }
     
     // handleUpdatePrice will validate the price via parsePriceInput
-    await handleUpdatePrice(product, scannedPrice);
+    await handleUpdatePrice(product, priceToUse);
     
     setShowAssignModal(false);
     setScannedData(null);
     setSelectedProductId(null);
+    setManualScannedPrice('');
   };
   
   const handleCreateNew = () => {
@@ -1097,10 +1104,29 @@ export default function CategoryDetailScreen({ route, navigation }) {
               {scannedData?.name || 'Produkt'} gescannt
             </Text>
             
-            {scannedData?.price && (
+            {scannedData?.price ? (
               <Text style={[styles.scannedPrice, isDark && styles.textDark]}>
                 Preis: {scannedData.price}€
               </Text>
+            ) : (
+              <>
+                <Text style={[styles.noPriceWarning, isDark && styles.textDark]}>
+                  ⚠️ Kein Preis in Datenbank gefunden
+                </Text>
+                <Text style={[styles.label, isDark && styles.textDark, { marginTop: 12 }]}>
+                  Preis manuell eingeben
+                </Text>
+                <TextInput
+                  style={[styles.input, isDark && styles.inputDark, { marginTop: 8 }]}
+                  placeholder="z.B. 3,99"
+                  placeholderTextColor={isDark ? '#666' : '#999'}
+                  keyboardType="decimal-pad"
+                  value={manualScannedPrice}
+                  onChangeText={setManualScannedPrice}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                />
+              </>
             )}
             
             {products.length > 0 ? (
@@ -1139,6 +1165,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                       setShowAssignModal(false);
                       setScannedData(null);
                       setSelectedProductId(null);
+                      setManualScannedPrice('');
                     }}
                   >
                     <Text style={styles.cancelButtonText}>Abbrechen</Text>
@@ -1171,6 +1198,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     onPress={() => {
                       setShowAssignModal(false);
                       setScannedData(null);
+                      setManualScannedPrice('');
                     }}
                   >
                     <Text style={styles.cancelButtonText}>Abbrechen</Text>
@@ -1736,6 +1764,14 @@ const styles = StyleSheet.create({
     color: '#4CAF50',
     fontWeight: '600',
     marginBottom: 15,
+    textAlign: 'center',
+  },
+  noPriceWarning: {
+    fontSize: 15,
+    color: '#FF9800',
+    fontWeight: '600',
+    marginTop: 12,
+    marginBottom: 8,
     textAlign: 'center',
   },
   assignLabel: {

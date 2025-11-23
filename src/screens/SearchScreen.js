@@ -79,6 +79,12 @@ export default function SearchScreen({ navigation }) {
   };
 
   const handleEditProduct = (product) => {
+    console.log('🔍 SearchScreen - Edit Product:', {
+      name: product.name,
+      category: product.category,
+      premiumEnabled: settings?.premiumEnabled,
+      showButton: product.category === 'lebensmittel' && settings?.premiumEnabled
+    });
     setEditingProduct(product);
     setEditName(product.name || '');
     setEditWeight(product.weight?.toString() || '');

@@ -3,8 +3,10 @@ import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, useCol
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getProducts, updateProduct } from '../services/database';
+import { getSettings } from '../services/settings';
 import { CATEGORIES } from '../types';
 import i18n from '../utils/i18n';
+import BarcodeScanner from '../components/BarcodeScanner';
 
 export default function SearchScreen({ navigation }) {
   const [products, setProducts] = useState([]);
@@ -17,6 +19,9 @@ export default function SearchScreen({ navigation }) {
   const [editName, setEditName] = useState('');
   const [editWeight, setEditWeight] = useState('');
   const [editUnit, setEditUnit] = useState('');
+  const [editBarcode, setEditBarcode] = useState('');
+  const [showScanner, setShowScanner] = useState(false);
+  const [settings, setSettings] = useState(null);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -26,6 +31,8 @@ export default function SearchScreen({ navigation }) {
     try {
       const prods = await getProducts();
       setProducts(prods);
+      const setts = await getSettings();
+      setSettings(setts);
     } catch (err) {
       console.error('Error loading products:', err);
       setError('Fehler beim Laden der Artikel');
@@ -76,6 +83,31 @@ export default function SearchScreen({ navigation }) {
     setEditName(product.name || '');
     setEditWeight(product.weight?.toString() || '');
     setEditUnit(product.unit || '');
+    setEditBarcode(product.barcode || '');
+    setEditModalVisible(true);
+  };
+
+  const handleOpenScanner = () => {
+    setEditModalVisible(false);
+    setShowScanner(true);
+  };
+
+  const handleProductScanned = (scannedData) => {
+    if (scannedData.name) {
+      setEditName(scannedData.name);
+    }
+    if (scannedData.unit) {
+      setEditUnit(scannedData.unit);
+    }
+    if (scannedData.barcode) {
+      setEditBarcode(scannedData.barcode);
+    }
+    setShowScanner(false);
+    setEditModalVisible(true);
+  };
+
+  const handleCloseScanner = () => {
+    setShowScanner(false);
     setEditModalVisible(true);
   };
 
@@ -96,6 +128,7 @@ export default function SearchScreen({ navigation }) {
       name: editName.trim(),
       weight: weight,
       unit: editUnit.trim(),
+      barcode: editBarcode.trim(),
       updatedAt: new Date().toISOString(),
     };
 
@@ -117,6 +150,7 @@ export default function SearchScreen({ navigation }) {
     setEditName('');
     setEditWeight('');
     setEditUnit('');
+    setEditBarcode('');
   };
 
   const filteredProducts = products.filter(product => {
@@ -298,6 +332,19 @@ export default function SearchScreen({ navigation }) {
                     autoCapitalize="none"
                   />
 
+                  {editingProduct?.category === 'lebensmittel' && settings?.premiumEnabled && (
+                    <>
+                      <View style={{ height: 16 }} />
+                      <TouchableOpacity
+                        style={[styles.barcodeScanButton, isDark && styles.barcodeScanButtonDark]}
+                        onPress={handleOpenScanner}
+                      >
+                        <Ionicons name="barcode-outline" size={20} color="#007AFF" />
+                        <Text style={styles.barcodeScanButtonText}>Barcode scannen</Text>
+                      </TouchableOpacity>
+                    </>
+                  )}
+
                   <View style={styles.modalButtons}>
                     <TouchableOpacity 
                       style={[styles.modalButton, styles.cancelButton]}
@@ -318,6 +365,16 @@ export default function SearchScreen({ navigation }) {
           </View>
         </TouchableWithoutFeedback>
       </Modal>
+
+      {/* Barcode Scanner Modal */}
+      {showScanner && (
+        <Modal visible={showScanner} animationType="slide">
+          <BarcodeScanner 
+            onClose={handleCloseScanner} 
+            onProductScanned={handleProductScanned} 
+          />
+        </Modal>
+      )}
     </>
   );
 }
@@ -539,6 +596,26 @@ const styles = StyleSheet.create({
     backgroundColor: '#1a1a1a',
     borderColor: '#444',
     color: '#fff',
+  },
+  barcodeScanButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#E3F2FD',
+    borderRadius: 8,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#007AFF',
+  },
+  barcodeScanButtonDark: {
+    backgroundColor: '#1a2a3a',
+    borderColor: '#007AFF',
+  },
+  barcodeScanButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#007AFF',
   },
   modalButtons: {
     flexDirection: 'row',

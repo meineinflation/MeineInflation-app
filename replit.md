@@ -115,13 +115,19 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 
 ## Recent Updates (Nov 23, 2025)
 
-### Premium-Switch Feature - COMPLETED ✅ (Nov 23)
-**Feature:** Test-Premium-Switch jetzt vollständig funktional
+### Premium-Switch & 5-Jahres-Vorschau - COMPLETED ✅ (Nov 23)
+**Feature:** Test-Premium-Switch jetzt vollständig funktional + 5-Jahres-Vorschau wieder zugänglich
 - ✅ **StatisticsScreen**: Erweiterte Premium-Statistiken implementiert
   - Durchschnittliche Preis änderung über alle Artikel
   - Top 5 Preissteigerungen (größte Inflation)
   - Top 5 Preissenkungen (Deflation)
   - Visuelles Feedback mit Icons und Farben (rot=Steigerung, grün=Senkung)
+  - **Button zur 5-Jahres-Vorschau** (navigiert zu AdvancedStatsScreen)
+- ✅ **5-Jahres-Vorschau**: AdvancedStatsScreen zur Navigation hinzugefügt
+  - Projektion der monatlichen Kosten über 5 Jahre
+  - Inflation-basierte Hochrechnung
+  - Top Preistreiber und Kategorie-Breakdown
+  - Vergleich mit offizieller Inflation (AT/DE)
 - ✅ **CSV Import**: Bereits korrekt gelockt wenn Premium OFF
 - ✅ **Barcode Scanner**: Bereits korrekt gelockt wenn Premium OFF (nur Lebensmittel-Kategorie)
 - ✅ **Debug-Logging**: Premium-Status wird im StatisticsScreen geloggt
@@ -130,10 +136,12 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 - Premium-Status wird aus Settings-Datenbank geladen (`settings.isPremium`)
 - StatisticsScreen zeigt unterschiedliche UI basierend auf Premium-Status
 - Preisentwicklung berechnet aus `startPrice` vs `currentPrice` pro Produkt
+- AdvancedStatsScreen nutzt `getInflationProjection()` aus `src/utils/advancedStats.ts`
 - Alle Premium-Features sind bereit für Beta-Testphase ohne Bezahlung
 
 **Files Changed:**
-- `src/screens/StatisticsScreen.js` - Premium-Statistiken + Debug-Logging
+- `App.js` - AdvancedStatsScreen zur Statistics-Navigation hinzugefügt
+- `src/screens/StatisticsScreen.js` - Premium-Statistiken + 5-Jahres-Button + Debug-Logging
 - `src/screens/SettingsScreen.js` - Premium-Switch (bereits vorhanden)
 - `src/screens/CategoryDetailScreen.js` - Barcode Lock (bereits vorhanden)
 

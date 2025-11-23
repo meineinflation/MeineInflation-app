@@ -260,6 +260,23 @@ export default function StatisticsScreen({ navigation }) {
                 Premium aktiv • CSV Import/Export & Barcode Scanner verfügbar
               </Text>
             </View>
+
+            {/* 5-Jahres-Vorschau Button */}
+            <TouchableOpacity
+              style={[styles.projectionButton, isDark && styles.projectionButtonDark]}
+              onPress={() => navigation.navigate('AdvancedStats')}
+            >
+              <Ionicons name="trending-up" size={24} color="#FF6B6B" />
+              <View style={styles.projectionButtonContent}>
+                <Text style={[styles.projectionButtonTitle, isDark && styles.textDark]}>
+                  5-Jahres-Vorschau
+                </Text>
+                <Text style={[styles.projectionButtonSubtitle, isDark && styles.textDarkMuted]}>
+                  Projektion deiner zukünftigen Kosten
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
+            </TouchableOpacity>
           </>
         ) : (
           // Premium is disabled - Show info card
@@ -589,6 +606,39 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontStyle: 'italic',
     paddingVertical: 20,
+  },
+  projectionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    padding: 20,
+    marginTop: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    borderWidth: 2,
+    borderColor: '#FF6B6B',
+  },
+  projectionButtonDark: {
+    backgroundColor: '#1e1e1e',
+    borderColor: '#FF6B6B',
+  },
+  projectionButtonContent: {
+    flex: 1,
+    marginLeft: 15,
+  },
+  projectionButtonTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 4,
+  },
+  projectionButtonSubtitle: {
+    fontSize: 13,
+    color: '#666',
   },
   textDark: {
     color: '#e0e0e0',

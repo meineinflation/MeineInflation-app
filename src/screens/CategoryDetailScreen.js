@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, Keyboard, TouchableWithoutFeedback, KeyboardAvoidingView } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -584,7 +584,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
   };
   
   const handleOpenScan = () => {
-    setShowScanner(true);
+    setShowAddForm(false);
+    setTimeout(() => {
+      setShowScanner(true);
+    }, 100);
   };
 
   const showBarcodeScanner = categoryInfo?.id === 'lebensmittel';
@@ -709,11 +712,19 @@ export default function CategoryDetailScreen({ route, navigation }) {
       </View>
 
       <Modal visible={showAddForm} animationType="slide" transparent={true}>
-        <View style={styles.modalContainer}>
-          <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
-            <Text style={[styles.modalTitle, isDark && styles.textDark]}>{editingProduct ? 'Ausgabe bearbeiten' : 'Neue Ausgabe'}</Text>
-            
-            <ScrollView style={styles.modalScrollView} showsVerticalScrollIndicator={false}>
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={{ flex: 1 }}
+        >
+          <View style={styles.modalContainer}>
+            <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
+              <Text style={[styles.modalTitle, isDark && styles.textDark]}>{editingProduct ? 'Ausgabe bearbeiten' : 'Neue Ausgabe'}</Text>
+              
+              <ScrollView 
+                style={styles.modalScrollView} 
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
             <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
             <TextInput
               style={[styles.input, isDark && styles.inputDark]}
@@ -1066,6 +1077,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
             </View>
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       <Modal visible={showAssignModal} animationType="slide" transparent={true}>

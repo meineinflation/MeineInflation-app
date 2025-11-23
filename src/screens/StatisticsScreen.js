@@ -135,31 +135,59 @@ export default function StatisticsScreen({ navigation }) {
           ))}
         </View>
 
-        {/* Premium Feature Info */}
-        <View style={[styles.premiumCard, isDark && styles.premiumCardDark]}>
-          <View style={styles.premiumBadge}>
-            <Ionicons name="star" size={18} color="#FFF" />
-            <Text style={styles.premiumBadgeText}>PREMIUM</Text>
+        {/* Premium Features Section */}
+        {settings?.isPremium ? (
+          // Premium is enabled - Show placeholder for upcoming features
+          <View style={[styles.premiumCard, isDark && styles.premiumCardDark]}>
+            <View style={styles.premiumBadge}>
+              <Ionicons name="star" size={18} color="#FFF" />
+              <Text style={styles.premiumBadgeText}>PREMIUM AKTIV</Text>
+            </View>
+            <Text style={[styles.premiumTitle, isDark && styles.textDark]}>
+              Erweiterte Statistiken
+            </Text>
+            <Text style={[styles.premiumText, isDark && styles.textDarkMuted]}>
+              Deine Premium-Features werden bald freigeschaltet:{'\n\n'}
+              📊 Preisentwicklung über Zeit{'\n'}
+              📈 Detaillierte Trends & Analysen{'\n'}
+              📥 CSV Import & Export (bereits verfügbar!){'\n'}
+              📱 Barcode Scanner{'\n'}
+              ∞ Unlimitierte Artikel
+            </Text>
+            <View style={styles.premiumActiveHint}>
+              <Ionicons name="checkmark-circle" size={24} color="#4CAF50" />
+              <Text style={[styles.premiumActiveText, isDark && styles.textDark]}>
+                Premium ist aktiviert!
+              </Text>
+            </View>
           </View>
-          <Text style={[styles.premiumTitle, isDark && styles.textDark]}>
-            Erweiterte Statistiken
-          </Text>
-          <Text style={[styles.premiumText, isDark && styles.textDarkMuted]}>
-            Diese Features sind bald verfügbar:{'\n\n'}
-            📊 Preisentwicklung über Zeit{'\n'}
-            📈 Detaillierte Trends & Analysen{'\n'}
-            📥 CSV Import & Export{'\n'}
-            📱 Barcode Scanner{'\n'}
-            ∞ Unlimitierte Artikel
-          </Text>
-          <TouchableOpacity 
-            style={styles.premiumButton}
-            onPress={() => navigation.navigate('Settings')}
-          >
-            <Ionicons name="settings-outline" size={20} color="#FFF" style={{ marginRight: 8 }} />
-            <Text style={styles.premiumButtonText}>Zu den Einstellungen</Text>
-          </TouchableOpacity>
-        </View>
+        ) : (
+          // Premium is disabled - Show info card
+          <View style={[styles.premiumCard, isDark && styles.premiumCardDark]}>
+            <View style={styles.premiumBadge}>
+              <Ionicons name="star" size={18} color="#FFF" />
+              <Text style={styles.premiumBadgeText}>PREMIUM</Text>
+            </View>
+            <Text style={[styles.premiumTitle, isDark && styles.textDark]}>
+              Erweiterte Statistiken
+            </Text>
+            <Text style={[styles.premiumText, isDark && styles.textDarkMuted]}>
+              Diese Features sind bald verfügbar:{'\n\n'}
+              📊 Preisentwicklung über Zeit{'\n'}
+              📈 Detaillierte Trends & Analysen{'\n'}
+              📥 CSV Import & Export{'\n'}
+              📱 Barcode Scanner{'\n'}
+              ∞ Unlimitierte Artikel
+            </Text>
+            <TouchableOpacity 
+              style={styles.premiumButton}
+              onPress={() => navigation.navigate('Settings')}
+            >
+              <Ionicons name="settings-outline" size={20} color="#FFF" style={{ marginRight: 8 }} />
+              <Text style={styles.premiumButtonText}>Zu den Einstellungen</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     </ScrollView>
   );
@@ -374,6 +402,20 @@ const styles = StyleSheet.create({
     color: '#FFF',
     fontSize: 16,
     fontWeight: '600',
+  },
+  premiumActiveHint: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 15,
+    paddingTop: 15,
+    borderTopWidth: 1,
+    borderTopColor: '#e0e0e0',
+  },
+  premiumActiveText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#4CAF50',
+    marginLeft: 10,
   },
   textDark: {
     color: '#e0e0e0',

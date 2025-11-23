@@ -2,7 +2,6 @@ import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, useColorScheme, TouchableOpacity } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { Pie, PolarChart } from 'victory-native';
 import { getProducts, getSettings } from '../services/database';
 import { CATEGORIES } from '../types';
 

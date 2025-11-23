@@ -12,7 +12,6 @@ import DashboardScreen from './src/screens/DashboardScreen';
 import TrackingScreen from './src/screens/TrackingScreen';
 import CategoryDetailScreen from './src/screens/CategoryDetailScreen';
 import StatisticsScreen from './src/screens/StatisticsScreen';
-import AdvancedStatsScreen from './src/screens/AdvancedStatsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import HelpScreen from './src/screens/HelpScreen';
 
@@ -189,14 +188,6 @@ function AppContent() {
           component={StatisticsScreen}
           options={{ 
             title: 'Statistik',
-            headerShown: true,
-          }}
-        />
-        <Stack.Screen 
-          name="AdvancedStats" 
-          component={AdvancedStatsScreen}
-          options={{ 
-            title: '5-Jahres-Vorschau',
             headerShown: true,
           }}
         />

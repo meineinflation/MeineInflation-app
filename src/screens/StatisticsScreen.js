@@ -4,10 +4,20 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getProducts, getSettings } from '../services/database';
 import { CATEGORIES } from '../types';
+import {
+  getTopPriceDrivers,
+  getCategoryBreakdown,
+  getInflationProjection,
+  compareWithAverage,
+} from '../utils/advancedStats';
+import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
 
 export default function StatisticsScreen({ navigation }) {
   const [products, setProducts] = useState([]);
   const [settings, setSettings] = useState(null);
+  const [currentInflation, setCurrentInflation] = useState(0);
+  const [bitcoinMode, setBitcoinMode] = useState(false);
+  const [btcRate, setBtcRate] = useState(null);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -16,6 +26,36 @@ export default function StatisticsScreen({ navigation }) {
       const [prods, userSettings] = await Promise.all([getProducts(), getSettings()]);
       setProducts(prods);
       setSettings(userSettings);
+      
+      // Bitcoin mode setup
+      const isBitcoinMode = userSettings?.bitcoinStandard || false;
+      setBitcoinMode(isBitcoinMode);
+      
+      if (isBitcoinMode) {
+        try {
+          const rate = await getBitcoinPrice();
+          setBtcRate(rate);
+        } catch (err) {
+          console.error('Failed to load BTC rate:', err);
+          setBtcRate(null);
+        }
+      }
+      
+      // Calculate current inflation
+      if (prods.length > 0) {
+        let totalWeightedInflation = 0;
+        let totalWeight = 0;
+        
+        prods.forEach(product => {
+          const priceIncrease = ((product.currentPrice - product.startPrice) / product.startPrice) * 100;
+          totalWeightedInflation += product.weight * priceIncrease;
+          totalWeight += product.weight;
+        });
+        
+        const inflation = totalWeight > 0 ? totalWeightedInflation / totalWeight : 0;
+        setCurrentInflation(inflation);
+      }
+      
       console.log('📊 StatisticsScreen - Premium Status:', userSettings?.isPremium);
       console.log('📊 StatisticsScreen - Produkte geladen:', prods.length);
     } catch (error) {
@@ -29,6 +69,29 @@ export default function StatisticsScreen({ navigation }) {
     }, [])
   );
 
+  // Helper functions for Bitcoin mode
+  const formatPrice = (eurAmount, includeSign = false) => {
+    const sign = includeSign && eurAmount > 0 ? '+' : '';
+    
+    if (bitcoinMode && btcRate) {
+      try {
+        const sats = eurToSats(eurAmount, btcRate);
+        return sign + formatSats(sats);
+      } catch (err) {
+        console.error('Error converting to sats:', err);
+        return `${sign}€ ${eurAmount.toFixed(2)}`;
+      }
+    }
+    return `${sign}€ ${eurAmount.toFixed(2)}`;
+  };
+
+  const getInflationColor = (value) => {
+    if (bitcoinMode) {
+      return value <= 0 ? '#4CAF50' : '#FF6B6B';
+    }
+    return value >= 0 ? '#FF6B6B' : '#4CAF50';
+  };
+
   // Filter categories based on user selection
   const visibleCategories = CATEGORIES.filter(cat => {
     const selectedCategories = settings?.selectedCategories || [];
@@ -38,6 +101,13 @@ export default function StatisticsScreen({ navigation }) {
   // Calculate statistics
   const totalProducts = products.length;
   const totalWeight = products.reduce((sum, p) => sum + (parseFloat(p.weight) || 0), 0);
+  
+  // Advanced statistics (Premium)
+  const topDrivers = settings?.isPremium && products.length > 0 ? getTopPriceDrivers(products, 5) : [];
+  const advancedCategoryStats = settings?.isPremium && products.length > 0 ? getCategoryBreakdown(products) : [];
+  const totalMonthlyExpenses = products.reduce((sum, p) => sum + p.currentPrice, 0);
+  const projections = settings?.isPremium && products.length > 0 ? getInflationProjection(totalMonthlyExpenses, currentInflation, 5) : [];
+  const comparison = settings?.isPremium && products.length > 0 && settings?.country ? compareWithAverage(products, settings.country) : [];
   
   const categoryStats = visibleCategories.map(cat => {
     const categoryProducts = products.filter(p => p.category === cat.id);
@@ -101,43 +171,45 @@ export default function StatisticsScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Category Breakdown */}
-        <View style={[styles.section, isDark && styles.sectionDark]}>
-          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-            Kategorien-Details
-          </Text>
-          
-          {categoryStats.map((stat) => (
-            <View key={stat.category.id} style={[styles.categoryRow, isDark && styles.categoryRowDark]}>
-              <View style={styles.categoryLeft}>
-                <View style={[styles.categoryIconSmall, { backgroundColor: stat.category.color + '20' }]}>
-                  <Ionicons name={stat.category.iconName} size={20} color={stat.category.color} />
+        {/* Category Breakdown - Basic version for non-premium */}
+        {!settings?.isPremium && (
+          <View style={[styles.section, isDark && styles.sectionDark]}>
+            <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+              Kategorien-Details
+            </Text>
+            
+            {categoryStats.map((stat) => (
+              <View key={stat.category.id} style={[styles.categoryRow, isDark && styles.categoryRowDark]}>
+                <View style={styles.categoryLeft}>
+                  <View style={[styles.categoryIconSmall, { backgroundColor: stat.category.color + '20' }]}>
+                    <Ionicons name={stat.category.iconName} size={20} color={stat.category.color} />
+                  </View>
+                  <View style={styles.categoryInfo}>
+                    <Text style={[styles.categoryName, isDark && styles.textDark]}>
+                      {stat.category.name}
+                    </Text>
+                    <Text style={[styles.categoryCount, isDark && styles.textDarkMuted]}>
+                      {stat.count} {stat.count === 1 ? 'Artikel' : 'Artikel'}
+                    </Text>
+                  </View>
                 </View>
-                <View style={styles.categoryInfo}>
-                  <Text style={[styles.categoryName, isDark && styles.textDark]}>
-                    {stat.category.name}
+                <View style={styles.categoryRight}>
+                  <Text style={[styles.categoryWeight, { color: stat.category.color }]}>
+                    {stat.weight.toFixed(0)}%
                   </Text>
-                  <Text style={[styles.categoryCount, isDark && styles.textDarkMuted]}>
-                    {stat.count} {stat.count === 1 ? 'Artikel' : 'Artikel'}
-                  </Text>
+                  <View style={styles.progressBarContainer}>
+                    <View 
+                      style={[
+                        styles.progressBar, 
+                        { width: `${Math.min(100, (stat.weight / totalWeight) * 100)}%`, backgroundColor: stat.category.color }
+                      ]} 
+                    />
+                  </View>
                 </View>
               </View>
-              <View style={styles.categoryRight}>
-                <Text style={[styles.categoryWeight, { color: stat.category.color }]}>
-                  {stat.weight.toFixed(0)}%
-                </Text>
-                <View style={styles.progressBarContainer}>
-                  <View 
-                    style={[
-                      styles.progressBar, 
-                      { width: `${Math.min(100, (stat.weight / totalWeight) * 100)}%`, backgroundColor: stat.category.color }
-                    ]} 
-                  />
-                </View>
-              </View>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
+        )}
 
         {/* Premium Features Section */}
         {settings?.isPremium ? (
@@ -230,6 +302,187 @@ export default function StatisticsScreen({ navigation }) {
               )}
             </View>
 
+            {/* Top Price Drivers */}
+            {topDrivers.length > 0 && (
+              <View style={[styles.section, isDark && styles.sectionDark, { marginTop: 20 }]}>
+                <View style={styles.sectionHeader}>
+                  <Ionicons name="flame" size={24} color="#FF6B6B" />
+                  <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+                    Top Preistreiber
+                  </Text>
+                </View>
+                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
+                  Diese Ausgaben treiben deine Inflation am meisten
+                </Text>
+                
+                {topDrivers.map((driver, index) => (
+                  <View key={index} style={styles.driverCard}>
+                    <View style={styles.driverHeader}>
+                      <Text style={[styles.driverRank, { color: driver.categoryColor }]}>
+                        #{index + 1}
+                      </Text>
+                      <Text style={[styles.driverName, isDark && styles.textDark]}>
+                        {driver.productName}
+                      </Text>
+                    </View>
+                    <Text style={[styles.driverCategory, isDark && styles.textDarkMuted]}>
+                      {driver.category}
+                    </Text>
+                    <View style={styles.driverStats}>
+                      <View style={styles.driverStatItem}>
+                        <Text style={[styles.driverStatLabel, isDark && styles.textDarkMuted]}>
+                          Preisanstieg:
+                        </Text>
+                        <Text style={[styles.driverStatValue, { color: getInflationColor(driver.priceIncrease) }]}>
+                          {driver.priceIncrease > 0 ? '+' : ''}{driver.priceIncrease.toFixed(1)}%
+                        </Text>
+                      </View>
+                      <View style={styles.driverStatItem}>
+                        <Text style={[styles.driverStatLabel, isDark && styles.textDarkMuted]}>
+                          Absolut:
+                        </Text>
+                        <Text style={[styles.driverStatValue, isDark && styles.textDark]}>
+                          {formatPrice(driver.absoluteIncrease, true)}
+                        </Text>
+                      </View>
+                      <View style={styles.driverStatItem}>
+                        <Text style={[styles.driverStatLabel, isDark && styles.textDarkMuted]}>
+                          Einfluss:
+                        </Text>
+                        <Text style={[styles.driverStatValue, { color: getInflationColor(driver.impact) }]}>
+                          {driver.impact.toFixed(2)}pp
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* Advanced Category Breakdown */}
+            {advancedCategoryStats.length > 0 && (
+              <View style={[styles.section, isDark && styles.sectionDark]}>
+                <View style={styles.sectionHeader}>
+                  <Ionicons name="pie-chart" size={24} color="#2196F3" />
+                  <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+                    Kategorie-Breakdown
+                  </Text>
+                </View>
+                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
+                  {bitcoinMode ? 'Inflation (₿)' : 'Inflation'} pro Kategorie
+                </Text>
+                
+                {advancedCategoryStats.map((stat, index) => (
+                  <View key={index} style={styles.advancedCategoryCard}>
+                    <View style={styles.advancedCategoryHeader}>
+                      <View style={[styles.categoryDot, { backgroundColor: stat.categoryColor }]} />
+                      <Text style={[styles.advancedCategoryName, isDark && styles.textDark]}>
+                        {stat.categoryName}
+                      </Text>
+                      <Text style={[styles.categoryInflation, { color: getInflationColor(stat.inflation) }]}>
+                        {stat.inflation > 0 ? '+' : ''}{stat.inflation.toFixed(1)}%
+                      </Text>
+                    </View>
+                    <View style={styles.advancedCategoryDetails}>
+                      <Text style={[styles.advancedCategoryDetailText, isDark && styles.textDarkMuted]}>
+                        {stat.productCount} Ausgabe{stat.productCount !== 1 ? 'n' : ''} • Gewichtung: {stat.totalWeight.toFixed(0)}%
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* 5-Year Projection */}
+            {projections.length > 0 && (
+              <View style={[styles.section, isDark && styles.sectionDark]}>
+                <View style={styles.sectionHeader}>
+                  <Ionicons name="trending-up" size={24} color="#9C27B0" />
+                  <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+                    5-Jahres-Prognose
+                  </Text>
+                </View>
+                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
+                  Wenn die Preise so weitersteigen...
+                </Text>
+                
+                <View style={styles.projectionCard}>
+                  <Text style={[styles.projectionLabel, isDark && styles.textDarkMuted]}>
+                    Aktuelle monatliche Ausgaben:
+                  </Text>
+                  <Text style={[styles.projectionValue, isDark && styles.textDark]}>
+                    {formatPrice(totalMonthlyExpenses)}
+                  </Text>
+                </View>
+                
+                {projections.map((proj, index) => (
+                  <View key={index} style={styles.projectionCard}>
+                    <View style={styles.projectionHeader}>
+                      <Text style={[styles.projectionYear, isDark && styles.textDark]}>
+                        Jahr {proj.year}:
+                      </Text>
+                      <Text style={[styles.projectionAmount, isDark && styles.textDark]}>
+                        {formatPrice(proj.monthlyExpenses)}/Monat
+                      </Text>
+                    </View>
+                    <Text style={styles.projectionIncrease}>
+                      {formatPrice(proj.yearlyIncrease, true)}/Monat
+                    </Text>
+                  </View>
+                ))}
+                
+                <View style={styles.warningBox}>
+                  <Ionicons name="warning" size={20} color="#FF6B6B" />
+                  <Text style={[styles.warningText, isDark && styles.textDark]}>
+                    Das entspricht einem zusätzlichen Bedarf von{' '}
+                    <Text style={styles.warningHighlight}>
+                      {formatPrice(projections[4].yearlyIncrease * 12, true)} pro Jahr
+                    </Text>{' '}
+                    in 5 Jahren!
+                  </Text>
+                </View>
+              </View>
+            )}
+
+            {/* Comparison with Average */}
+            {comparison.length > 0 && (
+              <View style={[styles.section, isDark && styles.sectionDark]}>
+                <View style={styles.sectionHeader}>
+                  <Ionicons name="people" size={24} color="#4CAF50" />
+                  <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+                    Vergleich mit Durchschnitt ({settings?.country || 'AT'})
+                  </Text>
+                </View>
+                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
+                  Wie unterscheidet sich deine Ausgabenstruktur?
+                </Text>
+                
+                {comparison.map((comp, index) => (
+                  <View key={index} style={styles.comparisonCard}>
+                    <View style={[styles.comparisonDot, { backgroundColor: comp.color }]} />
+                    <View style={styles.comparisonContent}>
+                      <Text style={[styles.comparisonCategory, isDark && styles.textDark]}>
+                        {comp.category}
+                      </Text>
+                      <View style={styles.comparisonValues}>
+                        <Text style={[styles.comparisonText, isDark && styles.textDarkMuted]}>
+                          Du: {comp.userWeight}% • Ø: {comp.avgWeight}%
+                        </Text>
+                        {comp.difference !== 0 && (
+                          <Text style={[
+                            styles.comparisonDiff,
+                            { color: comp.difference > 0 ? '#F44336' : '#4CAF50' }
+                          ]}>
+                            {comp.difference > 0 ? '+' : ''}{comp.difference}%
+                          </Text>
+                        )}
+                      </View>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+
             {/* Premium Badge */}
             <View style={styles.premiumActiveHint}>
               <Ionicons name="checkmark-circle" size={20} color="#4CAF50" />
@@ -237,23 +490,6 @@ export default function StatisticsScreen({ navigation }) {
                 Premium aktiv • CSV Import/Export & Barcode Scanner verfügbar
               </Text>
             </View>
-
-            {/* 5-Jahres-Vorschau Button */}
-            <TouchableOpacity
-              style={[styles.projectionButton, isDark && styles.projectionButtonDark]}
-              onPress={() => navigation.navigate('AdvancedStats')}
-            >
-              <Ionicons name="trending-up" size={24} color="#FF6B6B" />
-              <View style={styles.projectionButtonContent}>
-                <Text style={[styles.projectionButtonTitle, isDark && styles.textDark]}>
-                  5-Jahres-Vorschau
-                </Text>
-                <Text style={[styles.projectionButtonSubtitle, isDark && styles.textDarkMuted]}>
-                  Projektion deiner zukünftigen Kosten
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
-            </TouchableOpacity>
           </>
         ) : (
           // Premium is disabled - Show info card
@@ -622,5 +858,178 @@ const styles = StyleSheet.create({
   },
   textDarkMuted: {
     color: '#999',
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  sectionSubtitle: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 15,
+  },
+  driverCard: {
+    backgroundColor: '#f9f9f9',
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 10,
+  },
+  driverHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  driverRank: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginRight: 10,
+  },
+  driverName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    flex: 1,
+  },
+  driverCategory: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 10,
+  },
+  driverStats: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  driverStatItem: {
+    flex: 1,
+  },
+  driverStatLabel: {
+    fontSize: 12,
+    color: '#666',
+  },
+  driverStatValue: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginTop: 2,
+  },
+  advancedCategoryCard: {
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  advancedCategoryHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  categoryDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginRight: 10,
+  },
+  advancedCategoryName: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#333',
+    flex: 1,
+  },
+  categoryInflation: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  advancedCategoryDetails: {
+    marginLeft: 22,
+  },
+  advancedCategoryDetailText: {
+    fontSize: 13,
+    color: '#666',
+  },
+  projectionCard: {
+    backgroundColor: '#f9f9f9',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+  projectionLabel: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 4,
+  },
+  projectionValue: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  projectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  projectionYear: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: '#333',
+  },
+  projectionAmount: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  projectionIncrease: {
+    fontSize: 13,
+    color: '#F44336',
+    marginTop: 4,
+  },
+  warningBox: {
+    flexDirection: 'row',
+    backgroundColor: '#FF6B6B20',
+    padding: 15,
+    borderRadius: 10,
+    marginTop: 10,
+  },
+  warningText: {
+    flex: 1,
+    fontSize: 14,
+    color: '#333',
+    marginLeft: 10,
+    lineHeight: 20,
+  },
+  warningHighlight: {
+    fontWeight: 'bold',
+    color: '#F44336',
+  },
+  comparisonCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+  comparisonDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    marginRight: 12,
+  },
+  comparisonContent: {
+    flex: 1,
+  },
+  comparisonCategory: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: '#333',
+    marginBottom: 4,
+  },
+  comparisonValues: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  comparisonText: {
+    fontSize: 13,
+    color: '#666',
+  },
+  comparisonDiff: {
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 });

@@ -349,6 +349,26 @@ export default function SettingsScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
+      <View style={styles.section}>
+        <TouchableOpacity 
+          style={[styles.helpButton, isDark && styles.helpButtonDark]}
+          onPress={() => navigation.navigate('DataSources')}
+        >
+          <View style={styles.helpButtonContent}>
+            <Ionicons name="server-outline" size={24} color="#FF6B6B" style={styles.helpIcon} />
+            <View style={styles.helpTextContainer}>
+              <Text style={[styles.helpButtonTitle, isDark && styles.textDark]}>
+                Datenquellen
+              </Text>
+              <Text style={[styles.helpButtonSubtitle, isDark && styles.textDarkMuted]}>
+                Lizenzen & Attributionen
+              </Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
+        </TouchableOpacity>
+      </View>
+
       {/* Premium Features Sektion ausgeblendet für Testphase */}
       {/* <View style={styles.section}>
         <Text style={[styles.sectionTitle, isDark && styles.textDark]}>

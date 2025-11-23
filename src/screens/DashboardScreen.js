@@ -8,6 +8,7 @@ import { getProducts } from '../services/database';
 import { getInflationData, getInflationColor } from '../services/inflation';
 import { onProductsRefresh } from '../services/eventBus';
 import { CATEGORIES } from '../types';
+import { getFilteredAndSortedCategories } from '../utils/categoryUtils';
 import i18n from '../utils/i18n';
 import ShareCard from '../components/ShareCard';
 
@@ -48,10 +49,10 @@ export default function DashboardScreen({ navigation }) {
       setInflationData(data);
       
       if (prods.length > 0) {
-        // Filter categories based on user selection
-        const selectedCategories = userSettings?.selectedCategories || [];
-        const visibleCategories = CATEGORIES.filter(cat => 
-          selectedCategories.length === 0 || selectedCategories.includes(cat.id)
+        // Filter and sort categories based on user selection and order
+        const visibleCategories = getFilteredAndSortedCategories(
+          userSettings?.selectedCategories,
+          userSettings?.categoryOrder
         );
         
         // Calculate category breakdown
@@ -185,9 +186,9 @@ export default function DashboardScreen({ navigation }) {
           Neue Ausgabe hinzufügen
         </Text>
         <View style={styles.categoriesGrid}>
-          {(settings?.selectedCategories?.length === 0 || !settings?.selectedCategories
-            ? CATEGORIES
-            : CATEGORIES.filter(cat => settings.selectedCategories.includes(cat.id))
+          {getFilteredAndSortedCategories(
+            settings?.selectedCategories,
+            settings?.categoryOrder
           ).map((category) => (
             <TouchableOpacity
               key={category.id}

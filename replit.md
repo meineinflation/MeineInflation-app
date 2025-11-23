@@ -99,7 +99,19 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 
 ---
 
-## Recent Updates (Nov 22, 2025)
+## Recent Updates (Nov 23, 2025)
+
+### SearchScreen Edit-Feature - COMPLETED ✅ (OTA Update)
+**Feature:** Quick edit modal directly in search results
+- Edit-Button opens modal with fields for Name, Gewichtung, Einheit
+- No navigation to CategoryDetail needed (faster UX)
+- Modal dismisses with outside tap
+- Weight validation allows values >100% (for multiple recurring bills)
+- Full Dark Mode support
+- Input validation for all fields
+
+**Files Changed:**
+- `src/screens/SearchScreen.js` - Added edit modal with state management and validation
 
 ### Rechnungsdatum Feature - COMPLETED ✅
 **Feature:** Manual invoice date input for all categories

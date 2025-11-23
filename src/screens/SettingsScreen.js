@@ -247,7 +247,7 @@ export default function SettingsScreen({ navigation }) {
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <View style={styles.settingLabelContainer}>
             <Text style={[styles.settingLabel, isDark && styles.textDark]}>
-              Premium Features aktivieren
+              {settings.isPremium ? 'Premium Features aktiviert' : 'Premium Features aktivieren'}
             </Text>
             <Text style={[styles.settingSubtitle, isDark && styles.textDarkMuted]}>
               Nur während der Testphase

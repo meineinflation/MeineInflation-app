@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, useColorScheme } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import DraggableFlatList from 'react-native-draggable-flatlist';
 import { getSettings, saveSettings } from '../services/database';
 import { emitProductsRefresh } from '../services/eventBus';
 import { CATEGORIES } from '../types';
@@ -65,21 +66,12 @@ export default function ManageCategoriesScreen() {
     emitProductsRefresh();
   };
 
-  const moveCategory = async (index, direction) => {
+  const onDragEnd = async ({ data }) => {
     if (!settings) return;
     
-    const newOrder = [...orderedCategories];
-    const newIndex = direction === 'up' ? index - 1 : index + 1;
+    setOrderedCategories(data);
     
-    if (newIndex < 0 || newIndex >= newOrder.length) return;
-    
-    const temp = newOrder[index];
-    newOrder[index] = newOrder[newIndex];
-    newOrder[newIndex] = temp;
-    
-    setOrderedCategories(newOrder);
-    
-    const categoryOrder = newOrder.map(cat => cat.id);
+    const categoryOrder = data.map(cat => cat.id);
     const newSettings = {
       ...settings,
       categoryOrder,
@@ -102,85 +94,78 @@ export default function ManageCategoriesScreen() {
     );
   }
 
-  return (
-    <ScrollView style={[styles.container, isDark && styles.containerDark]}>
-      <View style={styles.content}>
-        <View style={[styles.infoCard, isDark && styles.infoCardDark]}>
-          <Ionicons name="information-circle-outline" size={24} color="#FF6B6B" />
-          <Text style={[styles.infoText, isDark && styles.textDark]}>
-            Wähle die Kategorien aus, die du im Dashboard und Tracking sehen möchtest. 
-            Sortiere sie per Drag-Buttons in deine bevorzugte Reihenfolge.
-          </Text>
-        </View>
+  const renderItem = ({ item: category, drag, isActive }) => {
+    return (
+      <View
+        style={[
+          styles.categoryCard,
+          isDark && styles.categoryCardDark,
+          !isSelected(category.id) && styles.categoryCardInactive,
+          isActive && styles.categoryCardDragging
+        ]}
+      >
+        <TouchableOpacity
+          onLongPress={drag}
+          style={styles.dragHandle}
+          activeOpacity={0.8}
+        >
+          <Ionicons
+            name="reorder-three-outline"
+            size={28}
+            color={isDark ? '#999' : '#666'}
+          />
+        </TouchableOpacity>
 
-        <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-          Kategorien ({orderedCategories.filter(cat => isSelected(cat.id)).length} aktiv)
-        </Text>
-
-        {orderedCategories.map((category, index) => (
-          <View
-            key={category.id}
-            style={[
-              styles.categoryCard,
-              isDark && styles.categoryCardDark,
-              !isSelected(category.id) && styles.categoryCardInactive
-            ]}
-          >
-            <View style={styles.categoryLeft}>
-              <View style={[styles.categoryIcon, { backgroundColor: category.color + '20' }]}>
-                <Ionicons name={category.iconName} size={24} color={category.color} />
-              </View>
-              <Text style={[styles.categoryName, isDark && styles.textDark, !isSelected(category.id) && styles.textMuted]}>
-                {category.name}
-              </Text>
-            </View>
-
-            <View style={styles.categoryRight}>
-              <View style={styles.sortButtons}>
-                <TouchableOpacity
-                  onPress={() => moveCategory(index, 'up')}
-                  disabled={index === 0}
-                  style={[styles.sortButton, index === 0 && styles.sortButtonDisabled]}
-                >
-                  <Ionicons
-                    name="chevron-up"
-                    size={20}
-                    color={index === 0 ? '#ccc' : (isDark ? '#fff' : '#333')}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => moveCategory(index, 'down')}
-                  disabled={index === orderedCategories.length - 1}
-                  style={[styles.sortButton, index === orderedCategories.length - 1 && styles.sortButtonDisabled]}
-                >
-                  <Ionicons
-                    name="chevron-down"
-                    size={20}
-                    color={index === orderedCategories.length - 1 ? '#ccc' : (isDark ? '#fff' : '#333')}
-                  />
-                </TouchableOpacity>
-              </View>
-
-              <TouchableOpacity
-                onPress={() => toggleCategory(category.id)}
-                style={[styles.checkbox, isSelected(category.id) && styles.checkboxActive]}
-              >
-                {isSelected(category.id) && (
-                  <Ionicons name="checkmark" size={18} color="#fff" />
-                )}
-              </TouchableOpacity>
-            </View>
+        <View style={styles.categoryLeft}>
+          <View style={[styles.categoryIcon, { backgroundColor: category.color + '20' }]}>
+            <Ionicons name={category.iconName} size={24} color={category.color} />
           </View>
-        ))}
-
-        <View style={[styles.hintCard, isDark && styles.hintCardDark]}>
-          <Ionicons name="bulb-outline" size={20} color="#FFC107" />
-          <Text style={[styles.hintText, isDark && styles.textDark]}>
-            Wenn keine Kategorie ausgewählt ist, werden alle Kategorien angezeigt.
+          <Text style={[styles.categoryName, isDark && styles.textDark, !isSelected(category.id) && styles.textMuted]}>
+            {category.name}
           </Text>
         </View>
+
+        <TouchableOpacity
+          onPress={() => toggleCategory(category.id)}
+          style={[styles.checkbox, isSelected(category.id) && styles.checkboxActive]}
+        >
+          {isSelected(category.id) && (
+            <Ionicons name="checkmark" size={18} color="#fff" />
+          )}
+        </TouchableOpacity>
       </View>
-    </ScrollView>
+    );
+  };
+
+  return (
+    <View style={[styles.container, isDark && styles.containerDark]}>
+      <View style={[styles.infoCard, isDark && styles.infoCardDark, styles.header]}>
+        <Ionicons name="information-circle-outline" size={24} color="#FF6B6B" />
+        <Text style={[styles.infoText, isDark && styles.textDark]}>
+          Wähle die Kategorien aus, die du im Dashboard und Tracking sehen möchtest. 
+          Sortiere sie per Drag & Drop in deine bevorzugte Reihenfolge.
+        </Text>
+      </View>
+
+      <Text style={[styles.sectionTitle, isDark && styles.textDark, styles.header]}>
+        Kategorien ({orderedCategories.filter(cat => isSelected(cat.id)).length} aktiv)
+      </Text>
+
+      <DraggableFlatList
+        data={orderedCategories}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id}
+        onDragEnd={onDragEnd}
+        contentContainerStyle={styles.listContent}
+      />
+
+      <View style={[styles.hintCard, isDark && styles.hintCardDark, styles.footer]}>
+        <Ionicons name="bulb-outline" size={20} color="#FFC107" />
+        <Text style={[styles.hintText, isDark && styles.textDark]}>
+          Wenn keine Kategorie ausgewählt ist, werden alle Kategorien angezeigt.
+        </Text>
+      </View>
+    </View>
   );
 }
 
@@ -192,8 +177,16 @@ const styles = StyleSheet.create({
   containerDark: {
     backgroundColor: '#121212',
   },
-  content: {
-    padding: 15,
+  header: {
+    marginHorizontal: 15,
+    marginTop: 15,
+  },
+  footer: {
+    marginHorizontal: 15,
+    marginBottom: 15,
+  },
+  listContent: {
+    paddingHorizontal: 15,
   },
   infoCard: {
     flexDirection: 'row',
@@ -225,7 +218,6 @@ const styles = StyleSheet.create({
   },
   categoryCard: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: '#fff',
     borderRadius: 12,
@@ -242,6 +234,17 @@ const styles = StyleSheet.create({
   },
   categoryCardInactive: {
     opacity: 0.5,
+  },
+  categoryCardDragging: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  dragHandle: {
+    marginRight: 10,
+    padding: 5,
   },
   categoryLeft: {
     flexDirection: 'row',
@@ -262,20 +265,6 @@ const styles = StyleSheet.create({
     color: '#333',
     flex: 1,
   },
-  categoryRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  sortButtons: {
-    flexDirection: 'column',
-    marginRight: 12,
-  },
-  sortButton: {
-    padding: 4,
-  },
-  sortButtonDisabled: {
-    opacity: 0.3,
-  },
   checkbox: {
     width: 28,
     height: 28,
@@ -284,6 +273,7 @@ const styles = StyleSheet.create({
     borderColor: '#ddd',
     alignItems: 'center',
     justifyContent: 'center',
+    marginLeft: 10,
   },
   checkboxActive: {
     backgroundColor: '#FF6B6B',

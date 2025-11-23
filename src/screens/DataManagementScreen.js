@@ -12,9 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
-import { getProducts, addProduct, updateProduct } from '../utils/database';
-import { getSettings } from '../utils/database';
-import { emitProductsRefresh } from '../utils/eventBus';
+import { getProducts, addProduct, updateProduct, getSettings } from '../services/database';
+import { emitProductsRefresh } from '../services/eventBus';
 
 export default function DataManagementScreen({ navigation }) {
   const colorScheme = useColorScheme();

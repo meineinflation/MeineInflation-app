@@ -766,7 +766,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   section: {
-    marginTop: 12,
+    marginTop: 8,
     paddingHorizontal: 20,
   },
   sectionTitle: {

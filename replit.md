@@ -115,19 +115,23 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 
 ## Recent Updates (Nov 23, 2025)
 
-### Kategorie-Verwaltung & Sortierung - COMPLETED ✅ (Nov 23)
-**Feature:** Benutzerdefinierte Kategorie-Reihenfolge überall in der App
-- ✅ **ManageCategoriesScreen**: Einzelne Kategorie-Sortierung mit Up/Down-Buttons
+### Kategorie-Verwaltung & Drag & Drop Sortierung - COMPLETED ✅ (Nov 23)
+**Feature:** Benutzerdefinierte Kategorie-Reihenfolge mit modernem Drag & Drop
+- ✅ **ManageCategoriesScreen**: Drag & Drop Kategorie-Sortierung mit react-native-draggable-flatlist
+- ✅ **Drag-Handle**: Intuitives "reorder-three-outline" Icon für Long-Press Drag
 - ✅ **Kategorie-Reihenfolge**: Persistiert in `settings.categoryOrder` (string[] von IDs)
 - ✅ **Kategorie-Auswahl**: Toggle für Sichtbarkeit auf Dashboard/Tracking
 - ✅ **Settings Navigation**: "Kategorien verwalten" Button statt inline Kategorie-Auswahl
 - ✅ **Loading-State**: Gating bis Settings geladen sind (verhindert Race Conditions)
-- ✅ **Dark Mode Support**: Vollständige Theme-Unterstützung
+- ✅ **Dark Mode Support**: Vollständige Theme-Unterstützung inkl. Drag-State
 - ✅ **Type Safety**: categoryOrder korrekt als string[] typisiert
 - ✅ **Global Sorting**: Kategorie-Reihenfolge wird auf Dashboard & Tracking-Screen angewendet
 
 **Technische Details:**
+- react-native-draggable-flatlist für native Drag & Drop Gesten
 - Utility-Funktion `getFilteredAndSortedCategories()` für konsistente Sortierung
+- onDragEnd Handler für Echtzeit-Persistierung
+- Visuelles Feedback beim Dragging (erhöhter Shadow)
 - Null-checks für settings in allen Handler-Funktionen
 - Loading-Indikator während Settings-Load
 - EventBus-Integration für Cross-Screen Updates
@@ -135,8 +139,9 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 - Graceful Fallback zu Standard-Reihenfolge wenn keine categoryOrder definiert
 
 **Files Changed:**
+- `package.json` - react-native-draggable-flatlist hinzugefügt
 - `src/utils/categoryUtils.js` - Neue Utility-Funktion für Kategorie-Sortierung
-- `src/screens/ManageCategoriesScreen.js` - Neuer Screen erstellt
+- `src/screens/ManageCategoriesScreen.js` - Drag & Drop Integration statt Up/Down Buttons
 - `src/screens/SettingsScreen.js` - Kategorie-Auswahl entfernt, Navigation hinzugefügt
 - `src/screens/DashboardScreen.js` - Kategorie-Sortierung integriert
 - `src/screens/TrackingScreen.js` - Kategorie-Sortierung integriert

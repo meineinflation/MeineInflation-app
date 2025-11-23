@@ -17,6 +17,8 @@ export default function StatisticsScreen({ navigation }) {
       const [prods, userSettings] = await Promise.all([getProducts(), getSettings()]);
       setProducts(prods);
       setSettings(userSettings);
+      console.log('📊 StatisticsScreen - Premium Status:', userSettings?.isPremium);
+      console.log('📊 StatisticsScreen - Produkte geladen:', prods.length);
     } catch (error) {
       console.error('Error loading data:', error);
     }
@@ -47,6 +49,32 @@ export default function StatisticsScreen({ navigation }) {
       weight: totalWeight
     };
   }).filter(item => item.count > 0).sort((a, b) => b.weight - a.weight);
+
+  // Premium Statistics: Price Trends
+  const priceChanges = products.map(p => {
+    const startPrice = p.startPrice || p.currentPrice;
+    const currentPrice = p.currentPrice;
+    const change = ((currentPrice - startPrice) / startPrice) * 100;
+    return {
+      name: p.name,
+      category: p.category,
+      change: change,
+      startPrice,
+      currentPrice
+    };
+  }).filter(p => Math.abs(p.change) > 0).sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+
+  const averagePriceIncrease = products.length > 0
+    ? (products.reduce((sum, p) => {
+        const start = p.startPrice || p.currentPrice;
+        const change = ((p.currentPrice - start) / start) * 100;
+        return sum + change;
+      }, 0) / products.length)
+    : 0;
+
+  // Top 5 price increases and decreases
+  const topIncreases = priceChanges.filter(p => p.change > 0).slice(0, 5);
+  const topDecreases = priceChanges.filter(p => p.change < 0).slice(0, 5);
 
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
@@ -137,30 +165,103 @@ export default function StatisticsScreen({ navigation }) {
 
         {/* Premium Features Section */}
         {settings?.isPremium ? (
-          // Premium is enabled - Show placeholder for upcoming features
-          <View style={[styles.premiumCard, isDark && styles.premiumCardDark]}>
-            <View style={styles.premiumBadge}>
-              <Ionicons name="star" size={18} color="#FFF" />
-              <Text style={styles.premiumBadgeText}>PREMIUM AKTIV</Text>
+          // Premium is enabled - Show actual statistics
+          <>
+            {/* Price Trends Overview */}
+            <View style={[styles.premiumCard, isDark && styles.premiumCardDark]}>
+              <View style={styles.premiumHeader}>
+                <Ionicons name="trending-up" size={24} color="#FF6B6B" />
+                <Text style={[styles.sectionTitle, isDark && styles.textDark, { marginLeft: 10, marginBottom: 0 }]}>
+                  Preisentwicklung
+                </Text>
+              </View>
+              
+              {priceChanges.length > 0 ? (
+                <>
+                  <View style={styles.statsOverview}>
+                    <View style={styles.statItem}>
+                      <Text style={[styles.statValue, { color: averagePriceIncrease >= 0 ? '#f44336' : '#4CAF50' }]}>
+                        {averagePriceIncrease >= 0 ? '+' : ''}{averagePriceIncrease.toFixed(1)}%
+                      </Text>
+                      <Text style={[styles.statLabel, isDark && styles.textDarkMuted]}>
+                        Durchschnittliche Änderung
+                      </Text>
+                    </View>
+                    <View style={styles.statItem}>
+                      <Text style={[styles.statValue, { color: '#2196F3' }]}>
+                        {priceChanges.length}
+                      </Text>
+                      <Text style={[styles.statLabel, isDark && styles.textDarkMuted]}>
+                        Artikel mit Änderungen
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Top Price Increases */}
+                  {topIncreases.length > 0 && (
+                    <>
+                      <Text style={[styles.trendSectionTitle, isDark && styles.textDark]}>
+                        📈 Größte Preissteigerungen
+                      </Text>
+                      {topIncreases.map((item, index) => {
+                        const cat = CATEGORIES.find(c => c.id === item.category);
+                        return (
+                          <View key={`inc-${index}`} style={[styles.trendItem, isDark && styles.trendItemDark]}>
+                            <View style={styles.trendLeft}>
+                              <Ionicons name={cat?.iconName || 'pricetag'} size={20} color={cat?.color || '#999'} />
+                              <Text style={[styles.trendName, isDark && styles.textDark]} numberOfLines={1}>
+                                {item.name}
+                              </Text>
+                            </View>
+                            <Text style={[styles.trendChange, { color: '#f44336' }]}>
+                              +{item.change.toFixed(1)}%
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </>
+                  )}
+
+                  {/* Top Price Decreases */}
+                  {topDecreases.length > 0 && (
+                    <>
+                      <Text style={[styles.trendSectionTitle, isDark && styles.textDark, { marginTop: 15 }]}>
+                        📉 Größte Preissenkungen
+                      </Text>
+                      {topDecreases.map((item, index) => {
+                        const cat = CATEGORIES.find(c => c.id === item.category);
+                        return (
+                          <View key={`dec-${index}`} style={[styles.trendItem, isDark && styles.trendItemDark]}>
+                            <View style={styles.trendLeft}>
+                              <Ionicons name={cat?.iconName || 'pricetag'} size={20} color={cat?.color || '#999'} />
+                              <Text style={[styles.trendName, isDark && styles.textDark]} numberOfLines={1}>
+                                {item.name}
+                              </Text>
+                            </View>
+                            <Text style={[styles.trendChange, { color: '#4CAF50' }]}>
+                              {item.change.toFixed(1)}%
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </>
+                  )}
+                </>
+              ) : (
+                <Text style={[styles.emptyText, isDark && styles.textDarkMuted]}>
+                  Noch keine Preisänderungen erfasst. Aktualisiere deine Ausgaben, um Trends zu sehen!
+                </Text>
+              )}
             </View>
-            <Text style={[styles.premiumTitle, isDark && styles.textDark]}>
-              Erweiterte Statistiken
-            </Text>
-            <Text style={[styles.premiumText, isDark && styles.textDarkMuted]}>
-              Deine Premium-Features werden bald freigeschaltet:{'\n\n'}
-              📊 Preisentwicklung über Zeit{'\n'}
-              📈 Detaillierte Trends & Analysen{'\n'}
-              📥 CSV Import & Export (bereits verfügbar!){'\n'}
-              📱 Barcode Scanner{'\n'}
-              ∞ Unlimitierte Artikel
-            </Text>
+
+            {/* Premium Badge */}
             <View style={styles.premiumActiveHint}>
-              <Ionicons name="checkmark-circle" size={24} color="#4CAF50" />
+              <Ionicons name="checkmark-circle" size={20} color="#4CAF50" />
               <Text style={[styles.premiumActiveText, isDark && styles.textDark]}>
-                Premium ist aktiviert!
+                Premium aktiv • CSV Import/Export & Barcode Scanner verfügbar
               </Text>
             </View>
-          </View>
+          </>
         ) : (
           // Premium is disabled - Show info card
           <View style={[styles.premiumCard, isDark && styles.premiumCardDark]}>
@@ -406,16 +507,89 @@ const styles = StyleSheet.create({
   premiumActiveHint: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     marginTop: 15,
-    paddingTop: 15,
-    borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+    backgroundColor: 'rgba(76, 175, 80, 0.1)',
+    borderRadius: 10,
   },
   premiumActiveText: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     color: '#4CAF50',
+    marginLeft: 8,
+  },
+  premiumHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+    alignSelf: 'stretch',
+  },
+  statsOverview: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 20,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+  },
+  statItem: {
+    alignItems: 'center',
+  },
+  statValue: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    marginBottom: 5,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#666',
+    textAlign: 'center',
+  },
+  trendSectionTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginTop: 10,
+    marginBottom: 10,
+  },
+  trendItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    backgroundColor: '#f9f9f9',
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+  trendItemDark: {
+    backgroundColor: '#2a2a2a',
+  },
+  trendLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    marginRight: 10,
+  },
+  trendName: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#333',
     marginLeft: 10,
+    flex: 1,
+  },
+  trendChange: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  emptyText: {
+    fontSize: 14,
+    color: '#666',
+    textAlign: 'center',
+    fontStyle: 'italic',
+    paddingVertical: 20,
   },
   textDark: {
     color: '#e0e0e0',

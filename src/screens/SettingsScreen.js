@@ -762,7 +762,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   section: {
-    marginTop: 20,
+    marginTop: 12,
     paddingHorizontal: 20,
   },
   sectionTitle: {

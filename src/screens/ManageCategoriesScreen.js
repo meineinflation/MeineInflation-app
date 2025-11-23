@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, TouchableOpacity, useColorScheme } from 'react-
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { getSettings, saveSettings } from '../services/database';
 import { emitProductsRefresh } from '../services/eventBus';
 import { CATEGORIES } from '../types';
@@ -139,7 +138,7 @@ export default function ManageCategoriesScreen() {
   };
 
   return (
-    <GestureHandlerRootView style={[styles.container, isDark && styles.containerDark]}>
+    <View style={[styles.container, isDark && styles.containerDark]}>
       <View style={[styles.infoCard, isDark && styles.infoCardDark, styles.header]}>
         <Ionicons name="information-circle-outline" size={24} color="#FF6B6B" />
         <Text style={[styles.infoText, isDark && styles.textDark]}>
@@ -166,7 +165,7 @@ export default function ManageCategoriesScreen() {
           Wenn keine Kategorie ausgewählt ist, werden alle Kategorien angezeigt.
         </Text>
       </View>
-    </GestureHandlerRootView>
+    </View>
   );
 }
 

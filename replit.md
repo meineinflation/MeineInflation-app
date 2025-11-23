@@ -95,7 +95,6 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 - **React Native Share**: Sharing text content.
 - **@expo/vector-icons (Ionicons)**: UI icons.
 - **RevenueCat**: In-App Subscriptions (für 1.1.0+)
-- **@react-native-community/datetimepicker**: DatePicker for iOS & Android (v8.5.0)
 
 ---
 

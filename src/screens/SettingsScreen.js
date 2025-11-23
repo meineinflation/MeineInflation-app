@@ -447,6 +447,8 @@ export default function SettingsScreen({ navigation }) {
           </View>
         </View>
         
+        <View style={styles.itemSpacer} />
+        
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <Text style={[styles.settingLabel, isDark && styles.textDark]}>
             Land
@@ -516,6 +518,8 @@ export default function SettingsScreen({ navigation }) {
           />
         </View>
         
+        <View style={styles.itemSpacer} />
+        
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <Text style={[styles.settingLabel, isDark && styles.textDark]}>
             Monatliche Erinnerungen
@@ -526,6 +530,8 @@ export default function SettingsScreen({ navigation }) {
             trackColor={{ false: '#ccc', true: '#FF6B6B' }}
           />
         </View>
+        
+        <View style={styles.itemSpacer} />
         
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <View style={styles.settingLabelContainer}>
@@ -555,6 +561,8 @@ export default function SettingsScreen({ navigation }) {
           />
         </View>
         
+        <View style={styles.itemSpacer} />
+        
         <View style={[styles.infoBanner, isDark && styles.infoBannerDark]}>
           <Ionicons name="information-circle" size={20} color="#2196F3" />
           <Text style={[styles.infoBannerText, isDark && styles.textDark]}>
@@ -582,12 +590,13 @@ export default function SettingsScreen({ navigation }) {
           <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
         </TouchableOpacity>
 
+        <View style={styles.itemSpacer} />
+        
         <TouchableOpacity 
           style={[
             styles.exportButton, 
             isDark && styles.exportButtonDark, 
-            !settings.isPremium && styles.exportButtonLocked,
-            { marginTop: 10 }
+            !settings.isPremium && styles.exportButtonLocked
           ]}
           onPress={() => {
             if (!settings.isPremium) {
@@ -769,6 +778,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingHorizontal: 20,
   },
+  itemSpacer: {
+    height: 8,
+  },
   sectionTitle: {
     fontSize: 26,
     fontWeight: '600',
@@ -782,7 +794,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 10,
     padding: 15,
-    marginBottom: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

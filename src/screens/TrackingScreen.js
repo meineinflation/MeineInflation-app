@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { getProducts, addProduct, getSettings } from '../services/database';
 import { onProductsRefresh } from '../services/eventBus';
 import { CATEGORIES, DEFAULT_PRODUCTS_AT, DEFAULT_PRODUCTS_DE } from '../types';
+import { getFilteredAndSortedCategories } from '../utils/categoryUtils';
 import i18n from '../utils/i18n';
 
 export default function TrackingScreen({ navigation, route }) {
@@ -134,12 +135,11 @@ export default function TrackingScreen({ navigation, route }) {
     navigation.navigate('CategoryDetail', { category });
   };
 
-  // Filter categories based on user selection
-  const visibleCategories = CATEGORIES.filter(cat => {
-    const selectedCategories = settings?.selectedCategories || [];
-    // Show all if none selected, otherwise only show selected
-    return selectedCategories.length === 0 || selectedCategories.includes(cat.id);
-  });
+  // Filter and sort categories based on user selection and order
+  const visibleCategories = getFilteredAndSortedCategories(
+    settings?.selectedCategories,
+    settings?.categoryOrder
+  );
 
   // Filter products based on search
   const filteredProducts = allProducts.filter(product => {

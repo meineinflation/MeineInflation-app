@@ -58,6 +58,7 @@ export interface UserSettings {
   isPremium: boolean;
   hasCompletedOnboarding: boolean;
   selectedCategories: Category[];
+  categoryOrder?: string[];  // Custom category sort order (array of category IDs)
   language: 'de';
   notificationsEnabled: boolean;
   country: Country;

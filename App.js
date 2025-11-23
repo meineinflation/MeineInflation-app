@@ -13,6 +13,7 @@ import TrackingScreen from './src/screens/TrackingScreen';
 import CategoryDetailScreen from './src/screens/CategoryDetailScreen';
 import StatisticsScreen from './src/screens/StatisticsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import ManageCategoriesScreen from './src/screens/ManageCategoriesScreen';
 import HelpScreen from './src/screens/HelpScreen';
 
 SplashScreen.preventAutoHideAsync();
@@ -212,6 +213,14 @@ function AppContent() {
           component={SettingsScreen}
           options={{ 
             title: 'Einstellungen',
+            headerShown: true,
+          }}
+        />
+        <Stack.Screen 
+          name="ManageCategories" 
+          component={ManageCategoriesScreen}
+          options={{ 
+            title: 'Kategorien verwalten',
             headerShown: true,
           }}
         />

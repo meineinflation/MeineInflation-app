@@ -115,6 +115,28 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 
 ## Recent Updates (Nov 23, 2025)
 
+### Kategorie-Verwaltung Screen - COMPLETED ✅ (Nov 23)
+**Feature:** Dedizierter Screen für Kategorie-Auswahl und -Sortierung
+- ✅ **ManageCategoriesScreen**: Einzelne Kategorie-Sortierung mit Up/Down-Buttons
+- ✅ **Kategorie-Reihenfolge**: Persistiert in `settings.categoryOrder` (string[] von IDs)
+- ✅ **Kategorie-Auswahl**: Toggle für Sichtbarkeit auf Dashboard/Tracking
+- ✅ **Settings Navigation**: "Kategorien verwalten" Button statt inline Kategorie-Auswahl
+- ✅ **Loading-State**: Gating bis Settings geladen sind (verhindert Race Conditions)
+- ✅ **Dark Mode Support**: Vollständige Theme-Unterstützung
+- ✅ **Type Safety**: categoryOrder korrekt als string[] typisiert
+
+**Technische Details:**
+- Null-checks für settings in allen Handler-Funktionen
+- Loading-Indikator während Settings-Load
+- EventBus-Integration für Cross-Screen Updates
+- Konsistente Persistierung mit saveSettings()
+
+**Files Changed:**
+- `src/screens/ManageCategoriesScreen.js` - Neuer Screen erstellt
+- `src/screens/SettingsScreen.js` - Kategorie-Auswahl entfernt, Navigation hinzugefügt
+- `src/types/index.ts` - categoryOrder Type auf string[] korrigiert
+- `App.js` - ManageCategoriesScreen zur Settings-Navigation hinzugefügt
+
 ### Statistik-Konsolidierung - COMPLETED ✅ (Nov 23)
 **Feature:** Alle erweiterten Statistiken jetzt direkt auf der Statistik-Seite (keine separate Navigation mehr)
 - ✅ **StatisticsScreen**: Vollständige Integration aller Premium-Features

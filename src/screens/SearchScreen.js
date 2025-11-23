@@ -86,8 +86,8 @@ export default function SearchScreen({ navigation }) {
     }
 
     const weight = parseFloat(editWeight.replace(',', '.'));
-    if (isNaN(weight) || weight < 0 || weight > 100) {
-      Alert.alert('Fehler', 'Gewichtung muss zwischen 0 und 100 liegen');
+    if (isNaN(weight) || weight < 0) {
+      Alert.alert('Fehler', 'Gewichtung muss mindestens 0 sein');
       return;
     }
 
@@ -258,9 +258,9 @@ export default function SearchScreen({ navigation }) {
         transparent={true}
         onRequestClose={handleCancelEdit}
       >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <TouchableWithoutFeedback onPress={handleCancelEdit}>
           <View style={styles.modalOverlay}>
-            <TouchableWithoutFeedback>
+            <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
               <ScrollView 
                 contentContainerStyle={styles.modalScrollContainer}
                 keyboardShouldPersistTaps="handled"

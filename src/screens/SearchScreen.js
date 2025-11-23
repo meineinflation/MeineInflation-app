@@ -88,6 +88,14 @@ export default function SearchScreen({ navigation }) {
   };
 
   const handleOpenScanner = () => {
+    if (!editingProduct || editingProduct.category !== 'lebensmittel') {
+      Alert.alert('Hinweis', 'Barcode-Scanner ist nur für Lebensmittel verfügbar');
+      return;
+    }
+    if (!settings?.premiumEnabled) {
+      Alert.alert('Premium erforderlich', 'Der Barcode-Scanner ist nur für Premium-Nutzer verfügbar');
+      return;
+    }
     setEditModalVisible(false);
     setShowScanner(true);
   };
@@ -367,7 +375,7 @@ export default function SearchScreen({ navigation }) {
       </Modal>
 
       {/* Barcode Scanner Modal */}
-      {showScanner && (
+      {showScanner && editingProduct?.category === 'lebensmittel' && settings?.premiumEnabled && (
         <Modal visible={showScanner} animationType="slide">
           <BarcodeScanner 
             onClose={handleCloseScanner} 

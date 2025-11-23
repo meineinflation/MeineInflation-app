@@ -115,6 +115,28 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 
 ## Recent Updates (Nov 23, 2025)
 
+### Premium-Switch Feature - COMPLETED ✅ (Nov 23)
+**Feature:** Test-Premium-Switch jetzt vollständig funktional
+- ✅ **StatisticsScreen**: Erweiterte Premium-Statistiken implementiert
+  - Durchschnittliche Preis änderung über alle Artikel
+  - Top 5 Preissteigerungen (größte Inflation)
+  - Top 5 Preissenkungen (Deflation)
+  - Visuelles Feedback mit Icons und Farben (rot=Steigerung, grün=Senkung)
+- ✅ **CSV Import**: Bereits korrekt gelockt wenn Premium OFF
+- ✅ **Barcode Scanner**: Bereits korrekt gelockt wenn Premium OFF (nur Lebensmittel-Kategorie)
+- ✅ **Debug-Logging**: Premium-Status wird im StatisticsScreen geloggt
+
+**Technische Details:**
+- Premium-Status wird aus Settings-Datenbank geladen (`settings.isPremium`)
+- StatisticsScreen zeigt unterschiedliche UI basierend auf Premium-Status
+- Preisentwicklung berechnet aus `startPrice` vs `currentPrice` pro Produkt
+- Alle Premium-Features sind bereit für Beta-Testphase ohne Bezahlung
+
+**Files Changed:**
+- `src/screens/StatisticsScreen.js` - Premium-Statistiken + Debug-Logging
+- `src/screens/SettingsScreen.js` - Premium-Switch (bereits vorhanden)
+- `src/screens/CategoryDetailScreen.js` - Barcode Lock (bereits vorhanden)
+
 ### SearchScreen Edit-Feature - COMPLETED ✅ (OTA Update)
 **Feature:** Quick edit modal directly in search results
 - Edit-Button opens modal with fields for Name, Gewichtung, Einheit

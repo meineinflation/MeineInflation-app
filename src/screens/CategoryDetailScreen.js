@@ -1134,7 +1134,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
       <Modal visible={showAssignModal} animationType="slide" transparent={true}>
         <View style={styles.modalContainer}>
-          <View style={[styles.modalContent, isDark && styles.modalContentDark, { maxHeight: '60%' }]}>
+          <View style={[styles.modalContent, isDark && styles.modalContentDark, { maxHeight: '80%' }]}>
             <Text style={[styles.modalTitle, isDark && styles.textDark]}>
               {scannedData?.name || 'Produkt'} gescannt
             </Text>
@@ -1152,7 +1152,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   Preis manuell eingeben
                 </Text>
                 <TextInput
-                  style={[styles.input, isDark && styles.inputDark, { marginTop: 8 }]}
+                  style={[styles.input, isDark && styles.inputDark, { marginTop: 8, marginBottom: 15 }]}
                   placeholder="z.B. 3,99"
                   placeholderTextColor={isDark ? '#666' : '#999'}
                   keyboardType="decimal-pad"
@@ -1166,7 +1166,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
             
             {products.length > 0 ? (
               <>
-                <ScrollView style={styles.productSelectionList}>
+                <Text style={[styles.assignLabel, isDark && styles.textDark]}>
+                  Wähle ein Produkt zum Aktualisieren:
+                </Text>
+                
+                <ScrollView style={[styles.productSelectionList, { flexGrow: 0 }]}>
                   {products.map(product => (
                     <TouchableOpacity
                       key={product.id}

@@ -914,6 +914,20 @@ export default function CategoryDetailScreen({ route, navigation }) {
               </>
             )}
             
+            {/* BARCODE SCAN BUTTON - Only when editing Lebensmittel with Premium */}
+            {editingProduct && categoryInfo.id === 'lebensmittel' && isPremium && (
+              <>
+                <View style={{ height: 16 }} />
+                <TouchableOpacity
+                  style={[styles.barcodeScanButton, isDark && styles.barcodeScanButtonDark]}
+                  onPress={handleOpenScan}
+                >
+                  <Ionicons name="barcode-outline" size={20} color="#007AFF" />
+                  <Text style={styles.barcodeScanButtonText}>Barcode scannen</Text>
+                </TouchableOpacity>
+              </>
+            )}
+            
             {/* FEATURE 2: Auto-Gewichtung Toggle */}
             <View style={[styles.labelWithHelp, { marginTop: categoryInfo.id === 'lebensmittel' ? 20 : 0 }]}>
               <Text style={[styles.label, isDark && styles.textDark]}>Auto-Gewichtung</Text>
@@ -1663,6 +1677,26 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 13,
     numberOfLines: 1,
+  },
+  barcodeScanButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#E3F2FD',
+    borderRadius: 8,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#007AFF',
+  },
+  barcodeScanButtonDark: {
+    backgroundColor: '#1a2a3a',
+    borderColor: '#007AFF',
+  },
+  barcodeScanButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#007AFF',
   },
   scannedPrice: {
     fontSize: 16,

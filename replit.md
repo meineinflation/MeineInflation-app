@@ -115,18 +115,27 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 
 ## Recent Updates (Nov 23, 2025)
 
-### Premium-Switch & 5-Jahres-Vorschau - COMPLETED ✅ (Nov 23)
-**Feature:** Test-Premium-Switch jetzt vollständig funktional + 5-Jahres-Vorschau wieder zugänglich
-- ✅ **StatisticsScreen**: Erweiterte Premium-Statistiken implementiert
-  - Durchschnittliche Preis änderung über alle Artikel
-  - Top 5 Preissteigerungen (größte Inflation)
-  - Top 5 Preissenkungen (Deflation)
-  - Visuelles Feedback mit Icons und Farben (rot=Steigerung, grün=Senkung)
-  - **Button zur 5-Jahres-Vorschau** (navigiert zu AdvancedStatsScreen)
-- ✅ **5-Jahres-Vorschau**: AdvancedStatsScreen zur Navigation hinzugefügt
-  - Projektion der monatlichen Kosten über 5 Jahre
-  - Inflation-basierte Hochrechnung
-  - Top Preistreiber und Kategorie-Breakdown
+### Statistik-Konsolidierung - COMPLETED ✅ (Nov 23)
+**Feature:** Alle erweiterten Statistiken jetzt direkt auf der Statistik-Seite (keine separate Navigation mehr)
+- ✅ **StatisticsScreen**: Vollständige Integration aller Premium-Features
+  - Top Preistreiber mit detaillierten Inflationsdaten (Preisanstieg, Absolut, Einfluss)
+  - Erweiterte Kategorie-Breakdown mit Inflation pro Kategorie
+  - 5-Jahres-Prognose direkt auf der Statistik-Seite (keine separate Navigation mehr)
+  - Vergleich mit Durchschnitt (AT/DE) basierend auf Ausgabenstruktur
+  - Bitcoin-Mode Unterstützung für alle neuen Statistiken (formatPrice, getInflationColor)
+- ✅ **Conditional Rendering**: Basic Category Breakdown für Non-Premium, erweiterte Version für Premium
+- ✅ **Navigation**: AdvancedStatsScreen entfernt (alle Features jetzt in StatisticsScreen)
+- ✅ **Code Quality**: Architect-Review bestanden, keine LSP Fehler
+
+**Technische Details:**
+- Imports von `advancedStats.ts` (getTopPriceDrivers, getCategoryBreakdown, getInflationProjection, compareWithAverage)
+- Bitcoin Service Integration (getBitcoinPrice, eurToSats, formatSats)
+- Helper Functions für Bitcoin-Mode (formatPrice, getInflationColor)
+- Alle Statistiken respektieren Bitcoin-Standard Modus
+
+**Files Changed:**
+- `src/screens/StatisticsScreen.js` - Vollständige Integration aller Features
+- `App.js` - AdvancedStatsScreen aus Navigation entfernt
   - Vergleich mit offizieller Inflation (AT/DE)
 - ✅ **CSV Import**: Bereits korrekt gelockt wenn Premium OFF
 - ✅ **Barcode Scanner**: Bereits korrekt gelockt wenn Premium OFF (nur Lebensmittel-Kategorie)

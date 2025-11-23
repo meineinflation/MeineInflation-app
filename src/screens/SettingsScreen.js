@@ -352,16 +352,16 @@ export default function SettingsScreen({ navigation }) {
       <View style={styles.section}>
         <TouchableOpacity 
           style={[styles.helpButton, isDark && styles.helpButtonDark]}
-          onPress={() => navigation.navigate('DataSources')}
+          onPress={() => navigation.navigate('About')}
         >
           <View style={styles.helpButtonContent}>
-            <Ionicons name="server-outline" size={24} color="#FF6B6B" style={styles.helpIcon} />
+            <Ionicons name="information-circle" size={24} color="#FF6B6B" style={styles.helpIcon} />
             <View style={styles.helpTextContainer}>
               <Text style={[styles.helpButtonTitle, isDark && styles.textDark]}>
-                Datenquellen
+                Über die App
               </Text>
               <Text style={[styles.helpButtonSubtitle, isDark && styles.textDarkMuted]}>
-                Lizenzen & Attributionen
+                Kontakt, Website, Impressum & Datenschutz
               </Text>
             </View>
           </View>

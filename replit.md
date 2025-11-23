@@ -13,6 +13,15 @@ MeineInflation is a React Native Expo app designed to help users track their per
 ### UI/UX Decisions
 The app utilizes a 4-tab navigation (Dashboard, Expenses, Search, Settings) with a consistent native header design. Category-based navigation is presented in a 2-column grid. An optional onboarding dialog loads country-specific example expenses. Dark Mode is supported with manual, auto, and light options. Localization is in German, including German comma support for decimal inputs. Visualizations use simple line charts from Victory Native. Modals are scrollable for content accessibility. Consistent font sizes and minimal back buttons are prioritized for an iOS-optimized experience. Users can customize category visibility in Dashboard and Tracking screens via Settings, and manage category order with drag & drop functionality.
 
+**About & Legal Compliance:**
+- AboutScreen provides app information, contact details, and legal links
+- Contact: app@meineinflation.at
+- Website: https://meineinflation.at & .de
+- Nutzungsbedingungen: https://meineinflation.at/nutzungsbedingungen/
+- Datenschutzerklärung: https://meineinflation.at/datenschutz/
+- Impressum: Pending
+- DataSourcesScreen displays all API attributions (Statistik Austria, Destatis, OpenFoodFacts, CoinGecko) with proper licensing information for App Store compliance
+
 ### Technical Implementations
 The application is built with React Native and Expo SDK. State management and data persistence primarily use Expo SQLite for structured data and AsyncStorage for other state. Cross-screen communication is handled by a lightweight singleton EventEmitter. The data model includes a Products table with price history and a settings table. Personal inflation is calculated as a weighted average, supported by an "Auto-Gewichtung" system for smart weight suggestions. Notifications are used for price update reminders and weight recalculations. The app supports manual invoice date input for historical data. A "Bitcoin-Standard" feature displays prices in Satoshis. Premium features include barcode scanning, unlimited article tracking, CSV import/export, and advanced statistics with detailed reports.
 

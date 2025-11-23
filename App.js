@@ -18,6 +18,7 @@ import SettingsScreen from './src/screens/SettingsScreen';
 import ManageCategoriesScreen from './src/screens/ManageCategoriesScreen';
 import DataManagementScreen from './src/screens/DataManagementScreen';
 import DataSourcesScreen from './src/screens/DataSourcesScreen';
+import AboutScreen from './src/screens/AboutScreen';
 import HelpScreen from './src/screens/HelpScreen';
 
 SplashScreen.preventAutoHideAsync();
@@ -256,6 +257,14 @@ function AppContent() {
           component={DataSourcesScreen}
           options={{ 
             title: 'Datenquellen',
+            headerShown: true,
+          }}
+        />
+        <Stack.Screen 
+          name="About" 
+          component={AboutScreen}
+          options={{ 
+            title: 'Über die App',
             headerShown: true,
           }}
         />

@@ -16,6 +16,14 @@ The app utilizes a 4-tab navigation (Dashboard, Expenses, Search, Settings) with
 ### Technical Implementations
 The application is built with React Native and Expo SDK. State management and data persistence primarily use Expo SQLite for structured data and AsyncStorage for other state. Cross-screen communication is handled by a lightweight singleton EventEmitter. The data model includes a Products table with price history and a settings table. Personal inflation is calculated as a weighted average, supported by an "Auto-Gewichtung" system for smart weight suggestions. Notifications are used for price update reminders and weight recalculations. The app supports manual invoice date input for historical data. A "Bitcoin-Standard" feature displays prices in Satoshis. Premium features include barcode scanning, unlimited article tracking, CSV import/export, and advanced statistics with detailed reports.
 
+**Deployment & Updates:**
+- OTA (Over-The-Air) Updates configured for rapid deployment (12-15 minutes without App Store review)
+- Auto-increment build numbers enabled in EAS
+- Automatic update check on app startup (production builds only)
+- Runtime version policy set to `appVersion` for update compatibility
+- Channels: production (live app), preview (TestFlight), development (local)
+- 95% of updates handled via OTA, new builds only for native code changes
+
 ### Feature Specifications
 The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure & Education, Health, Children, and Other. Users can select Austria or Germany for official inflation data from Statistik Austria or Destatis GENESIS API. Sharing functionality for inflation data is integrated. Payment frequency options (monthly, quarterly, yearly) are converted to a monthly basis. Differential price updates are supported for energy expenses. Users can customize category display and order via settings.
 

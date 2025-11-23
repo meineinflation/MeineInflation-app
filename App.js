@@ -7,6 +7,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
 import * as SplashScreen from 'expo-splash-screen';
+import * as Updates from 'expo-updates';
 import { initDatabase } from './src/services/database';
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import DashboardScreen from './src/screens/DashboardScreen';
@@ -70,6 +71,21 @@ function AppContent() {
 
       try {
         await initDatabase();
+        
+        // Check for OTA updates in production
+        if (!__DEV__) {
+          try {
+            const update = await Updates.checkForUpdateAsync();
+            if (update.isAvailable) {
+              await Updates.fetchUpdateAsync();
+              // Update will apply on next app restart
+              console.log('Update downloaded, will apply on next restart');
+            }
+          } catch (updateError) {
+            // Fail silently, don't block app startup
+            console.log('Update check failed:', updateError);
+          }
+        }
         
         const elapsed = Date.now() - startTime;
         const remaining = Math.max(0, minDuration - elapsed);

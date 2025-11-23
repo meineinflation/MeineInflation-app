@@ -33,7 +33,6 @@ export default function PremiumPaywall({ title, features, onUpgrade }: PremiumPa
         onPress={onUpgrade}
       >
         <Text style={styles.upgradeButtonText}>Premium freischalten</Text>
-        <Text style={styles.priceText}>2,99€/Monat</Text>
       </TouchableOpacity>
       
       <Text style={[styles.disclaimer, isDark && styles.textDark]}>

@@ -555,8 +555,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
     // Extract price from scanned data and convert to string
     const scannedPrice = scannedData.price?.toString() ?? '';
     
-    // handlePriceUpdate will validate the price via parsePriceInput
-    await handlePriceUpdate(product, scannedPrice);
+    // handleUpdatePrice will validate the price via parsePriceInput
+    await handleUpdatePrice(product, scannedPrice);
     
     setShowAssignModal(false);
     setScannedData(null);

@@ -16,6 +16,7 @@ export default {
     ios: {
       supportsTablet: true,
       bundleIdentifier: "com.meineinflation.app",
+      buildNumber: "2",
       config: {
         usesNonExemptEncryption: false
       }

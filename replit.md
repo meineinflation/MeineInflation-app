@@ -47,11 +47,20 @@ MeineInflation is a React Native Expo app that enables users to track personal i
 
 ## Deployment & Publishing Status
 
-### Current Build: 1.0.2 (TestFlight - APPROVED! ✅)
-- ✅ iOS: EAS Build erfolgreich, zu App Store Connect hochgeladen
-- ✅ Apple: Externe TestFlight Bewertung APPROVED!
-- 🎉 Tester: Können jetzt einfach hinzugefügt werden!
+### Current Build: 1.0.2 Build 2 (In Progress 🚀)
+- ✅ iOS: Neuer Build mit allen Features erstellt (Build #2)
+- ✅ Download-Link: `https://expo.dev/artifacts/eas/25aXmhyybdy6hbfGyLdTjz.ipa`
+- ⏳ Upload zu App Store Connect via Transporter (manuell)
+- 📌 Features: Share Button, Dashboard-Kacheln, SearchScreen Edit-Modal
 - 📌 OTA Updates: "production" Channel konfiguriert (automatische Updates funktionieren)
+
+### Previous Build: 1.0.2 Build 1 (TestFlight - APPROVED! ✅)
+- ✅ Apple: Externe TestFlight Bewertung APPROVED!
+- ⚠️ Fehlte neue Features (nur OTA Updates möglich)
+
+### Android Build: 1.0.2 (Bereit für Beta-Tester)
+- ✅ APK Download-Link: `https://expo.dev/artifacts/eas/gGXaQgcwtaGYc3L75uc2gd.apk`
+- 📤 Direkter Download für Beta-Tester verfügbar
 
 ### Next Build: 1.1.0 (Target: Live App Store)
 - **TODO:** RevenueCat + In-App Purchases Integration
@@ -59,12 +68,18 @@ MeineInflation is a React Native Expo app that enables users to track personal i
 - **TODO:** TestFlight Beta mit Premium (kostenlosen Trial anbieten?)
 - **Ziel:** Live in iOS App Store + Google Play Store
 
+### Build-Nummer Management
+- **Wichtig:** Build-Nummer muss bei jedem neuen Build erhöht werden
+- Konfiguration in `app.config.js` → `ios.buildNumber`
+- Apple lehnt identische Build-Nummern ab (ENTITY_ERROR.ATTRIBUTE.INVALID.DUPLICATE)
+
 ### Deployment Process
 1. **Local:** `npx eas build --platform ios --profile production`
-2. **EAS:** Build erfolgreich → IPA wird zu App Store Connect gesendet
-3. **App Store Connect:** IPA wird verarbeitet → TestFlight für Tester verfügbar
-4. **Apple Review:** ~24-48h für externe Beta Genehmigung
-5. **Live:** Nach Review-Genehmigung → App Store Public Release
+2. **EAS:** Build erfolgreich → IPA wird erstellt
+3. **Upload:** Manuell via Transporter App (macOS) oder `npx eas submit --platform ios --latest`
+4. **App Store Connect:** IPA wird verarbeitet → TestFlight für Tester verfügbar
+5. **Apple Review:** ~24-48h für externe Beta Genehmigung
+6. **Live:** Nach Review-Genehmigung → App Store Public Release
 
 ---
 

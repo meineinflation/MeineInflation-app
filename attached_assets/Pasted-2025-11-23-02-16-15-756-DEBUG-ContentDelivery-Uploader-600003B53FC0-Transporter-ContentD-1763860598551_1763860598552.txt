@@ -1,0 +1,99 @@
+2025-11-23 02:16:15.756 DEBUG: [ContentDelivery.Uploader.600003B53FC0] 
+--- Transporter ---
+ContentDelivery version 26.30.2 (173002) (API 0)
+Macintosh; macOS 13.7.8 22H730 (x86_64)
+Free disk space: 8.305GB
+2025-11-23 02:16:15.758 DEBUG: [ContentDelivery.Uploader.600003B53FC0] Created log file at path '~/Library/Group Containers/group.com.apple.contentdelivery/Library/Logs/ContentDelivery/com.apple.TransporterApp/com.apple.TransporterApp_Upload_2025-11-23_02-16-15_755.txt'.
+2025-11-23 02:16:15.760 DEBUG: [ContentDelivery.Uploader.600003B53FC0] Show Progress: Apple-Dienste kontaktieren …
+2025-11-23 02:16:15.762 DEBUG: [ContentDelivery.Uploader.600003B53FC0] APNS device token specified (bundle ID 'com.apple.TransporterApp').
+2025-11-23 02:16:15.763 DEBUG: [ContentDelivery.Uploader.600003B53FC0] Will request push notifications for upload.
+2025-11-23 02:16:15.766 DEBUG: [ContentDelivery.Uploader.600003B53FC0] 
+=======================================
+CREATE BUILD (ASSET_UPLOAD) REQUEST:
+
+         URL: https://contentdelivery.itunes.apple.com/MZContentDeliveryService/iris/provider/e0a459d8-8103-4aa3-898e-4656b9a4a99d/v1/builds
+     timeout: 900 seconds
+      method: POST
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "de-AT";
+    "Content-Length" = 525;
+    "Content-Type" = "application/json";
+    "User-Agent" = "TransporterApp/1.4-14025 (Macintosh; macOS 13.7.8 22H730 (x86_64)) ContentDelivery/26.30.2-173002";
+    "X-Apple-App-Info" = "com.apple.gs.itunesconnect.auth";
+    "X-Apple-GS-Token" = "**hidden value**";
+    "X-Apple-I-Client-Time" = "2025-11-23T01:16:15Z";
+    "X-Apple-I-Identity-Id" = "001670-10-88b2ae2c-37ad-41c0-a776-a35cdffbd1cf";
+    "X-Apple-I-Locale" = "de_AT";
+    "X-Apple-I-MD" = "AAAABQAAABBDyNSsiQP0+oHUKY+kyb63AAAAAQ==";
+    "X-Apple-I-MD-LU" = 56F386BDFF91FB130C941CCD18E173D8EFCC81DC9AAB903767DF8189066E7981;
+    "X-Apple-I-MD-M" = "0N/dAgm5F5OYBB0Y/BW0Qqy9zZnVo9CNOpSOZ1v/ncKEmiBcSgGlSOmmkf2s+gidnIo02yPtXntcIwib";
+    "X-Apple-I-MD-RINFO" = 17106176;
+    "X-Apple-I-TimeZone" = MEZ;
+    "X-MMe-Client-Info" = "<MacBookPro14,3> <macOS;13.7.8;22H730> <com.apple.AuthKit/1 (com.apple.TransporterApp/14025)>";
+    "X-Mme-Device-Id" = "622A2731-B884-59A5-B4BC-DE11AAD73B02";
+    "x-connect-team-id" = "e0a459d8-8103-4aa3-898e-4656b9a4a99d";
+    "x-connect-team-type" = "CONTENT_PROVIDER";
+}
+    httpBody: {"data":{"attributes":{"cfBundleShortVersionString":"1.0.2","cfBundleVersion":"1","platform":"IOS"},"relationships":{"app":{"data":{"id":"6755528873","type":"apps"}},"deliveryNotifications":{"data":[{"id":"${notification}","type":"deliveryNotifications"}]}},"type":"builds"},"included":[{"attributes":{"deliveryMechanism":"APNS","deviceId":"87a6bb5bd5aa18df84d3c404a98990926d182832a680a44c553193c743d4c43e","environment":"PRODUCTION","sourceApplication":"TRANSPORTER"},"id":"${notification}","type":"deliveryNotifications"}]}
+========================================
+2025-11-23 02:16:15.767 DEBUG: [ContentDelivery.Uploader.600003B53A00] *** Launching: /usr/bin/log stream --predicate process contains "Transporter" and subsystem == "com.apple.network" --debug --info --style compact
+2025-11-23 02:16:15.769 DEBUG: [ContentDelivery.Uploader.600003B53A00] Executing: /usr/bin/log stream --predicate process contains "Transporter" and subsystem == "com.apple.network" --debug --info --style compact
+2025-11-23 02:16:16.163 DEBUG: [ContentDelivery.Uploader.600003B53400] Download task 1 sent 525 bytes (525 of 525 bytes sent).
+2025-11-23 02:16:16.627 DEBUG: [ContentDelivery.Uploader.600003B5CC00] Download task 1 did write 479 bytes.
+2025-11-23 02:16:16.634 DEBUG: [ContentDelivery.Uploader.600003B5CC00] Download task 1 did write file: file:///var/folders/6p/ysjykwl13_736rr3wbj54mcw0000gn/T/CFNetworkDownload_8COnBg.tmp
+2025-11-23 02:16:16.636 DEBUG: [ContentDelivery.Uploader.600003B53FC0] 
+=======================================
+CREATE BUILD (ASSET_UPLOAD) RESPONSE:
+
+         URL: https://contentdelivery.itunes.apple.com/MZContentDeliveryService/iris/provider/e0a459d8-8103-4aa3-898e-4656b9a4a99d/v1/builds
+ status code: 409 (conflict)
+ httpHeaders: {
+    "Content-Length" = 479;
+    "Content-Type" = "application/json";
+    Date = "Sun, 23 Nov 2025 01:16:16 GMT";
+    Server = "daiquiri/5";
+    "Set-Cookie" = "dqsid=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NjM4NjA1NzYsImp0aSI6IjQ5VmR5Y2t3ZVBuZ3BEdGZ5R2ZmaVEifQ.r7DP7OFRGu3WieBCiAmYdeDLwgyjcFL5Nz44WhsKWXc; Max-Age=1800; Expires=Sun, 23 Nov 2025 01:46:16 GMT; Path=/; Secure; HTTPOnly";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    "apple-originating-system" = MZContentDeliveryService;
+    "apple-seq" = "0.0";
+    "apple-timing-app" = 47;
+    "apple-tk" = false;
+    b3 = "048dc78592f23bc43bc7dd1c37b09efb-86f130aa64d8f1bb";
+    "x-apple-jingle-correlation-key" = ASG4PBMS6I54IO6H3UODPME67M;
+    "x-apple-request-uuid" = "048dc785-92f2-3bc4-3bc7-dd1c37b09efb";
+    "x-b3-spanid" = 86f130aa64d8f1bb;
+    "x-b3-traceid" = 048dc78592f23bc43bc7dd1c37b09efb;
+    "x-daiquiri-instance" = "daiquiri:33624001:pv50p00it-hyhk10063801:7987:25RELEASE148:daiquiri-amp-processing-shared-int-001-pv, daiquiri:18493001:mr85p00it-hyhk03154801:7987:25RELEASE148:daiquiri-amp-all-shared-ext-001-mr";
+    "x-daiquiri-rate-limit-timing-user" = 0;
+    "x-daiquiri-rate-limit-user" = "user-hour-lim:3600;user-hour-rem:3594;";
+}
+    httpBody: {
+  "errors" : [ {
+    "id" : "ecb40b42-c9c1-4c14-b1ab-f45739b488dd",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.ATTRIBUTE.INVALID.DUPLICATE",
+    "title" : "The provided entity includes an attribute with a value that has already been used",
+    "detail" : "The bundle version must be higher than the previously uploaded version.",
+    "source" : {
+      "pointer" : "/data/attributes/cfBundleVersion"
+    },
+    "meta" : {
+      "previousBundleVersion" : "1"
+    }
+  } ]
+}
+=======================================
+2025-11-23 02:16:16.638 ERROR: [ContentDelivery.Uploader.600003B53FC0] The provided entity includes an attribute with a value that has already been used (-19232) Die Bundle-Version muss größer sein als die früher hochgeladene Version: „1“. (ID: ecb40b42-c9c1-4c14-b1ab-f45739b488dd)
+   NSUnderlyingError : The provided entity includes an attribute with a value that has already been used (-19241) The bundle version must be higher than the previously uploaded version.
+      status : 409
+      detail : The bundle version must be higher than the previously uploaded version.
+      source : 
+         pointer : /data/attributes/cfBundleVersion
+      id : ecb40b42-c9c1-4c14-b1ab-f45739b488dd
+      code : ENTITY_ERROR.ATTRIBUTE.INVALID.DUPLICATE
+      title : The provided entity includes an attribute with a value that has already been used
+      meta : 
+         previousBundleVersion : 1
+   previousBundleVersion : 1
+   iris-code : ENTITY_ERROR.ATTRIBUTE.INVALID.DUPLICATE

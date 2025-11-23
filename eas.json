@@ -14,7 +14,7 @@
     },
     "production": {
       "channel": "production",
-      "autoSubmit": true,
+      "autoIncrement": true,
       "ios": {
         "simulator": false
       }
@@ -26,6 +26,15 @@
       },
       "ios": {
         "simulator": false
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleId": "stephan@steinberg.io",
+        "ascAppId": "6738972819",
+        "appleTeamId": "5T2Z7AC34X"
       }
     }
   }

@@ -135,7 +135,7 @@ export default function StatisticsScreen({ navigation }) {
           ))}
         </View>
 
-        {/* Premium Feature */}
+        {/* Premium Feature Info */}
         <View style={[styles.premiumCard, isDark && styles.premiumCardDark]}>
           <View style={styles.premiumBadge}>
             <Ionicons name="star" size={18} color="#FFF" />
@@ -145,19 +145,20 @@ export default function StatisticsScreen({ navigation }) {
             Erweiterte Statistiken
           </Text>
           <Text style={[styles.premiumText, isDark && styles.textDarkMuted]}>
-            Schalte Premium frei für:{'\n\n'}
+            Diese Features sind bald verfügbar:{'\n\n'}
             📊 Preisentwicklung über Zeit{'\n'}
             📈 Detaillierte Trends & Analysen{'\n'}
             📥 CSV Import & Export{'\n'}
             📱 Barcode Scanner{'\n'}
             ∞ Unlimitierte Artikel
           </Text>
-          <View style={styles.premiumPricing}>
-            <Text style={styles.premiumPrice}>€3,99/Monat</Text>
-            <Text style={[styles.premiumPriceOr, isDark && styles.textDarkMuted]}>oder</Text>
-            <Text style={styles.premiumPriceYear}>€35,99/Jahr</Text>
-            <Text style={styles.premiumSavings}>(-25%)</Text>
-          </View>
+          <TouchableOpacity 
+            style={styles.premiumButton}
+            onPress={() => navigation.navigate('Settings')}
+          >
+            <Ionicons name="settings-outline" size={20} color="#FFF" style={{ marginRight: 8 }} />
+            <Text style={styles.premiumButtonText}>Zu den Einstellungen</Text>
+          </TouchableOpacity>
         </View>
       </View>
     </ScrollView>
@@ -360,32 +361,19 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     marginBottom: 20,
   },
-  premiumPricing: {
+  premiumButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
+    backgroundColor: '#FF6B6B',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 25,
+    marginTop: 10,
   },
-  premiumPrice: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#4CAF50',
-  },
-  premiumPriceOr: {
-    fontSize: 14,
-    color: '#666',
-    marginHorizontal: 8,
-  },
-  premiumPriceYear: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#2196F3',
-  },
-  premiumSavings: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#FF6B6B',
-    marginLeft: 5,
+  premiumButtonText: {
+    color: '#FFF',
+    fontSize: 16,
+    fontWeight: '600',
   },
   textDark: {
     color: '#e0e0e0',

@@ -37,7 +37,7 @@ export default {
     benzin: 'Benzin',
     limitReached: 'Limit erreicht',
     limitMessage: 'Du hast das 5-Produkte-Limit erreicht. Upgrade zu Premium für unbegrenzte Produkte!',
-    upgradeToPremium: 'Premium für 9,99€/Jahr',
+    upgradeToPremium: 'Zu Premium upgraden',
   },
   search: {
     title: 'Suche',
@@ -59,6 +59,5 @@ export default {
     advancedCharts: 'Erweiterte Charts',
     exportPDF: 'PDF/CSV Export',
     personalizedTips: 'Personalisierte Spar-Tipps',
-    pricePerYear: '9,99€/Jahr',
   },
 };

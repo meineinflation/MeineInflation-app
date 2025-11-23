@@ -1167,7 +1167,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
             {products.length > 0 ? (
               <>
                 <Text style={[styles.assignLabel, isDark && styles.textDark]}>
-                  Preis aktualisieren für:
+                  Produkt aktualisieren:
                 </Text>
                 
                 <ScrollView style={styles.productSelectionList}>

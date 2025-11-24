@@ -2,14 +2,6 @@
   "cli": {
     "appVersionSource": "remote"
   },
-  "update": {
-    "production": {
-      "channel": "production"
-    },
-    "preview": {
-      "channel": "preview"
-    }
-  },
   "build": {
     "development": {
       "developmentClient": true,

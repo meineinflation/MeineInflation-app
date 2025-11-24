@@ -1395,22 +1395,30 @@ export default function CategoryDetailScreen({ route, navigation }) {
               <TouchableOpacity
                 style={[styles.modalButton, styles.saveButton, { backgroundColor: categoryInfo.color }]}
                 onPress={() => {
-                  if (!updateQuantityValue) {
-                    Alert.alert('Fehler', 'Bitte gib eine Menge ein');
-                    return;
+                  // Only validate quantity for Lebensmittel category
+                  let qty = null;
+                  let unit = null;
+                  
+                  if (categoryInfo.id === 'lebensmittel') {
+                    if (!updateQuantityValue) {
+                      Alert.alert('Fehler', 'Bitte gib eine Menge ein');
+                      return;
+                    }
+                    qty = parseFloat(updateQuantityValue.replace(',', '.'));
+                    if (isNaN(qty) || qty <= 0) {
+                      Alert.alert('Fehler', 'Bitte gib eine gültige Menge ein');
+                      return;
+                    }
+                    unit = updateQuantityUnit;
                   }
-                  const qty = parseFloat(updateQuantityValue.replace(',', '.'));
-                  if (isNaN(qty) || qty <= 0) {
-                    Alert.alert('Fehler', 'Bitte gib eine gültige Menge ein');
-                    return;
-                  }
+                  
                   confirmPriceUpdate(
                     currentUpdateProduct,
                     currentUpdateProduct.newPrice,
                     currentUpdateProduct.isDifferential,
                     currentUpdateProduct.delta,
                     qty,
-                    updateQuantityUnit
+                    unit
                   );
                 }}
               >

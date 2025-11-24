@@ -556,6 +556,687 @@ export default function HelpScreen() {
 
       <TouchableOpacity
         style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
+        onPress={() => toggleSection('premium')}
+      >
+        <View style={styles.sectionHeaderContent}>
+          <Ionicons 
+            name="star-outline" 
+            size={24} 
+            color="#FFD700" 
+            style={styles.sectionIcon}
+          />
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Premium: Free vs. Premium Features
+          </Text>
+        </View>
+        <Ionicons 
+          name={expandedSections.premium ? "chevron-up" : "chevron-down"} 
+          size={24} 
+          color={isDark ? '#999' : '#666'} 
+        />
+      </TouchableOpacity>
+
+      {expandedSections.premium && (
+        <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Was ist Premium?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              MeineInflation bietet zwei Versionen: Eine <Text style={styles.highlight}>kostenlose Free-Version</Text> mit allen Basis-Features und eine <Text style={styles.highlight}>Premium-Version</Text> mit erweiterten Funktionen für Power-User.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Free Version (Kostenlos)
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Bis zu 50 Artikel:</Text> Tracke deine wichtigsten Ausgaben
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Persönliche Inflation:</Text> Alle 8 Kategorien mit Gewichtung
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Offizielle Inflation:</Text> Vergleich mit AT/DE Statistik
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Bitcoin-Standard:</Text> Preise in Satoshis anzeigen
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Auto-Gewichtung:</Text> Smarte Vorschläge für Budget-Anteile
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Kategorie-Management:</Text> Ausblenden & Sortieren
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Premium Version
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="star" size={20} color="#FFD700" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Unbegrenzte Artikel:</Text> Tracke so viele Produkte wie du möchtest
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="star" size={20} color="#FFD700" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Barcode-Scanner:</Text> Lebensmittel einfach scannen (OpenFoodFacts)
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="star" size={20} color="#FFD700" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>CSV Export & Import:</Text> Daten sichern und auf andere Geräte übertragen
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="star" size={20} color="#FFD700" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Erweiterte Statistiken:</Text> Top-Preistreiber, detaillierte Reports
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="star" size={20} color="#FFD700" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Prioritäts-Support:</Text> Schnellere Antworten auf Fragen
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Für wen lohnt sich Premium?
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="people-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Familien:</Text> Viele Produkte tracken (Lebensmittel, Windeln, Schulmaterial)
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="analytics-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Detailverliebte:</Text> Präzise Statistiken & Daten-Backups
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="cart-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Power-Shopper:</Text> Schnelles Tracking mit Barcode-Scanner
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
+            <Ionicons name="bulb" size={20} color="#FF9800" style={styles.tipIcon} />
+            <Text style={[styles.tipText, isDark && styles.textDark]}>
+              <Text style={styles.tipTitle}>Tipp: </Text>
+              Starte mit der Free-Version und teste die App. Wenn du mehr als 50 Artikel brauchst oder den Barcode-Scanner nutzen möchtest, kannst du jederzeit upgraden!
+            </Text>
+          </View>
+        </View>
+      )}
+
+      <TouchableOpacity
+        style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
+        onPress={() => toggleSection('kategorien')}
+      >
+        <View style={styles.sectionHeaderContent}>
+          <Ionicons 
+            name="grid-outline" 
+            size={24} 
+            color="#FF6B6B" 
+            style={styles.sectionIcon}
+          />
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Kategorien verwalten & anpassen
+          </Text>
+        </View>
+        <Ionicons 
+          name={expandedSections.kategorien ? "chevron-up" : "chevron-down"} 
+          size={24} 
+          color={isDark ? '#999' : '#666'} 
+        />
+      </TouchableOpacity>
+
+      {expandedSections.kategorien && (
+        <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Was kannst du anpassen?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              MeineInflation gibt dir volle Kontrolle über deine 8 Kategorien. Du kannst nicht benötigte Kategorien ausblenden und die Reihenfolge nach deinen Wünschen anpassen.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Kategorien ausblenden
+            </Text>
+            <View style={styles.stepsList}>
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>1</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Einstellungen öffnen</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Gehe zum Settings-Tab (Zahnrad-Symbol unten rechts)
+                  </Text>
+                </View>
+              </View>
+              
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>2</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Kategorien verwalten</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Tippe auf "Kategorien verwalten" → hier siehst du alle 8 Kategorien
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>3</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Ein/Ausblenden</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Toggle für nicht benötigte Kategorien ausschalten (z. B. "Kinder" wenn du keine hast)
+                  </Text>
+                </View>
+              </View>
+            </View>
+            <Text style={[styles.text, isDark && styles.textDark, { marginTop: 10 }]}>
+              Ausgeblendete Kategorien erscheinen <Text style={styles.highlight}>nicht mehr im Dashboard, Tracking-Screen und der Kategorie-Auswahl</Text> – für ein aufgeräumtes Interface.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Reihenfolge ändern (Drag & Drop)
+            </Text>
+            <View style={styles.stepsList}>
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>1</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Kategorien verwalten öffnen</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Settings → "Kategorien verwalten"
+                  </Text>
+                </View>
+              </View>
+              
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>2</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Halten & Ziehen</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Halte eine Kategorie lange gedrückt (Haptic Feedback) und ziehe sie an die gewünschte Position
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>3</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Automatische Speicherung</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Die neue Reihenfolge wird sofort gespeichert und in Dashboard & Tracking angezeigt
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Wo wirkt sich das aus?
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="home-outline" size={20} color="#FF6B6B" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Dashboard:</Text> Kategorien in deiner Reihenfolge, ausgeblendete verschwinden
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="add-circle-outline" size={20} color="#FF6B6B" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Tracking-Screen:</Text> Kategorie-Grid zeigt nur sichtbare Kategorien
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="stats-chart-outline" size={20} color="#FF6B6B" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Statistiken:</Text> Berechnungen berücksichtigen nur sichtbare Kategorien
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
+            <Ionicons name="bulb" size={20} color="#FF9800" style={styles.tipIcon} />
+            <Text style={[styles.tipText, isDark && styles.textDark]}>
+              <Text style={styles.tipTitle}>Tipp: </Text>
+              Sortiere deine wichtigsten Kategorien nach oben (z. B. Lebensmittel & Wohnen) – so hast du sie im Dashboard sofort im Blick!
+            </Text>
+          </View>
+        </View>
+      )}
+
+      <TouchableOpacity
+        style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
+        onPress={() => toggleSection('csvexport')}
+      >
+        <View style={styles.sectionHeaderContent}>
+          <Ionicons 
+            name="document-text-outline" 
+            size={24} 
+            color="#FFD700" 
+            style={styles.sectionIcon}
+          />
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            CSV Export & Import (Premium)
+          </Text>
+        </View>
+        <Ionicons 
+          name={expandedSections.csvexport ? "chevron-up" : "chevron-down"} 
+          size={24} 
+          color={isDark ? '#999' : '#666'} 
+        />
+      </TouchableOpacity>
+
+      {expandedSections.csvexport && (
+        <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Was ist CSV Export & Import?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Mit CSV Export & Import (Premium) kannst du deine kompletten Tracking-Daten als CSV-Datei exportieren und auf anderen Geräten importieren. Perfekt für <Text style={styles.highlight}>Backups, Gerätewechsel oder Datenanalyse</Text> in Excel/Google Sheets.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Daten exportieren
+            </Text>
+            <View style={styles.stepsList}>
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>1</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Daten-Management öffnen</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Settings → "Daten-Management" (nur mit aktivem Premium)
+                  </Text>
+                </View>
+              </View>
+              
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>2</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>CSV exportieren</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Tippe auf "CSV exportieren" → die App erstellt eine Datei mit allen Produkten, Preisen und Historie
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>3</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Teilen oder Speichern</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Wähle "In Dateien speichern" für iCloud/Dropbox oder teile per E-Mail/AirDrop
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Daten importieren
+            </Text>
+            <View style={styles.stepsList}>
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>1</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>CSV-Datei bereithalten</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Stelle sicher, dass die CSV-Datei auf deinem neuen Gerät verfügbar ist (iCloud, E-Mail, AirDrop)
+                  </Text>
+                </View>
+              </View>
+              
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>2</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Import starten</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Settings → "Daten-Management" → "CSV importieren" → wähle deine Datei aus
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>3</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Daten übernehmen</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Die App importiert alle Produkte, Preise und Historie – deine Inflationsrate wird automatisch neu berechnet
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Was wird exportiert?
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Alle Produkte:</Text> Name, Kategorie, aktuelle Preise
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Preishistorie:</Text> Alle Preis-Updates mit Datum
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Gewichtungen:</Text> Budget-Anteile für jedes Produkt
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Metadaten:</Text> Zahlungsfrequenz, Notizen, Barcodes
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Anwendungsfälle
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="phone-portrait-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Gerätewechsel:</Text> Von iPhone zu iPad oder neuem Smartphone
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="cloud-upload-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Backup:</Text> Monatliches Backup in iCloud/Dropbox
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="analytics-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Datenanalyse:</Text> CSV in Excel öffnen für eigene Auswertungen
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
+            <Ionicons name="warning" size={20} color="#FF9800" style={styles.tipIcon} />
+            <Text style={[styles.tipText, isDark && styles.textDark]}>
+              <Text style={styles.tipTitle}>Wichtig: </Text>
+              Beim Import werden alle bestehenden Daten überschrieben! Exportiere vorher ein Backup, falls du die alten Daten behalten möchtest.
+            </Text>
+          </View>
+        </View>
+      )}
+
+      <TouchableOpacity
+        style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
+        onPress={() => toggleSection('barcode')}
+      >
+        <View style={styles.sectionHeaderContent}>
+          <Ionicons 
+            name="barcode-outline" 
+            size={24} 
+            color="#FFD700" 
+            style={styles.sectionIcon}
+          />
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Barcode-Scanner nutzen (Premium)
+          </Text>
+        </View>
+        <Ionicons 
+          name={expandedSections.barcode ? "chevron-up" : "chevron-down"} 
+          size={24} 
+          color={isDark ? '#999' : '#666'} 
+        />
+      </TouchableOpacity>
+
+      {expandedSections.barcode && (
+        <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Was ist der Barcode-Scanner?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Der Barcode-Scanner (Premium) erkennt EAN-Codes von Lebensmitteln und lädt automatisch Produktinformationen aus der <Text style={styles.highlight}>OpenFoodFacts-Datenbank</Text>. So sparst du Zeit beim Eintragen neuer Artikel!
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Wichtig: Nur für Lebensmittel
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Der Scanner funktioniert <Text style={styles.highlight}>ausschließlich in der Kategorie "Lebensmittel"</Text>. Andere Kategorien (Wohnen, Mobilität, etc.) unterstützen keinen Barcode-Scan, da hierfür keine öffentlichen Datenbanken verfügbar sind.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              So funktioniert's
+            </Text>
+            <View style={styles.stepsList}>
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>1</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Lebensmittel-Kategorie öffnen</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Gehe zum Tracking-Screen und wähle "Lebensmittel" aus
+                  </Text>
+                </View>
+              </View>
+              
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>2</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Scanner starten</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Tippe auf das Barcode-Symbol oben rechts → Kamera öffnet sich
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>3</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Barcode scannen</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Halte die Kamera über den EAN-Code des Produkts – die App erkennt automatisch
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>4</Text>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[styles.stepTitle, isDark && styles.stepTitleDark]}>Produktinfo & Preis</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>
+                    Name wird automatisch ausgefüllt (z. B. "Milch 3,5% Bio") – du gibst nur noch den Preis ein
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Was wird automatisch ausgefüllt?
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Produktname:</Text> Z. B. "Milch 3,5% Frisch, 1L"
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Marke:</Text> Wenn verfügbar (z. B. "Weihenstephan")
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Barcode:</Text> Für spätere Scans desselben Produkts
+                </Text>
+              </View>
+            </View>
+            <Text style={[styles.text, isDark && styles.textDark, { marginTop: 10 }]}>
+              <Text style={styles.highlight}>Den Preis musst du manuell eingeben</Text> – die OpenFoodFacts-Datenbank enthält keine Preisinformationen.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Vorteile des Scanners
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="time-outline" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Schneller:</Text> Kein Tippen, Name wird automatisch erkannt
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-done-outline" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Genauer:</Text> Exakte Produktnamen ohne Tippfehler
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="cart-outline" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Bequem:</Text> Direkt beim Einkaufen scannen & tracken
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Was passiert, wenn ein Barcode nicht erkannt wird?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Nicht alle Produkte sind in der OpenFoodFacts-Datenbank (v.a. regionale Marken). In diesem Fall:
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <Ionicons name="create-outline" size={20} color="#FF6B6B" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  Du kannst den Namen manuell eingeben – der Barcode wird trotzdem gespeichert für spätere Scans
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="cloud-upload-outline" size={20} color="#2196F3" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  Du kannst das Produkt auf openfoodfacts.org eintragen – hilft der Community!
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
+            <Ionicons name="bulb" size={20} color="#FF9800" style={styles.tipIcon} />
+            <Text style={[styles.tipText, isDark && styles.textDark]}>
+              <Text style={styles.tipTitle}>Tipp: </Text>
+              Scanne Produkte direkt beim Einkaufen! So vergisst du nichts und hast immer aktuelle Preise.
+            </Text>
+          </View>
+        </View>
+      )}
+
+      <TouchableOpacity
+        style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
         onPress={() => toggleSection('abrechnungen')}
       >
         <View style={styles.sectionHeaderContent}>

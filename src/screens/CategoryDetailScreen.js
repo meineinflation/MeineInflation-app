@@ -39,6 +39,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [updateDateDisplay, setUpdateDateDisplay] = useState('');
   const [editingProduct, setEditingProduct] = useState(null);
   const [autoWeight, setAutoWeight] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [newProduct, setNewProduct] = useState({
     name: '',
     unit: '',
@@ -216,6 +217,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
   };
 
   const handleAddProduct = async () => {
+    if (isSubmitting) return;
+    
     if (!newProduct.name || !newProduct.price || (autoWeight === false && !newProduct.weight)) {
       Alert.alert('Fehler', 'Bitte fülle alle erforderlichen Felder aus');
       return;
@@ -245,59 +248,63 @@ export default function CategoryDetailScreen({ route, navigation }) {
       return;
     }
 
-    const monthlyPrice = convertToMonthlyPrice(price, newProduct.frequency);
+    setIsSubmitting(true);
 
-    // Validate quantity input for Lebensmittel
-    // IMPORTANT: Calculate pricePerUnit from monthlyPrice, not raw price!
-    let quantityValue = null;
-    let quantityUnit = null;
-    let pricePerUnit = null;
-    
-    if (categoryInfo.id === 'lebensmittel' && newProduct.quantityValue) {
-      const qty = parseFloat(newProduct.quantityValue.replace(',', '.'));
-      if (isNaN(qty) || qty <= 0) {
-        Alert.alert('Fehler', 'Bitte gib eine gültige Menge ein');
-        return;
+    try {
+      const monthlyPrice = convertToMonthlyPrice(price, newProduct.frequency);
+
+      // Validate quantity input for Lebensmittel
+      // IMPORTANT: Calculate pricePerUnit from monthlyPrice, not raw price!
+      let quantityValue = null;
+      let quantityUnit = null;
+      let pricePerUnit = null;
+      
+      if (categoryInfo.id === 'lebensmittel' && newProduct.quantityValue) {
+        const qty = parseFloat(newProduct.quantityValue.replace(',', '.'));
+        if (isNaN(qty) || qty <= 0) {
+          Alert.alert('Fehler', 'Bitte gib eine gültige Menge ein');
+          setIsSubmitting(false);
+          return;
+        }
+        quantityValue = qty;
+        quantityUnit = newProduct.quantityUnit;
+        pricePerUnit = calculatePricePerUnit(monthlyPrice, quantityValue, quantityUnit);
       }
-      quantityValue = qty;
-      quantityUnit = newProduct.quantityUnit;
-      pricePerUnit = calculatePricePerUnit(monthlyPrice, quantityValue, quantityUnit);
-    }
 
-    // Get current Bitcoin price for tracking
-    let btcRate = null;
-    try {
-      btcRate = await getBitcoinPrice();
-    } catch (error) {
-      console.warn('Could not fetch Bitcoin price, continuing without BTC rate:', error);
-    }
+      // Get current Bitcoin price for tracking
+      let btcRate = null;
+      try {
+        btcRate = await getBitcoinPrice();
+      } catch (error) {
+        console.warn('Could not fetch Bitcoin price, continuing without BTC rate:', error);
+      }
 
-    const historyEntry = { 
-      price: monthlyPrice, 
-      date: `${addDate}T00:00:00.000Z`,
-      ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
-    };
+      const historyEntry = { 
+        price: monthlyPrice, 
+        date: `${addDate}T00:00:00.000Z`,
+        ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
+      };
 
-    const product = {
-      id: Date.now().toString(),
-      name: newProduct.name,
-      category: categoryInfo.id,
-      ...(categoryInfo.id === 'energie' && { subCategory: newProduct.subCategory }),
-      unit: newProduct.unit,
-      frequency: newProduct.frequency,  // Store billing frequency for correct normalization
-      startPrice: monthlyPrice,
-      currentPrice: monthlyPrice,
-      weight,
-      history: [historyEntry],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      ...(newProduct.barcode && { barcode: newProduct.barcode }),
-      ...(btcRate && { btcRateAtStart: btcRate, btcRateAtCurrent: btcRate }),
-      ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
-    };
+      const product = {
+        id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+        name: newProduct.name,
+        category: categoryInfo.id,
+        ...(categoryInfo.id === 'energie' && { subCategory: newProduct.subCategory }),
+        unit: newProduct.unit,
+        frequency: newProduct.frequency,  // Store billing frequency for correct normalization
+        startPrice: monthlyPrice,
+        currentPrice: monthlyPrice,
+        weight,
+        history: [historyEntry],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        ...(newProduct.barcode && { barcode: newProduct.barcode }),
+        ...(btcRate && { btcRateAtStart: btcRate, btcRateAtCurrent: btcRate }),
+        ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
+      };
 
-    try {
       await addProduct(product);
+      
       setNewProduct({ 
         name: '', 
         unit: '', 
@@ -315,6 +322,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
     } catch (error) {
       console.error('Error adding product:', error);
       Alert.alert('Fehler', 'Ausgabe konnte nicht hinzugefügt werden');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -1121,10 +1130,18 @@ export default function CategoryDetailScreen({ route, navigation }) {
               </TouchableOpacity>
               
               <TouchableOpacity
-                style={[styles.modalButton, styles.saveButton, { backgroundColor: categoryInfo.color }]}
+                style={[
+                  styles.modalButton, 
+                  styles.saveButton, 
+                  { backgroundColor: categoryInfo.color },
+                  isSubmitting && styles.disabledButton
+                ]}
                 onPress={editingProduct ? handleSaveEditProduct : handleAddProduct}
+                disabled={isSubmitting}
               >
-                <Text style={styles.saveButtonText}>{editingProduct ? 'Speichern' : 'Hinzufügen'}</Text>
+                <Text style={styles.saveButtonText}>
+                  {editingProduct ? 'Speichern' : (isSubmitting ? 'Wird hinzugefügt...' : 'Hinzufügen')}
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1767,6 +1784,9 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     backgroundColor: '#FF6B6B',
+  },
+  disabledButton: {
+    opacity: 0.5,
   },
   saveButtonText: {
     color: '#fff',

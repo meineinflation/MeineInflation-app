@@ -7,6 +7,7 @@ import { scheduleMonthlyNotification, cancelMonthlyNotification, requestNotifica
 import { emitProductsRefresh } from '../services/eventBus';
 import { useTheme } from '../contexts/ThemeContext';
 import i18n from '../utils/i18n';
+import { checkBetaTesterPremium, formatRemainingPremiumTime } from '../utils/premiumCheck';
 
 export default function SettingsScreen({ navigation }) {
   const [settings, setSettings] = useState({
@@ -18,11 +19,25 @@ export default function SettingsScreen({ navigation }) {
     country: 'AT',
     bitcoinStandard: false,
   });
+  const [betaTesterStatus, setBetaTesterStatus] = useState(null);
   const { isDark, themeMode, setTheme } = useTheme();
 
   const loadSettings = async () => {
     try {
       const userSettings = await getSettings();
+      
+      // Check Beta-Tester Premium Status
+      // Hinweis: Aktuell wird noch keine User-E-Mail gespeichert
+      // Das wird später mit RevenueCat Integration implementiert
+      // Für jetzt: Liste wird manuell gepflegt in src/config/betaTestersPremium.js
+      const betaStatus = checkBetaTesterPremium(userSettings.userEmail);
+      setBetaTesterStatus(betaStatus);
+      
+      // Wenn Beta-Tester Premium hat, automatisch aktivieren
+      if (betaStatus.isPremium) {
+        userSettings.isPremium = true;
+      }
+      
       setSettings(userSettings);
     } catch (error) {
       console.error('Error loading settings:', error);

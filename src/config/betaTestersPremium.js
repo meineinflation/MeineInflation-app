@@ -16,9 +16,10 @@
  */
 
 export const PREMIUM_USERS = [
-  // === LIFETIME PREMIUM (Erste 12 Beta-Tester) ===
+  // === LIFETIME PREMIUM (Erste 12 Android + 10 iOS) ===
   { email: 'vvereno@gmail.com', tier: 'lifetime' },
   { email: 'Manuel.muehl1989@gmail.com', tier: 'lifetime' },
+  { email: 'dkyazimov@gmail.com', tier: 'lifetime' },
   
   // === 12 MONATE PREMIUM ===
   // Weitere wichtige Beta-Tester

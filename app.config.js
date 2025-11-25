@@ -4,7 +4,7 @@ export default {
     slug: "meineinflation",
     owner: "stephanv",
     version: "1.0.2",
-    orientation: "portrait",
+    orientation: "default",
     icon: "./assets/icon.png",
     scheme: "meineinflation",
     userInterfaceStyle: "automatic",

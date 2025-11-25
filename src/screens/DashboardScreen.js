@@ -11,6 +11,7 @@ import { CATEGORIES } from '../types';
 import { getFilteredAndSortedCategories } from '../utils/categoryUtils';
 import i18n from '../utils/i18n';
 import ShareCard from '../components/ShareCard';
+import AdaptiveContainer from '../components/AdaptiveContainer';
 
 export default function DashboardScreen({ navigation }) {
   const [products, setProducts] = useState([]);
@@ -129,6 +130,7 @@ export default function DashboardScreen({ navigation }) {
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
+      <AdaptiveContainer>
       <View style={styles.scoreContainer}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
           <Text style={[styles.scoreLabel, isDark && styles.textDark]}>
@@ -236,6 +238,7 @@ export default function DashboardScreen({ navigation }) {
           })}
         </View>
       )}
+      </AdaptiveContainer>
     </ScrollView>
     
     {/* Hidden ShareCard for capturing and sharing */}

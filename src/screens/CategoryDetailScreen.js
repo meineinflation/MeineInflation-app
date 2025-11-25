@@ -1046,9 +1046,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               })()}
               onChangeText={(text) => {
                 setAddDateDisplay(text);
-                if (text === '') {
-                  setAddDate(new Date().toISOString().split('T')[0]);
-                } else if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
+                if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
                   const [day, month, year] = text.split('.');
                   setAddDate(`${year}-${month}-${day}`);
                 }
@@ -1057,6 +1055,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 if (addDateDisplay && addDateDisplay.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
                   const [day, month, year] = addDateDisplay.split('.');
                   setAddDate(`${year}-${month}-${day}`);
+                } else if (!addDateDisplay || addDateDisplay === '') {
+                  setAddDate(new Date().toISOString().split('T')[0]);
                 }
                 setAddDateDisplay('');
               }}
@@ -1353,9 +1353,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 })()}
                 onChangeText={(text) => {
                   setUpdateDateDisplay(text);
-                  if (text === '') {
-                    setUpdateDate(new Date().toISOString().split('T')[0]);
-                  } else if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
+                  if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
                     const [day, month, year] = text.split('.');
                     setUpdateDate(`${year}-${month}-${day}`);
                   }
@@ -1364,6 +1362,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   if (updateDateDisplay && updateDateDisplay.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
                     const [day, month, year] = updateDateDisplay.split('.');
                     setUpdateDate(`${year}-${month}-${day}`);
+                  } else if (!updateDateDisplay || updateDateDisplay === '') {
+                    setUpdateDate(new Date().toISOString().split('T')[0]);
                   }
                   setUpdateDateDisplay('');
                 }}

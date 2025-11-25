@@ -5,6 +5,8 @@ import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SystemBars } from 'react-native-edge-to-edge';
 import { Ionicons } from '@expo/vector-icons';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Updates from 'expo-updates';
@@ -281,13 +283,15 @@ function AppContent() {
   }
 
   return (
-    <NavigationContainer theme={isDark ? CustomDarkTheme : CustomLightTheme}>
-      <Tab.Navigator
-        screenOptions={{
-          tabBarActiveTintColor: '#FF6B6B',
-          tabBarInactiveTintColor: isDark ? '#999' : '#666',
-        }}
-      >
+    <SafeAreaProvider>
+      <SystemBars style={isDark ? 'light' : 'dark'} />
+      <NavigationContainer theme={isDark ? CustomDarkTheme : CustomLightTheme}>
+        <Tab.Navigator
+          screenOptions={{
+            tabBarActiveTintColor: '#FF6B6B',
+            tabBarInactiveTintColor: isDark ? '#999' : '#666',
+          }}
+        >
         <Tab.Screen 
           name="Dashboard" 
           component={DashboardStack}
@@ -348,6 +352,7 @@ function AppContent() {
         />
       </Tab.Navigator>
     </NavigationContainer>
+    </SafeAreaProvider>
   );
 }
 

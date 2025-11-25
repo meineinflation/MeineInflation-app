@@ -41,6 +41,15 @@ export default {
           icon: "./assets/icon.png",
           color: "#FF6B6B"
         }
+      ],
+      [
+        "react-native-edge-to-edge",
+        {
+          android: {
+            parentTheme: "Default",
+            enforceNavigationBarContrast: false
+          }
+        }
       ]
     ],
     updates: {

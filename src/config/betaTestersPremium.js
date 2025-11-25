@@ -20,6 +20,10 @@ export const PREMIUM_USERS = [
   { email: 'vvereno@gmail.com', tier: 'lifetime' },
   { email: 'Manuel.muehl1989@gmail.com', tier: 'lifetime' },
   { email: 'dkyazimov@gmail.com', tier: 'lifetime' },
+  { email: 'alexander.voglsperger@gmail.com', tier: 'lifetime' },
+  { email: 'benweb.brueckner@gmail.com', tier: 'lifetime' },
+  { email: 'david.seppi@gmail.com', tier: 'lifetime' },
+  { email: '07keimzelle_band@icloud.com', tier: 'lifetime' },
   
   // === 12 MONATE PREMIUM ===
   // Weitere wichtige Beta-Tester

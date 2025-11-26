@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, useColorScheme, Alert, Modal, Switch, Platform, Keyboard, TouchableWithoutFeedback, KeyboardAvoidingView } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { getProducts, addProduct, updateProduct, deleteProduct, getSettings } from '../services/database';
@@ -929,30 +928,38 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   <Text style={styles.conversionHint}> • Für Shrinkflation-Erkennung</Text>
                 </Text>
                 
-                <View style={{ flexDirection: 'row', marginTop: 8, alignItems: 'center' }}>
-                  <TextInput
-                    style={[styles.input, isDark && styles.inputDark, { flex: 0.4, marginRight: 10 }]}
-                    placeholder="z.B. 500"
-                    placeholderTextColor={isDark ? '#666' : '#999'}
-                    keyboardType="decimal-pad"
-                    value={newProduct.quantityValue}
-                    onChangeText={(text) => setNewProduct({ ...newProduct, quantityValue: text })}
-                    returnKeyType="done"
-                    onSubmitEditing={() => Keyboard.dismiss()}
-                  />
-                  
-                  <View style={{ flex: 0.6 }}>
-                    <Picker
-                      selectedValue={newProduct.quantityUnit}
-                      style={{ height: 50 }}
-                      itemStyle={{ height: 44, fontSize: 16 }}
-                      onValueChange={(value) => setNewProduct({ ...newProduct, quantityUnit: value })}
+                <TextInput
+                  style={[styles.input, isDark && styles.inputDark, { marginTop: 8 }]}
+                  placeholder="z.B. 500"
+                  placeholderTextColor={isDark ? '#666' : '#999'}
+                  keyboardType="decimal-pad"
+                  value={newProduct.quantityValue}
+                  onChangeText={(text) => setNewProduct({ ...newProduct, quantityValue: text })}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                />
+                
+                <View style={styles.unitChipContainer}>
+                  {QUANTITY_UNITS.map(unit => (
+                    <TouchableOpacity
+                      key={unit.value}
+                      style={[
+                        styles.unitChip,
+                        isDark && styles.unitChipDark,
+                        newProduct.quantityUnit === unit.value && styles.unitChipActive,
+                        newProduct.quantityUnit === unit.value && { backgroundColor: categoryInfo.color }
+                      ]}
+                      onPress={() => setNewProduct({ ...newProduct, quantityUnit: unit.value })}
                     >
-                      {QUANTITY_UNITS.map(unit => (
-                        <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
-                      ))}
-                    </Picker>
-                  </View>
+                      <Text style={[
+                        styles.unitChipText,
+                        isDark && newProduct.quantityUnit !== unit.value && { color: '#999' },
+                        newProduct.quantityUnit === unit.value && styles.unitChipTextActive
+                      ]}>
+                        {unit.value}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
                 </View>
                 
                 {newProduct.price && newProduct.quantityValue && (
@@ -1291,30 +1298,38 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     <Text style={styles.conversionHint}> • Für Shrinkflation-Tracking</Text>
                   </Text>
                   
-                  <View style={{ flexDirection: 'row', marginTop: 8, alignItems: 'center' }}>
-                    <TextInput
-                      style={[styles.input, isDark && styles.inputDark, { flex: 0.4, marginRight: 10 }]}
-                      placeholder="z.B. 500"
-                      placeholderTextColor={isDark ? '#666' : '#999'}
-                      keyboardType="decimal-pad"
-                      value={updateQuantityValue}
-                      onChangeText={setUpdateQuantityValue}
-                      returnKeyType="done"
-                      onSubmitEditing={() => Keyboard.dismiss()}
-                    />
-                    
-                    <View style={{ flex: 0.6 }}>
-                      <Picker
-                        selectedValue={updateQuantityUnit}
-                        style={{ height: 50 }}
-                        itemStyle={{ height: 44, fontSize: 16 }}
-                        onValueChange={(value) => setUpdateQuantityUnit(value)}
+                  <TextInput
+                    style={[styles.input, isDark && styles.inputDark, { marginTop: 8 }]}
+                    placeholder="z.B. 500"
+                    placeholderTextColor={isDark ? '#666' : '#999'}
+                    keyboardType="decimal-pad"
+                    value={updateQuantityValue}
+                    onChangeText={setUpdateQuantityValue}
+                    returnKeyType="done"
+                    onSubmitEditing={() => Keyboard.dismiss()}
+                  />
+                  
+                  <View style={styles.unitChipContainer}>
+                    {QUANTITY_UNITS.map(unit => (
+                      <TouchableOpacity
+                        key={unit.value}
+                        style={[
+                          styles.unitChip,
+                          isDark && styles.unitChipDark,
+                          updateQuantityUnit === unit.value && styles.unitChipActive,
+                          updateQuantityUnit === unit.value && { backgroundColor: categoryInfo.color }
+                        ]}
+                        onPress={() => setUpdateQuantityUnit(unit.value)}
                       >
-                        {QUANTITY_UNITS.map(unit => (
-                          <Picker.Item key={unit.value} label={unit.label} value={unit.value} />
-                        ))}
-                      </Picker>
-                    </View>
+                        <Text style={[
+                          styles.unitChipText,
+                          isDark && updateQuantityUnit !== unit.value && { color: '#999' },
+                          updateQuantityUnit === unit.value && styles.unitChipTextActive
+                        ]}>
+                          {unit.value}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
                   </View>
                   
                   {currentUpdateProduct && updateQuantityValue && (
@@ -1618,6 +1633,39 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   frequencyButtonTextActive: {
+    color: '#fff',
+    fontWeight: '600',
+  },
+  unitChipContainer: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 10,
+    marginBottom: 5,
+    flexWrap: 'wrap',
+  },
+  unitChip: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    backgroundColor: '#fff',
+    minWidth: 48,
+    alignItems: 'center',
+  },
+  unitChipDark: {
+    backgroundColor: '#2a2a2a',
+    borderColor: '#444',
+  },
+  unitChipActive: {
+    borderColor: 'transparent',
+  },
+  unitChipText: {
+    fontSize: 14,
+    color: '#666',
+    fontWeight: '500',
+  },
+  unitChipTextActive: {
     color: '#fff',
     fontWeight: '600',
   },

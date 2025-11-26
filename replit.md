@@ -54,3 +54,26 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 - **RevenueCat**: In-App Subscriptions (planned for v1.1.0+).
 - **react-native-draggable-flatlist**: For category reordering.
 - **react-native-view-shot**: For capturing screen content for sharing.
+
+## Roadmap
+
+### v1.0.x (Beta Phase - Current)
+- [x] Android 15/16 Edge-to-Edge Compliance
+- [x] Adaptive Layouts für Tablets/Foldables
+- [x] Datumseingabe für historische Daten
+- [ ] Google Play Closed Testing (14-Tage Requirement)
+- [ ] TestFlight iOS Testing
+- [ ] Beta-Tester Feedback einarbeiten
+
+### v1.1.0+ (Nach Beta/Launch)
+- [ ] **Firebase Analytics (Google Analytics 4)** - User-Tracking, Screen Views, Events (kostenlos)
+- [ ] **Firebase Crashlytics** - Crash Reporting (kostenlos)
+- [ ] **RevenueCat Integration** - In-App Subscriptions (Apple/Google Pay)
+- [ ] Erweiterte Statistiken für Premium
+- [ ] CSV Import Funktion
+
+### Setup-Notizen für v1.1.0:
+- Firebase: Anmeldung mit Google-Konto, kein separater Account nötig
+- Firebase Analytics + Crashlytics sind kostenlos und unbegrenzt
+- RevenueCat: Separater Account nötig, aber kostenlos bis 2.500$/Monat Revenue
+- Eine Implementierung = iOS + Android (unterschiedliche Config-Dateien aber gleicher Code)

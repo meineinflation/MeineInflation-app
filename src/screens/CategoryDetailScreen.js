@@ -398,6 +398,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
       }
     }
     
+    // Use the user-selected date for history entry, not today
+    const historyDate = updateDate ? `${updateDate}T12:00:00.000Z` : new Date().toISOString();
+    
     const updated = {
       ...product,
       currentPrice: monthlyPrice,  // Use monthly-normalized price
@@ -405,7 +408,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
         ...product.history, 
         { 
           price: monthlyPrice,  // Store monthly-normalized price in history
-          date: new Date().toISOString(),
+          date: historyDate,    // Use user-selected date
           ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit })
         }
       ],
@@ -449,14 +452,31 @@ export default function CategoryDetailScreen({ route, navigation }) {
     }
   };
 
+  // Convert monthly price back to original frequency for display
+  const convertFromMonthlyPrice = (monthlyPrice, frequency) => {
+    switch (frequency) {
+      case 'quarterly':
+        return monthlyPrice * 3;
+      case 'yearly':
+        return monthlyPrice * 12;
+      case 'monthly':
+      default:
+        return monthlyPrice;
+    }
+  };
+
   // FEATURE 1: Edit Product
   const handleEditProduct = (product) => {
     setEditingProduct(product);
+    // Convert monthly price back to original frequency and round to 2 decimal places
+    const frequency = product.frequency || 'monthly';
+    const originalPrice = convertFromMonthlyPrice(product.startPrice, frequency);
+    const displayPrice = parseFloat(originalPrice).toFixed(2);
     setNewProduct({
       name: product.name,
       unit: product.unit || '',
-      frequency: product.frequency || 'monthly',
-      price: product.startPrice.toString(),
+      frequency: frequency,
+      price: displayPrice,
       weight: product.weight.toString(),
       barcode: product.barcode || '',
       subCategory: product.subCategory,
@@ -471,16 +491,23 @@ export default function CategoryDetailScreen({ route, navigation }) {
     if (!editingProduct) return;
     
     try {
-      const price = parseFloat(newProduct.price.replace(',', '.'));
+      const inputPrice = parseFloat(newProduct.price.replace(',', '.'));
       const weight = parseFloat(newProduct.weight.replace(',', '.'));
       
-      if (isNaN(price) || price <= 0 || isNaN(weight) || weight <= 0) {
+      if (isNaN(inputPrice) || inputPrice <= 0 || isNaN(weight) || weight <= 0) {
         Alert.alert('Fehler', 'Ungültige Werte');
         return;
       }
       
-      // Check if price changed
-      const priceChanged = price !== editingProduct.startPrice;
+      // Convert input price to monthly (input is in the NEW frequency format)
+      const frequency = newProduct.frequency || 'monthly';
+      const monthlyPrice = convertToMonthlyPrice(inputPrice, frequency);
+      
+      // Check if price changed (compare monthly prices)
+      const priceChanged = Math.abs(monthlyPrice - editingProduct.startPrice) > 0.001;
+      
+      // Use the user-selected date for history entry
+      const historyDate = addDate ? `${addDate}T12:00:00.000Z` : new Date().toISOString();
       
       const updated = {
         ...editingProduct,
@@ -488,15 +515,16 @@ export default function CategoryDetailScreen({ route, navigation }) {
         unit: newProduct.unit,
         weight,
         barcode: newProduct.barcode,
-        startPrice: price,
+        frequency: newProduct.frequency,  // Persist frequency changes
+        startPrice: monthlyPrice,  // Store as monthly
         // If price changed, update currentPrice and add to history
         ...(priceChanged && {
-          currentPrice: price,
+          currentPrice: monthlyPrice,
           history: [
             ...(editingProduct.history || []),
             {
-              date: new Date().toISOString(),
-              price: price,
+              date: historyDate,        // Use user-selected date
+              price: monthlyPrice,      // Store monthly price in history
             }
           ]
         }),
@@ -1062,10 +1090,12 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 if (addDateDisplay && addDateDisplay.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
                   const [day, month, year] = addDateDisplay.split('.');
                   setAddDate(`${year}-${month}-${day}`);
-                } else if (!addDateDisplay || addDateDisplay === '') {
-                  setAddDate(new Date().toISOString().split('T')[0]);
+                  setAddDateDisplay('');
+                } else if (addDateDisplay && addDateDisplay.length > 0) {
+                  // Invalid format but user typed something - keep current date, clear display
+                  setAddDateDisplay('');
                 }
-                setAddDateDisplay('');
+                // If addDateDisplay is empty, keep the existing addDate - don't reset to today
               }}
               maxLength={10}
               returnKeyType="done"
@@ -1377,10 +1407,12 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   if (updateDateDisplay && updateDateDisplay.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
                     const [day, month, year] = updateDateDisplay.split('.');
                     setUpdateDate(`${year}-${month}-${day}`);
-                  } else if (!updateDateDisplay || updateDateDisplay === '') {
-                    setUpdateDate(new Date().toISOString().split('T')[0]);
+                    setUpdateDateDisplay('');
+                  } else if (updateDateDisplay && updateDateDisplay.length > 0) {
+                    // Invalid format but user typed something - keep current date, clear display
+                    setUpdateDateDisplay('');
                   }
-                  setUpdateDateDisplay('');
+                  // If updateDateDisplay is empty, keep the existing updateDate - don't reset to today
                 }}
                 maxLength={10}
                 returnKeyType="done"

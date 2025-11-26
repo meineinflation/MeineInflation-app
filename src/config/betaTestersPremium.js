@@ -24,6 +24,7 @@ export const PREMIUM_USERS = [
   { email: 'benweb.brueckner@gmail.com', tier: 'lifetime' },
   { email: 'david.seppi@gmail.com', tier: 'lifetime' },
   { email: '07keimzelle_band@icloud.com', tier: 'lifetime' },
+  { email: 'elena.reisinger@gmail.com', tier: 'lifetime' },
   
   // === 12 MONATE PREMIUM ===
   // Weitere wichtige Beta-Tester

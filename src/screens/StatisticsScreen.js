@@ -455,7 +455,7 @@ export default function StatisticsScreen({ navigation }) {
                 <View style={styles.sectionHeader}>
                   <Ionicons name="trending-up" size={24} color="#9C27B0" />
                   <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-                    5-Jahres-Prognose
+                    5-Jahres-Budgetprognose
                   </Text>
                 </View>
                 <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
@@ -554,7 +554,7 @@ export default function StatisticsScreen({ navigation }) {
               Schalte Premium frei für:{'\n\n'}
               Top 5 statt Top 3 Preisänderungen{'\n'}
               Top Preistreiber mit Impact-Analyse{'\n'}
-              5-Jahres-Inflationsprognose{'\n'}
+              5-Jahres-Budgetprognose{'\n'}
               Vergleich mit Durchschnitt (AT/DE)
             </Text>
             <TouchableOpacity 

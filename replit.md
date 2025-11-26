@@ -15,7 +15,7 @@ MeineInflation is a React Native Expo app designed to help users track their per
   - Persönliche Inflationsrate prominent oben angezeigt
   - Preisentwicklung mit Top 3 Steigerungen/Senkungen (Premium: Top 5)
   - Inflation pro Kategorie für alle User
-- **Premium-Features klar abgegrenzt**: Top Preistreiber, 5-Jahres-Prognose, Vergleich mit Durchschnitt (AT/DE)
+- **Premium-Features klar abgegrenzt**: Top Preistreiber, 5-Jahres-Budgetprognose, Vergleich mit Durchschnitt (AT/DE)
 - **Info-Modal für Gesamt-Gewichtung**: Erklärt was die Zahl bedeutet, mit Beispiel und Hinweis auf Auto-Gewichtung
 - **Produkt-Detail-Modal**: Öffnet bei Tap auf Artikel, zeigt Preishistorie, ermöglicht Bearbeiten/Löschen
 - **Aufgeräumte Kategorieansicht**: Chevron statt Edit/Delete-Icons, alle Aktionen im Detail-Modal

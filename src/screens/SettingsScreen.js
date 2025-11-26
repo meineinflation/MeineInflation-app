@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Switch } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { getSettings, saveSettings, getProducts, addProduct, updateProduct, deleteAllData } from '../services/database';
 import { scheduleMonthlyNotification, cancelMonthlyNotification, requestNotificationPermissions } from '../services/notifications';
 import { emitProductsRefresh } from '../services/eventBus';
@@ -508,7 +509,7 @@ export default function SettingsScreen({ navigation }) {
 
       <View style={styles.footer}>
         <Text style={[styles.footerText, isDark && styles.textDark]}>
-          MeineInflation v1.0.0
+          MeineInflation v{Constants.expoConfig?.version || '1.0.0'}
         </Text>
         <Text style={[styles.footerText, isDark && styles.textDark]}>
           © 2025

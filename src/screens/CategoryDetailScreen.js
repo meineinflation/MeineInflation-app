@@ -33,6 +33,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [updateQuantityValue, setUpdateQuantityValue] = useState('');
   const [updateQuantityUnit, setUpdateQuantityUnit] = useState('g');
   const [historySortNewestFirst, setHistorySortNewestFirst] = useState(true);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [detailProduct, setDetailProduct] = useState(null);
   // Helper to format date as DD.MM.YYYY
   const formatDateForDisplay = (isoDate) => {
     if (!isoDate) return '';
@@ -610,6 +612,18 @@ export default function CategoryDetailScreen({ route, navigation }) {
     );
   };
 
+  const handleOpenDetail = (product) => {
+    setDetailProduct(product);
+    setShowDetailModal(true);
+  };
+
+  const calculateInflation = (product) => {
+    if (!product || !product.startPrice || !product.currentPrice) return null;
+    if (product.startPrice === 0) return null;
+    const inflation = ((product.currentPrice - product.startPrice) / product.startPrice) * 100;
+    return inflation;
+  };
+
   const handleProductScanned = (data) => {
     setScannedData(data);
     setShowScanner(false);
@@ -769,14 +783,19 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
       <View style={styles.productsList}>
         {products.map(product => (
-          <View key={product.id} style={[styles.productCard, isDark && styles.productCardDark]}>
+          <TouchableOpacity 
+            key={product.id} 
+            style={[styles.productCard, isDark && styles.productCardDark]}
+            onPress={() => handleOpenDetail(product)}
+            activeOpacity={0.7}
+          >
             <View style={styles.productHeader}>
               <Text style={[styles.productName, isDark && styles.textDark]}>{product.name}</Text>
               <View style={styles.actionButtonsRow}>
-                <TouchableOpacity style={styles.editButton} onPress={() => handleEditProduct(product)}>
+                <TouchableOpacity style={styles.editButton} onPress={(e) => { e.stopPropagation(); handleEditProduct(product); }}>
                   <Ionicons name="pencil" size={20} color={isDark ? '#999' : '#666'} />
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.deleteButtonContainer} onPress={() => handleDeleteProduct(product)}>
+                <TouchableOpacity style={styles.deleteButtonContainer} onPress={(e) => { e.stopPropagation(); handleDeleteProduct(product); }}>
                   <Text style={styles.deleteButton}>×</Text>
                 </TouchableOpacity>
               </View>
@@ -820,13 +839,13 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 />
                 <TouchableOpacity
                   style={styles.confirmButton}
-                  onPress={() => handleUpdatePrice(product, priceInputs[product.id])}
+                  onPress={(e) => { e.stopPropagation(); handleUpdatePrice(product, priceInputs[product.id]); }}
                 >
                   <Text style={styles.confirmButtonText}>✓</Text>
                 </TouchableOpacity>
               </View>
             </View>
-          </View>
+          </TouchableOpacity>
         ))}
       </View>
 
@@ -1509,6 +1528,133 @@ export default function CategoryDetailScreen({ route, navigation }) {
         </View>
       </Modal>
 
+      <Modal visible={showDetailModal} animationType="slide" transparent={true}>
+        <View style={styles.modalContainer}>
+          <View style={[styles.modalContent, isDark && styles.modalContentDark, { maxHeight: '85%' }]}>
+            {detailProduct && (
+              <>
+                <View style={styles.detailHeader}>
+                  <Text style={[styles.detailProductName, isDark && styles.textDark]} numberOfLines={2}>
+                    {detailProduct.name}
+                  </Text>
+                  <TouchableOpacity 
+                    style={styles.detailEditButton}
+                    onPress={() => {
+                      setShowDetailModal(false);
+                      handleEditProduct(detailProduct);
+                    }}
+                  >
+                    <Ionicons name="pencil" size={22} color={categoryInfo.color} />
+                  </TouchableOpacity>
+                </View>
+
+                <ScrollView style={styles.detailScrollView} showsVerticalScrollIndicator={false}>
+                  <View style={[styles.detailSection, isDark && styles.detailSectionDark]}>
+                    <Text style={[styles.detailLabel, isDark && styles.textDark]}>Aktueller Preis</Text>
+                    <Text style={[styles.detailValue, { color: categoryInfo.color }]}>
+                      {formatPrice(detailProduct.currentPrice, detailProduct)}
+                    </Text>
+                    {detailProduct.frequency && detailProduct.frequency !== 'monthly' && (
+                      <Text style={[styles.detailSubtext, isDark && styles.textDark]}>
+                        ({detailProduct.frequency === 'quarterly' ? 'Quartalsweise' : 'Jahrlich'} abgerechnet)
+                      </Text>
+                    )}
+                  </View>
+
+                  <View style={[styles.detailSection, isDark && styles.detailSectionDark]}>
+                    <Text style={[styles.detailLabel, isDark && styles.textDark]}>Preissteigerung</Text>
+                    {(() => {
+                      const inflation = calculateInflation(detailProduct);
+                      if (inflation === null) {
+                        return <Text style={[styles.detailValue, isDark && styles.textDark]}>--</Text>;
+                      }
+                      const isPositive = inflation > 0;
+                      const isNegative = inflation < 0;
+                      return (
+                        <View style={styles.inflationRow}>
+                          <Ionicons 
+                            name={isPositive ? "trending-up" : isNegative ? "trending-down" : "remove"} 
+                            size={24} 
+                            color={isPositive ? '#FF6B6B' : isNegative ? '#4CAF50' : '#666'} 
+                          />
+                          <Text style={[
+                            styles.detailValue, 
+                            { color: isPositive ? '#FF6B6B' : isNegative ? '#4CAF50' : (isDark ? '#e0e0e0' : '#333') }
+                          ]}>
+                            {isPositive ? '+' : ''}{inflation.toFixed(1)}%
+                          </Text>
+                        </View>
+                      );
+                    })()}
+                    <Text style={[styles.detailSubtext, isDark && styles.textDark]}>
+                      Start: {formatPrice(detailProduct.startPrice, { btcRateAtCurrent: detailProduct.btcRateAtStart })}
+                    </Text>
+                  </View>
+
+                  {detailProduct.quantityValue && (
+                    <View style={[styles.detailSection, isDark && styles.detailSectionDark]}>
+                      <Text style={[styles.detailLabel, isDark && styles.textDark]}>Menge</Text>
+                      <Text style={[styles.detailValue, isDark && styles.textDark]}>
+                        {detailProduct.quantityValue} {detailProduct.quantityUnit}
+                      </Text>
+                      {detailProduct.pricePerUnit && (
+                        <Text style={[styles.detailSubtext, { color: '#4CAF50' }]}>
+                          {(() => {
+                            const { baseUnit } = normalizeQuantity(detailProduct.quantityValue, detailProduct.quantityUnit);
+                            return formatPricePerUnit(detailProduct.pricePerUnit, baseUnit);
+                          })()}
+                        </Text>
+                      )}
+                    </View>
+                  )}
+
+                  {detailProduct.history && detailProduct.history.length > 0 && (
+                    <View style={[styles.detailSection, isDark && styles.detailSectionDark, { marginBottom: 0 }]}>
+                      <View style={styles.detailHistoryHeader}>
+                        <Text style={[styles.detailLabel, isDark && styles.textDark]}>
+                          Preishistorie ({detailProduct.history.length})
+                        </Text>
+                      </View>
+                      <View style={styles.detailHistoryList}>
+                        {[...detailProduct.history]
+                          .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+                          .slice(0, 10)
+                          .map((entry, idx) => (
+                            <View key={idx} style={[styles.detailHistoryEntry, isDark && styles.detailHistoryEntryDark]}>
+                              <Text style={[styles.detailHistoryPrice, isDark && styles.textDark]}>
+                                {formatPrice(entry.price, detailProduct)}
+                              </Text>
+                              <Text style={[styles.detailHistoryDate, isDark && styles.textDark]}>
+                                {new Date(entry.date).toLocaleDateString('de-DE')}
+                              </Text>
+                            </View>
+                          ))
+                        }
+                        {detailProduct.history.length > 10 && (
+                          <Text style={[styles.detailSubtext, { textAlign: 'center', marginTop: 8 }]}>
+                            +{detailProduct.history.length - 10} weitere Einträge
+                          </Text>
+                        )}
+                      </View>
+                    </View>
+                  )}
+                </ScrollView>
+
+                <TouchableOpacity
+                  style={[styles.detailCloseButton, { backgroundColor: categoryInfo.color }]}
+                  onPress={() => {
+                    setShowDetailModal(false);
+                    setDetailProduct(null);
+                  }}
+                >
+                  <Text style={styles.detailCloseButtonText}>Schließen</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
+
       {showScanner && (
         <Modal
           visible={true}
@@ -2134,5 +2280,97 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#FF6B6B',
     fontWeight: '600',
+  },
+  detailHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 20,
+    gap: 12,
+  },
+  detailProductName: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#333',
+    flex: 1,
+  },
+  detailEditButton: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: 'rgba(0,0,0,0.05)',
+  },
+  detailScrollView: {
+    flexGrow: 0,
+  },
+  detailSection: {
+    backgroundColor: '#f9f9f9',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+  },
+  detailSectionDark: {
+    backgroundColor: '#2a2a2a',
+  },
+  detailLabel: {
+    fontSize: 13,
+    color: '#666',
+    marginBottom: 6,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  detailValue: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  detailSubtext: {
+    fontSize: 13,
+    color: '#888',
+    marginTop: 4,
+  },
+  inflationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  detailHistoryHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  detailHistoryList: {
+    gap: 8,
+  },
+  detailHistoryEntry: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    padding: 12,
+    borderRadius: 8,
+  },
+  detailHistoryEntryDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  detailHistoryPrice: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+  },
+  detailHistoryDate: {
+    fontSize: 14,
+    color: '#888',
+  },
+  detailCloseButton: {
+    marginTop: 16,
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  detailCloseButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });

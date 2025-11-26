@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Switch } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { getSettings, saveSettings, getProducts, addProduct, updateProduct } from '../services/database';
+import { getSettings, saveSettings, getProducts, addProduct, updateProduct, deleteAllData } from '../services/database';
 import { scheduleMonthlyNotification, cancelMonthlyNotification, requestNotificationPermissions } from '../services/notifications';
 import { emitProductsRefresh } from '../services/eventBus';
 import { useTheme } from '../contexts/ThemeContext';
@@ -444,6 +444,68 @@ export default function SettingsScreen({ navigation }) {
         </TouchableOpacity>
       )} */}
 
+      <View style={styles.dangerSection}>
+        <TouchableOpacity 
+          style={styles.deleteAllButton}
+          onPress={() => {
+            Alert.alert(
+              'Alle Daten löschen?',
+              'Bist du sicher, dass du ALLE deine Artikel und Einstellungen unwiderruflich löschen möchtest?\n\nDiese Aktion kann nicht rückgängig gemacht werden!',
+              [
+                { text: 'Abbrechen', style: 'cancel' },
+                { 
+                  text: 'Ja, alles löschen',
+                  style: 'destructive',
+                  onPress: () => {
+                    Alert.alert(
+                      'Letzte Warnung',
+                      'Alle deine erfassten Artikel, Preishistorien und Einstellungen werden gelöscht.\n\nWirklich fortfahren?',
+                      [
+                        { text: 'Abbrechen', style: 'cancel' },
+                        {
+                          text: 'Endgültig löschen',
+                          style: 'destructive',
+                          onPress: async () => {
+                            try {
+                              await deleteAllData();
+                              emitProductsRefresh();
+                              setSettings({
+                                isPremium: false,
+                                hasCompletedOnboarding: false,
+                                selectedCategories: [],
+                                language: 'de',
+                                notificationsEnabled: true,
+                                country: 'AT',
+                                bitcoinStandard: false,
+                              });
+                              Alert.alert(
+                                'Daten gelöscht',
+                                'Alle deine Daten wurden erfolgreich gelöscht. Du kannst jetzt bei Null anfangen.'
+                              );
+                            } catch (error) {
+                              Alert.alert(
+                                'Fehler',
+                                'Beim Löschen ist ein Fehler aufgetreten. Bitte versuche es erneut.'
+                              );
+                            }
+                          }
+                        }
+                      ]
+                    );
+                  }
+                },
+              ]
+            );
+          }}
+        >
+          <Ionicons name="trash-outline" size={20} color="#fff" style={styles.deleteIcon} />
+          <Text style={styles.deleteAllButtonText}>Alle Daten löschen</Text>
+        </TouchableOpacity>
+        <Text style={[styles.deleteWarningText, isDark && styles.textDarkMuted]}>
+          Löscht alle Artikel, Preishistorien und Einstellungen
+        </Text>
+      </View>
+
       <View style={styles.footer}>
         <Text style={[styles.footerText, isDark && styles.textDark]}>
           MeineInflation v1.0.0
@@ -811,5 +873,33 @@ const styles = StyleSheet.create({
   menuItemSubtitle: {
     fontSize: 13,
     color: '#666',
+  },
+  dangerSection: {
+    marginTop: 32,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+  },
+  deleteAllButton: {
+    backgroundColor: '#DC3545',
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteIcon: {
+    marginRight: 8,
+  },
+  deleteAllButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  deleteWarningText: {
+    fontSize: 12,
+    color: '#999',
+    marginTop: 8,
+    textAlign: 'center',
   },
 });

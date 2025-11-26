@@ -256,3 +256,17 @@ export const saveSettings = async (settings: UserSettings): Promise<void> => {
     throw error;
   }
 };
+
+export const deleteAllData = async (): Promise<void> => {
+  if (Platform.OS === 'web') return;
+  if (!db) await initDatabase();
+  
+  try {
+    await db!.execAsync('DELETE FROM products;');
+    await db!.execAsync('DELETE FROM settings;');
+    console.log('All data deleted successfully');
+  } catch (error) {
+    console.error('Error deleting all data:', error);
+    throw error;
+  }
+};

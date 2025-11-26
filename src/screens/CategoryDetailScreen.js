@@ -790,15 +790,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
             activeOpacity={0.7}
           >
             <View style={styles.productHeader}>
-              <Text style={[styles.productName, isDark && styles.textDark]}>{product.name}</Text>
-              <View style={styles.actionButtonsRow}>
-                <TouchableOpacity style={styles.editButton} onPress={(e) => { e.stopPropagation(); handleEditProduct(product); }}>
-                  <Ionicons name="pencil" size={20} color={isDark ? '#999' : '#666'} />
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.deleteButtonContainer} onPress={(e) => { e.stopPropagation(); handleDeleteProduct(product); }}>
-                  <Text style={styles.deleteButton}>×</Text>
-                </TouchableOpacity>
-              </View>
+              <Text style={[styles.productName, isDark && styles.textDark]} numberOfLines={1}>{product.name}</Text>
+              <Ionicons name="chevron-forward" size={20} color={isDark ? '#666' : '#999'} />
             </View>
             <Text style={[styles.productDetails, isDark && styles.textDark]}>
               {product.subCategory ? `${ENERGY_SUBCATEGORIES.find(e => e.id === product.subCategory)?.name || product.subCategory} • ` : ''}{product.unit && product.unit !== 'Monat' ? `${product.unit} • ` : ''}Gewichtung: {product.weight}%
@@ -839,7 +832,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 />
                 <TouchableOpacity
                   style={styles.confirmButton}
-                  onPress={(e) => { e.stopPropagation(); handleUpdatePrice(product, priceInputs[product.id]); }}
+                  onPress={() => handleUpdatePrice(product, priceInputs[product.id])}
                 >
                   <Text style={styles.confirmButtonText}>✓</Text>
                 </TouchableOpacity>
@@ -1587,7 +1580,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
                       );
                     })()}
                     <Text style={[styles.detailSubtext, isDark && styles.textDark]}>
-                      Start: {formatPrice(detailProduct.startPrice, { btcRateAtCurrent: detailProduct.btcRateAtStart })}
+                      seit {detailProduct.history && detailProduct.history.length > 0 
+                        ? new Date(detailProduct.history[0].date).toLocaleDateString('de-DE')
+                        : new Date(detailProduct.createdAt).toLocaleDateString('de-DE')}
                     </Text>
                   </View>
 
@@ -1640,14 +1635,28 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   )}
                 </ScrollView>
 
+                <View style={styles.detailButtonRow}>
+                  <TouchableOpacity
+                    style={[styles.detailCloseButton, { backgroundColor: categoryInfo.color, flex: 1 }]}
+                    onPress={() => {
+                      setShowDetailModal(false);
+                      setDetailProduct(null);
+                    }}
+                  >
+                    <Text style={styles.detailCloseButtonText}>Schließen</Text>
+                  </TouchableOpacity>
+                </View>
+                
                 <TouchableOpacity
-                  style={[styles.detailCloseButton, { backgroundColor: categoryInfo.color }]}
+                  style={styles.detailDeleteButton}
                   onPress={() => {
                     setShowDetailModal(false);
+                    handleDeleteProduct(detailProduct);
                     setDetailProduct(null);
                   }}
                 >
-                  <Text style={styles.detailCloseButtonText}>Schließen</Text>
+                  <Ionicons name="trash-outline" size={18} color="#ff4444" />
+                  <Text style={styles.detailDeleteButtonText}>Artikel löschen</Text>
                 </TouchableOpacity>
               </>
             )}
@@ -2362,8 +2371,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#888',
   },
-  detailCloseButton: {
+  detailButtonRow: {
+    flexDirection: 'row',
     marginTop: 16,
+    gap: 10,
+  },
+  detailCloseButton: {
     padding: 14,
     borderRadius: 10,
     alignItems: 'center',
@@ -2372,5 +2385,22 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  detailDeleteButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 12,
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ff4444',
+    backgroundColor: 'transparent',
+  },
+  detailDeleteButtonText: {
+    color: '#ff4444',
+    fontSize: 14,
+    fontWeight: '500',
   },
 });

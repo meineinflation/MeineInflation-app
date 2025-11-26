@@ -255,6 +255,9 @@ export default function StatisticsScreen({ navigation }) {
               <Text style={[styles.infoModalText, isDark && styles.textDarkMuted, { marginTop: 10 }]}>
                 Ideal sind 100% - dann hast du alle deine typischen monatlichen Kosten anteilig erfasst und deine persönliche Inflationsrate ist aussagekräftig.
               </Text>
+              <Text style={[styles.infoModalHint, isDark && styles.textDarkMuted]}>
+                Tipp: Mit Auto-Gewichtung werden die Werte automatisch an deine tatsächlichen Ausgaben angepasst und mit der Zeit immer genauer.
+              </Text>
               <TouchableOpacity 
                 style={styles.infoModalButton}
                 onPress={() => setShowWeightInfo(false)}
@@ -708,6 +711,15 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#666',
     lineHeight: 22,
+  },
+  infoModalHint: {
+    fontSize: 13,
+    color: '#888',
+    fontStyle: 'italic',
+    marginTop: 15,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
   },
   infoModalButton: {
     backgroundColor: '#2196F3',

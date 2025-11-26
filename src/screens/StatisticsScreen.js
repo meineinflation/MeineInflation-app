@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, useColorScheme, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, useColorScheme, TouchableOpacity, Modal } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getProducts, getSettings } from '../services/database';
@@ -18,6 +18,7 @@ export default function StatisticsScreen({ navigation }) {
   const [currentInflation, setCurrentInflation] = useState(0);
   const [bitcoinMode, setBitcoinMode] = useState(false);
   const [btcRate, setBtcRate] = useState(null);
+  const [showWeightInfo, setShowWeightInfo] = useState(false);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -214,12 +215,52 @@ export default function StatisticsScreen({ navigation }) {
             <Text style={[styles.overviewNumber, isDark && styles.textDark]}>{totalProducts}</Text>
             <Text style={[styles.overviewLabel, isDark && styles.textDarkMuted]}>Artikel</Text>
           </View>
-          <View style={[styles.overviewCard, isDark && styles.overviewCardDark]}>
-            <Ionicons name="pie-chart-outline" size={32} color="#2196F3" />
+          <TouchableOpacity 
+            style={[styles.overviewCard, isDark && styles.overviewCardDark]}
+            onPress={() => setShowWeightInfo(true)}
+            activeOpacity={0.7}
+          >
+            <View style={styles.overviewCardHeader}>
+              <Ionicons name="pie-chart-outline" size={32} color="#2196F3" />
+              <Ionicons name="help-circle-outline" size={18} color="#999" style={styles.infoIcon} />
+            </View>
             <Text style={[styles.overviewNumber, isDark && styles.textDark]}>{totalWeight.toFixed(0)}%</Text>
             <Text style={[styles.overviewLabel, isDark && styles.textDarkMuted]}>Gesamt-Gewichtung</Text>
-          </View>
+          </TouchableOpacity>
         </View>
+
+        {/* Weight Info Modal */}
+        <Modal
+          visible={showWeightInfo}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setShowWeightInfo(false)}
+        >
+          <TouchableOpacity 
+            style={styles.modalOverlay} 
+            activeOpacity={1} 
+            onPress={() => setShowWeightInfo(false)}
+          >
+            <View style={[styles.infoModalContent, isDark && styles.infoModalContentDark]}>
+              <View style={styles.infoModalHeader}>
+                <Ionicons name="pie-chart" size={28} color="#2196F3" />
+                <Text style={[styles.infoModalTitle, isDark && styles.textDark]}>Gesamt-Gewichtung</Text>
+              </View>
+              <Text style={[styles.infoModalText, isDark && styles.textDarkMuted]}>
+                Die Gesamt-Gewichtung zeigt, wie viel Prozent deiner monatlichen Ausgaben du erfasst hast.
+              </Text>
+              <Text style={[styles.infoModalText, isDark && styles.textDarkMuted, { marginTop: 10 }]}>
+                Ideal sind 100% - das bedeutet, alle deine typischen monatlichen Kosten sind eingetragen. Je näher du an 100% kommst, desto genauer wird deine persönliche Inflationsrate berechnet.
+              </Text>
+              <TouchableOpacity 
+                style={styles.infoModalButton}
+                onPress={() => setShowWeightInfo(false)}
+              >
+                <Text style={styles.infoModalButtonText}>Verstanden</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+        </Modal>
 
         {/* Price Trends - FOR ALL USERS (Free: Top 3, Premium: Top 5) */}
         <View style={[styles.section, isDark && styles.sectionDark]}>
@@ -623,6 +664,59 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#666',
     marginTop: 5,
+  },
+  overviewCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  infoIcon: {
+    marginLeft: 4,
+    marginTop: -2,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  infoModalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 25,
+    width: '100%',
+    maxWidth: 340,
+  },
+  infoModalContentDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  infoModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  infoModalTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#333',
+    marginLeft: 12,
+  },
+  infoModalText: {
+    fontSize: 15,
+    color: '#666',
+    lineHeight: 22,
+  },
+  infoModalButton: {
+    backgroundColor: '#2196F3',
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  infoModalButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
   section: {
     backgroundColor: '#fff',

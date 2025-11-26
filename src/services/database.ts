@@ -225,7 +225,7 @@ export const getSettings = async (): Promise<UserSettings> => {
       language: 'de',
       notificationsEnabled: true,
       country: 'AT',
-      bitcoinMode: false,
+      bitcoinStandard: false,
     };
     
     return defaultSettings;

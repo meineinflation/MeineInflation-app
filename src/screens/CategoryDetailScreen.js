@@ -60,6 +60,25 @@ export default function CategoryDetailScreen({ route, navigation }) {
     const [day, month, year] = formatted.split('.');
     return `${year}-${month}-${day}`;
   };
+  
+  // Auto-format date input: adds dots automatically as user types
+  // 08 → 08. | 0808 → 08.08. | 08082024 → 08.08.2024
+  const handleDateInput = (text, setter) => {
+    // Remove all non-digits
+    const digits = text.replace(/\D/g, '');
+    
+    // Format with dots
+    let formatted = '';
+    if (digits.length <= 2) {
+      formatted = digits;
+    } else if (digits.length <= 4) {
+      formatted = `${digits.slice(0, 2)}.${digits.slice(2)}`;
+    } else {
+      formatted = `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4, 8)}`;
+    }
+    
+    setter(formatted);
+  };
   const [editingProduct, setEditingProduct] = useState(null);
   const [autoWeight, setAutoWeight] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -1091,10 +1110,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
             
             <TextInput
               style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14 }]}
-              placeholder="DD.MM.YYYY (z.B. 15.01.2024)"
+              placeholder="DD.MM.YYYY"
               placeholderTextColor={isDark ? '#666' : '#999'}
               value={addDateFormatted}
-              onChangeText={setAddDateFormatted}
+              onChangeText={(text) => handleDateInput(text, setAddDateFormatted)}
               maxLength={10}
               keyboardType="number-pad"
               returnKeyType="done"
@@ -1387,10 +1406,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
               
               <TextInput
                 style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14 }]}
-                placeholder="DD.MM.YYYY (z.B. 15.01.2024)"
+                placeholder="DD.MM.YYYY"
                 placeholderTextColor={isDark ? '#666' : '#999'}
                 value={updateDateFormatted}
-                onChangeText={setUpdateDateFormatted}
+                onChangeText={(text) => handleDateInput(text, setUpdateDateFormatted)}
                 maxLength={10}
                 keyboardType="number-pad"
                 returnKeyType="done"

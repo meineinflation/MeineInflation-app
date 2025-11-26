@@ -220,9 +220,9 @@ export default function StatisticsScreen({ navigation }) {
             onPress={() => setShowWeightInfo(true)}
             activeOpacity={0.7}
           >
-            <View style={styles.overviewCardHeader}>
+            <View style={styles.overviewIconContainer}>
               <Ionicons name="pie-chart-outline" size={32} color="#2196F3" />
-              <Ionicons name="help-circle-outline" size={18} color="#999" style={styles.infoIcon} />
+              <Ionicons name="help-circle-outline" size={16} color="#999" style={styles.helpIcon} />
             </View>
             <Text style={[styles.overviewNumber, isDark && styles.textDark]}>{totalWeight.toFixed(0)}%</Text>
             <Text style={[styles.overviewLabel, isDark && styles.textDarkMuted]}>Gesamt-Gewichtung</Text>
@@ -671,13 +671,14 @@ const styles = StyleSheet.create({
     color: '#666',
     marginTop: 5,
   },
-  overviewCardHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+  overviewIconContainer: {
+    position: 'relative',
+    alignItems: 'center',
   },
-  infoIcon: {
-    marginLeft: 4,
-    marginTop: -2,
+  helpIcon: {
+    position: 'absolute',
+    top: -2,
+    right: -20,
   },
   modalOverlay: {
     flex: 1,

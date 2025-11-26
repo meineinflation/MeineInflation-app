@@ -247,10 +247,13 @@ export default function StatisticsScreen({ navigation }) {
                 <Text style={[styles.infoModalTitle, isDark && styles.textDark]}>Gesamt-Gewichtung</Text>
               </View>
               <Text style={[styles.infoModalText, isDark && styles.textDarkMuted]}>
-                Die Gesamt-Gewichtung zeigt, wie viel Prozent deiner monatlichen Ausgaben du erfasst hast.
+                Die Gesamt-Gewichtung ist die Summe aller Gewichtungen, die du bei deinen Ausgaben eingetragen hast.
               </Text>
               <Text style={[styles.infoModalText, isDark && styles.textDarkMuted, { marginTop: 10 }]}>
-                Ideal sind 100% - das bedeutet, alle deine typischen monatlichen Kosten sind eingetragen. Je näher du an 100% kommst, desto genauer wird deine persönliche Inflationsrate berechnet.
+                Beispiel: Miete 30% + Strom 5% + Lebensmittel 20% = 55% Gesamt-Gewichtung.
+              </Text>
+              <Text style={[styles.infoModalText, isDark && styles.textDarkMuted, { marginTop: 10 }]}>
+                Ideal sind 100% - dann hast du alle deine typischen monatlichen Kosten anteilig erfasst und deine persönliche Inflationsrate ist aussagekräftig.
               </Text>
               <TouchableOpacity 
                 style={styles.infoModalButton}

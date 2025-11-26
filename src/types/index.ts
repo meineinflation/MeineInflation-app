@@ -31,7 +31,7 @@ export interface PriceHistory {
   pricePerUnit?: number;
 }
 
-export type QuantityUnit = 'g' | 'kg' | 'ml' | 'l' | 'Stk';
+export type QuantityUnit = 'g' | 'kg' | 'ml' | 'L' | 'Stk';
 
 export type Category = 'wohnen' | 'lebensmittel' | 'mobilitaet' | 'versicherungen' | 'freizeit' | 'gesundheit' | 'kinder' | 'sonstiges' | 'energie';
 

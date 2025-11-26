@@ -17,7 +17,7 @@ export function normalizeQuantity(value: number, unit: QuantityUnit): { normaliz
       return { normalized: value, baseUnit: 'kg' };
     case 'ml':
       return { normalized: value / 1000, baseUnit: 'L' };
-    case 'l':
+    case 'L':
       return { normalized: value, baseUnit: 'L' };
     case 'Stk':
       return { normalized: value, baseUnit: 'Stk' };
@@ -117,6 +117,6 @@ export const QUANTITY_UNITS: { value: QuantityUnit; label: string }[] = [
   { value: 'g', label: 'Gramm (g)' },
   { value: 'kg', label: 'Kilogramm (kg)' },
   { value: 'ml', label: 'Milliliter (ml)' },
-  { value: 'l', label: 'Liter (L)' },
+  { value: 'L', label: 'Liter (L)' },
   { value: 'Stk', label: 'Stück' },
 ];

@@ -1074,30 +1074,43 @@ export default function CategoryDetailScreen({ route, navigation }) {
               style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14 }]}
               placeholder="DD.MM.YYYY (z.B. 15.01.2024)"
               placeholderTextColor={isDark ? '#666' : '#999'}
-              value={addDateDisplay || (() => {
+              value={(() => {
+                // Show display text while typing, otherwise format addDate
+                if (addDateDisplay) return addDateDisplay;
                 if (!addDate) return '';
                 const [year, month, day] = addDate.split('-');
                 return `${day}.${month}.${year}`;
               })()}
               onChangeText={(text) => {
+                // Always update display immediately
                 setAddDateDisplay(text);
+                // Parse valid date format
                 if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
                   const [day, month, year] = text.split('.');
-                  setAddDate(`${year}-${month}-${day}`);
+                  const parsedYear = parseInt(year, 10);
+                  const parsedMonth = parseInt(month, 10);
+                  const parsedDay = parseInt(day, 10);
+                  // Basic validation
+                  if (parsedYear >= 2000 && parsedYear <= 2100 && 
+                      parsedMonth >= 1 && parsedMonth <= 12 && 
+                      parsedDay >= 1 && parsedDay <= 31) {
+                    setAddDate(`${year}-${month}-${day}`);
+                  }
                 }
               }}
               onBlur={() => {
+                // On blur, validate and keep or clear display
                 if (addDateDisplay && addDateDisplay.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
-                  const [day, month, year] = addDateDisplay.split('.');
-                  setAddDate(`${year}-${month}-${day}`);
+                  // Valid format - date was already set in onChangeText, just clear display
                   setAddDateDisplay('');
-                } else if (addDateDisplay && addDateDisplay.length > 0) {
-                  // Invalid format but user typed something - keep current date, clear display
+                } else if (addDateDisplay) {
+                  // Invalid format - clear display, keep previous addDate
                   setAddDateDisplay('');
                 }
-                // If addDateDisplay is empty, keep the existing addDate - don't reset to today
+                // If display is empty, nothing to do - addDate stays as is
               }}
               maxLength={10}
+              keyboardType="number-pad"
               returnKeyType="done"
               onSubmitEditing={() => Keyboard.dismiss()}
             />
@@ -1391,30 +1404,43 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14 }]}
                 placeholder="DD.MM.YYYY (z.B. 15.01.2024)"
                 placeholderTextColor={isDark ? '#666' : '#999'}
-                value={updateDateDisplay || (() => {
+                value={(() => {
+                  // Show display text while typing, otherwise format updateDate
+                  if (updateDateDisplay) return updateDateDisplay;
                   if (!updateDate) return '';
                   const [year, month, day] = updateDate.split('-');
                   return `${day}.${month}.${year}`;
                 })()}
                 onChangeText={(text) => {
+                  // Always update display immediately
                   setUpdateDateDisplay(text);
+                  // Parse valid date format
                   if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
                     const [day, month, year] = text.split('.');
-                    setUpdateDate(`${year}-${month}-${day}`);
+                    const parsedYear = parseInt(year, 10);
+                    const parsedMonth = parseInt(month, 10);
+                    const parsedDay = parseInt(day, 10);
+                    // Basic validation
+                    if (parsedYear >= 2000 && parsedYear <= 2100 && 
+                        parsedMonth >= 1 && parsedMonth <= 12 && 
+                        parsedDay >= 1 && parsedDay <= 31) {
+                      setUpdateDate(`${year}-${month}-${day}`);
+                    }
                   }
                 }}
                 onBlur={() => {
+                  // On blur, validate and keep or clear display
                   if (updateDateDisplay && updateDateDisplay.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
-                    const [day, month, year] = updateDateDisplay.split('.');
-                    setUpdateDate(`${year}-${month}-${day}`);
+                    // Valid format - date was already set in onChangeText, just clear display
                     setUpdateDateDisplay('');
-                  } else if (updateDateDisplay && updateDateDisplay.length > 0) {
-                    // Invalid format but user typed something - keep current date, clear display
+                  } else if (updateDateDisplay) {
+                    // Invalid format - clear display, keep previous updateDate
                     setUpdateDateDisplay('');
                   }
-                  // If updateDateDisplay is empty, keep the existing updateDate - don't reset to today
+                  // If display is empty, nothing to do - updateDate stays as is
                 }}
                 maxLength={10}
+                keyboardType="number-pad"
                 returnKeyType="done"
                 onSubmitEditing={() => Keyboard.dismiss()}
               />

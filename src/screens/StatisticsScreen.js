@@ -41,19 +41,27 @@ export default function StatisticsScreen({ navigation }) {
         }
       }
       
-      // Calculate current inflation
+      // Calculate current inflation with proper guards
       if (prods.length > 0) {
         let totalWeightedInflation = 0;
         let totalWeight = 0;
         
         prods.forEach(product => {
-          const priceIncrease = ((product.currentPrice - product.startPrice) / product.startPrice) * 100;
-          totalWeightedInflation += product.weight * priceIncrease;
-          totalWeight += product.weight;
+          const startPrice = parseFloat(product.startPrice) || parseFloat(product.currentPrice) || 0;
+          const currentPrice = parseFloat(product.currentPrice) || 0;
+          const weight = parseFloat(product.weight) || 0;
+          
+          if (startPrice <= 0 || weight <= 0) return;
+          
+          const priceIncrease = ((currentPrice - startPrice) / startPrice) * 100;
+          if (!isFinite(priceIncrease)) return;
+          
+          totalWeightedInflation += weight * priceIncrease;
+          totalWeight += weight;
         });
         
         const inflation = totalWeight > 0 ? totalWeightedInflation / totalWeight : 0;
-        setCurrentInflation(inflation);
+        setCurrentInflation(isFinite(inflation) ? inflation : 0);
       }
       
       console.log('📊 StatisticsScreen - Premium Status:', userSettings?.isPremium);
@@ -145,15 +153,57 @@ export default function StatisticsScreen({ navigation }) {
   const topIncreases = priceChanges.filter(p => p.change > 0).slice(0, 5);
   const topDecreases = priceChanges.filter(p => p.change < 0).slice(0, 5);
 
+  // Calculate category inflation for Free users with proper guards
+  const categoryInflationStats = visibleCategories.map(cat => {
+    const categoryProducts = products.filter(p => p.category === cat.id);
+    if (categoryProducts.length === 0) return null;
+    
+    let totalWeightedInflation = 0;
+    let totalWeight = 0;
+    
+    categoryProducts.forEach(product => {
+      const startPrice = parseFloat(product.startPrice) || parseFloat(product.currentPrice) || 0;
+      const currentPrice = parseFloat(product.currentPrice) || 0;
+      const weight = parseFloat(product.weight) || 0;
+      
+      if (startPrice <= 0 || weight <= 0) return;
+      
+      const priceIncrease = ((currentPrice - startPrice) / startPrice) * 100;
+      if (!isFinite(priceIncrease)) return;
+      
+      totalWeightedInflation += weight * priceIncrease;
+      totalWeight += weight;
+    });
+    
+    const inflation = totalWeight > 0 ? totalWeightedInflation / totalWeight : 0;
+    
+    return {
+      category: cat,
+      inflation: isFinite(inflation) ? inflation : 0,
+      productCount: categoryProducts.length,
+      totalWeight
+    };
+  }).filter(Boolean).sort((a, b) => b.inflation - a.inflation);
+
+  // Top 3 for Free users, Top 5 for Premium
+  const topIncreasesLimit = settings?.isPremium ? 5 : 3;
+  const topDecreasesLimit = settings?.isPremium ? 5 : 3;
+  const topIncreasesFree = priceChanges.filter(p => p.change > 0).slice(0, topIncreasesLimit);
+  const topDecreasesFree = priceChanges.filter(p => p.change < 0).slice(0, topDecreasesLimit);
+
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
       <View style={styles.content}>
-        {/* Header Card */}
-        <View style={[styles.headerCard, isDark && styles.headerCardDark]}>
-          <Ionicons name="bar-chart" size={48} color="#FF6B6B" />
-          <Text style={[styles.headerTitle, isDark && styles.textDark]}>Statistiken</Text>
-          <Text style={[styles.headerSubtitle, isDark && styles.textDarkMuted]}>
-            Detaillierte Übersicht deiner Ausgaben
+        {/* Personal Inflation Card - FOR ALL USERS */}
+        <View style={[styles.inflationCard, isDark && styles.inflationCardDark]}>
+          <Text style={[styles.inflationLabel, isDark && styles.textDarkMuted]}>
+            Deine persönliche Inflation
+          </Text>
+          <Text style={[styles.inflationValue, { color: getInflationColor(currentInflation) }]}>
+            {currentInflation >= 0 ? '+' : ''}{currentInflation.toFixed(1)}%
+          </Text>
+          <Text style={[styles.inflationSubtext, isDark && styles.textDarkMuted]}>
+            basierend auf {totalProducts} {totalProducts === 1 ? 'Ausgabe' : 'Ausgaben'}
           </Text>
         </View>
 
@@ -171,136 +221,130 @@ export default function StatisticsScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Category Breakdown - Basic version for non-premium */}
-        {!settings?.isPremium && (
-          <View style={[styles.section, isDark && styles.sectionDark]}>
+        {/* Price Trends - FOR ALL USERS (Free: Top 3, Premium: Top 5) */}
+        <View style={[styles.section, isDark && styles.sectionDark]}>
+          <View style={styles.sectionHeader}>
+            <Ionicons name="trending-up" size={24} color="#FF6B6B" />
             <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-              Kategorien-Details
+              Preisentwicklung
             </Text>
+          </View>
+          
+          {priceChanges.length > 0 ? (
+            <>
+              <View style={styles.statsOverview}>
+                <View style={styles.statItem}>
+                  <Text style={[styles.statValue, { color: getInflationColor(averagePriceIncrease) }]}>
+                    {averagePriceIncrease >= 0 ? '+' : ''}{averagePriceIncrease.toFixed(1)}%
+                  </Text>
+                  <Text style={[styles.statLabel, isDark && styles.textDarkMuted]}>
+                    Ø Änderung
+                  </Text>
+                </View>
+                <View style={styles.statItem}>
+                  <Text style={[styles.statValue, { color: '#2196F3' }]}>
+                    {priceChanges.length}
+                  </Text>
+                  <Text style={[styles.statLabel, isDark && styles.textDarkMuted]}>
+                    mit Änderungen
+                  </Text>
+                </View>
+              </View>
+
+              {/* Top Price Increases */}
+              {topIncreasesFree.length > 0 && (
+                <>
+                  <Text style={[styles.trendSectionTitle, isDark && styles.textDark]}>
+                    Größte Preissteigerungen
+                  </Text>
+                  {topIncreasesFree.map((item, index) => {
+                    const cat = CATEGORIES.find(c => c.id === item.category);
+                    return (
+                      <View key={`inc-${index}`} style={[styles.trendItem, isDark && styles.trendItemDark]}>
+                        <View style={styles.trendLeft}>
+                          <Ionicons name={cat?.iconName || 'pricetag'} size={20} color={cat?.color || '#999'} />
+                          <Text style={[styles.trendName, isDark && styles.textDark]} numberOfLines={1}>
+                            {item.name}
+                          </Text>
+                        </View>
+                        <Text style={[styles.trendChange, { color: getInflationColor(item.change) }]}>
+                          +{item.change.toFixed(1)}%
+                        </Text>
+                      </View>
+                    );
+                  })}
+                </>
+              )}
+
+              {/* Top Price Decreases */}
+              {topDecreasesFree.length > 0 && (
+                <>
+                  <Text style={[styles.trendSectionTitle, isDark && styles.textDark, { marginTop: 15 }]}>
+                    Größte Preissenkungen
+                  </Text>
+                  {topDecreasesFree.map((item, index) => {
+                    const cat = CATEGORIES.find(c => c.id === item.category);
+                    return (
+                      <View key={`dec-${index}`} style={[styles.trendItem, isDark && styles.trendItemDark]}>
+                        <View style={styles.trendLeft}>
+                          <Ionicons name={cat?.iconName || 'pricetag'} size={20} color={cat?.color || '#999'} />
+                          <Text style={[styles.trendName, isDark && styles.textDark]} numberOfLines={1}>
+                            {item.name}
+                          </Text>
+                        </View>
+                        <Text style={[styles.trendChange, { color: getInflationColor(item.change) }]}>
+                          {item.change.toFixed(1)}%
+                        </Text>
+                      </View>
+                    );
+                  })}
+                </>
+              )}
+            </>
+          ) : (
+            <Text style={[styles.emptyText, isDark && styles.textDarkMuted]}>
+              Noch keine Preisänderungen erfasst. Aktualisiere deine Ausgaben, um Trends zu sehen!
+            </Text>
+          )}
+        </View>
+
+        {/* Category Inflation - FOR ALL USERS */}
+        {categoryInflationStats.length > 0 && (
+          <View style={[styles.section, isDark && styles.sectionDark]}>
+            <View style={styles.sectionHeader}>
+              <Ionicons name="pie-chart" size={24} color="#2196F3" />
+              <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+                Inflation pro Kategorie
+              </Text>
+            </View>
             
-            {categoryStats.map((stat) => (
-              <View key={stat.category.id} style={[styles.categoryRow, isDark && styles.categoryRowDark]}>
-                <View style={styles.categoryLeft}>
+            {categoryInflationStats.map((stat, index) => (
+              <View key={index} style={[styles.categoryInflationRow, isDark && styles.categoryInflationRowDark]}>
+                <View style={styles.categoryInflationLeft}>
                   <View style={[styles.categoryIconSmall, { backgroundColor: stat.category.color + '20' }]}>
                     <Ionicons name={stat.category.iconName} size={20} color={stat.category.color} />
                   </View>
-                  <View style={styles.categoryInfo}>
-                    <Text style={[styles.categoryName, isDark && styles.textDark]}>
+                  <View style={styles.categoryInflationInfo}>
+                    <Text style={[styles.categoryInflationName, isDark && styles.textDark]}>
                       {stat.category.name}
                     </Text>
-                    <Text style={[styles.categoryCount, isDark && styles.textDarkMuted]}>
-                      {stat.count} {stat.count === 1 ? 'Artikel' : 'Artikel'}
+                    <Text style={[styles.categoryInflationCount, isDark && styles.textDarkMuted]}>
+                      {stat.productCount} {stat.productCount === 1 ? 'Ausgabe' : 'Ausgaben'}
                     </Text>
                   </View>
                 </View>
-                <View style={styles.categoryRight}>
-                  <Text style={[styles.categoryWeight, { color: stat.category.color }]}>
-                    {stat.weight.toFixed(0)}%
-                  </Text>
-                  <View style={styles.progressBarContainer}>
-                    <View 
-                      style={[
-                        styles.progressBar, 
-                        { width: `${Math.min(100, (stat.weight / totalWeight) * 100)}%`, backgroundColor: stat.category.color }
-                      ]} 
-                    />
-                  </View>
-                </View>
+                <Text style={[styles.categoryInflationValue, { color: getInflationColor(stat.inflation) }]}>
+                  {stat.inflation >= 0 ? '+' : ''}{stat.inflation.toFixed(1)}%
+                </Text>
               </View>
             ))}
           </View>
         )}
 
-        {/* Premium Features Section */}
+        {/* PREMIUM FEATURES SECTION */}
         {settings?.isPremium ? (
-          // Premium is enabled - Show actual statistics
+          // Premium is enabled - Show advanced statistics
           <>
-            {/* Price Trends Overview */}
-            <View style={[styles.premiumCard, isDark && styles.premiumCardDark]}>
-              <View style={styles.premiumHeader}>
-                <Ionicons name="trending-up" size={24} color="#FF6B6B" />
-                <Text style={[styles.sectionTitle, isDark && styles.textDark, { marginLeft: 10, marginBottom: 0 }]}>
-                  Preisentwicklung
-                </Text>
-              </View>
-              
-              {priceChanges.length > 0 ? (
-                <>
-                  <View style={styles.statsOverview}>
-                    <View style={styles.statItem}>
-                      <Text style={[styles.statValue, { color: averagePriceIncrease >= 0 ? '#f44336' : '#4CAF50' }]}>
-                        {averagePriceIncrease >= 0 ? '+' : ''}{averagePriceIncrease.toFixed(1)}%
-                      </Text>
-                      <Text style={[styles.statLabel, isDark && styles.textDarkMuted]}>
-                        Ø Änderung
-                      </Text>
-                    </View>
-                    <View style={styles.statItem}>
-                      <Text style={[styles.statValue, { color: '#2196F3' }]}>
-                        {priceChanges.length}
-                      </Text>
-                      <Text style={[styles.statLabel, isDark && styles.textDarkMuted]}>
-                        Artikel mit Änderungen
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Top Price Increases */}
-                  {topIncreases.length > 0 && (
-                    <>
-                      <Text style={[styles.trendSectionTitle, isDark && styles.textDark]}>
-                        📈 Größte Preissteigerungen
-                      </Text>
-                      {topIncreases.map((item, index) => {
-                        const cat = CATEGORIES.find(c => c.id === item.category);
-                        return (
-                          <View key={`inc-${index}`} style={[styles.trendItem, isDark && styles.trendItemDark]}>
-                            <View style={styles.trendLeft}>
-                              <Ionicons name={cat?.iconName || 'pricetag'} size={20} color={cat?.color || '#999'} />
-                              <Text style={[styles.trendName, isDark && styles.textDark]} numberOfLines={1}>
-                                {item.name}
-                              </Text>
-                            </View>
-                            <Text style={[styles.trendChange, { color: '#f44336' }]}>
-                              +{item.change.toFixed(1)}%
-                            </Text>
-                          </View>
-                        );
-                      })}
-                    </>
-                  )}
-
-                  {/* Top Price Decreases */}
-                  {topDecreases.length > 0 && (
-                    <>
-                      <Text style={[styles.trendSectionTitle, isDark && styles.textDark, { marginTop: 15 }]}>
-                        📉 Größte Preissenkungen
-                      </Text>
-                      {topDecreases.map((item, index) => {
-                        const cat = CATEGORIES.find(c => c.id === item.category);
-                        return (
-                          <View key={`dec-${index}`} style={[styles.trendItem, isDark && styles.trendItemDark]}>
-                            <View style={styles.trendLeft}>
-                              <Ionicons name={cat?.iconName || 'pricetag'} size={20} color={cat?.color || '#999'} />
-                              <Text style={[styles.trendName, isDark && styles.textDark]} numberOfLines={1}>
-                                {item.name}
-                              </Text>
-                            </View>
-                            <Text style={[styles.trendChange, { color: '#4CAF50' }]}>
-                              {item.change.toFixed(1)}%
-                            </Text>
-                          </View>
-                        );
-                      })}
-                    </>
-                  )}
-                </>
-              ) : (
-                <Text style={[styles.emptyText, isDark && styles.textDarkMuted]}>
-                  Noch keine Preisänderungen erfasst. Aktualisiere deine Ausgaben, um Trends zu sehen!
-                </Text>
-              )}
-            </View>
 
             {/* Top Price Drivers */}
             {topDrivers.length > 0 && (
@@ -359,39 +403,6 @@ export default function StatisticsScreen({ navigation }) {
               </View>
             )}
 
-            {/* Advanced Category Breakdown */}
-            {advancedCategoryStats.length > 0 && (
-              <View style={[styles.section, isDark && styles.sectionDark]}>
-                <View style={styles.sectionHeader}>
-                  <Ionicons name="pie-chart" size={24} color="#2196F3" />
-                  <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-                    Kategorie-Breakdown
-                  </Text>
-                </View>
-                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
-                  {bitcoinMode ? 'Inflation (₿)' : 'Inflation'} pro Kategorie
-                </Text>
-                
-                {advancedCategoryStats.map((stat, index) => (
-                  <View key={index} style={styles.advancedCategoryCard}>
-                    <View style={styles.advancedCategoryHeader}>
-                      <View style={[styles.categoryDot, { backgroundColor: stat.categoryColor }]} />
-                      <Text style={[styles.advancedCategoryName, isDark && styles.textDark]}>
-                        {stat.categoryName}
-                      </Text>
-                      <Text style={[styles.categoryInflation, { color: getInflationColor(stat.inflation) }]}>
-                        {stat.inflation > 0 ? '+' : ''}{stat.inflation.toFixed(1)}%
-                      </Text>
-                    </View>
-                    <View style={styles.advancedCategoryDetails}>
-                      <Text style={[styles.advancedCategoryDetailText, isDark && styles.textDarkMuted]}>
-                        {stat.productCount} Ausgabe{stat.productCount !== 1 ? 'n' : ''} • Gewichtung: {stat.totalWeight.toFixed(0)}%
-                      </Text>
-                    </View>
-                  </View>
-                ))}
-              </View>
-            )}
 
             {/* 5-Year Projection */}
             {projections.length > 0 && (
@@ -492,14 +503,14 @@ export default function StatisticsScreen({ navigation }) {
               <Text style={styles.premiumBadgeText}>PREMIUM</Text>
             </View>
             <Text style={[styles.premiumTitle, isDark && styles.textDark]}>
-              Erweiterte Statistiken
+              Erweiterte Analysen
             </Text>
             <Text style={[styles.premiumText, isDark && styles.textDarkMuted]}>
-              Erweiterte Premium-Statistiken:{'\n\n'}
-              📊 Top Preistreiber{'\n'}
-              📈 Detaillierte Kategorieanalyse{'\n'}
-              🔮 5-Jahres-Inflationsprognose{'\n'}
-              🇦🇹🇩🇪 Vergleich mit Durchschnitt (AT/DE)
+              Schalte Premium frei für:{'\n\n'}
+              Top 5 statt Top 3 Preisänderungen{'\n'}
+              Top Preistreiber mit Impact-Analyse{'\n'}
+              5-Jahres-Inflationsprognose{'\n'}
+              Vergleich mit Durchschnitt (AT/DE)
             </Text>
             <TouchableOpacity 
               style={styles.premiumButton}
@@ -525,6 +536,35 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 15,
+  },
+  inflationCard: {
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 30,
+    alignItems: 'center',
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  inflationCardDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  inflationLabel: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 8,
+  },
+  inflationValue: {
+    fontSize: 48,
+    fontWeight: 'bold',
+  },
+  inflationSubtext: {
+    fontSize: 12,
+    color: '#999',
+    marginTop: 8,
   },
   headerCard: {
     backgroundColor: '#fff',
@@ -664,6 +704,39 @@ const styles = StyleSheet.create({
   progressBar: {
     height: '100%',
     borderRadius: 3,
+  },
+  categoryInflationRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+  },
+  categoryInflationRowDark: {
+    borderBottomColor: '#333',
+  },
+  categoryInflationLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  categoryInflationInfo: {
+    flex: 1,
+  },
+  categoryInflationName: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: '#333',
+  },
+  categoryInflationCount: {
+    fontSize: 12,
+    color: '#666',
+    marginTop: 2,
+  },
+  categoryInflationValue: {
+    fontSize: 18,
+    fontWeight: 'bold',
   },
   premiumCard: {
     backgroundColor: '#FFF',

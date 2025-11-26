@@ -32,10 +32,34 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [currentUpdateProduct, setCurrentUpdateProduct] = useState(null);
   const [updateQuantityValue, setUpdateQuantityValue] = useState('');
   const [updateQuantityUnit, setUpdateQuantityUnit] = useState('g');
-  const [updateDate, setUpdateDate] = useState(new Date().toISOString().split('T')[0]);
-  const [addDate, setAddDate] = useState(new Date().toISOString().split('T')[0]);
-  const [addDateDisplay, setAddDateDisplay] = useState('');
-  const [updateDateDisplay, setUpdateDateDisplay] = useState('');
+  // Helper to format date as DD.MM.YYYY
+  const formatDateForDisplay = (isoDate) => {
+    if (!isoDate) return '';
+    const [year, month, day] = isoDate.split('-');
+    return `${day}.${month}.${year}`;
+  };
+  
+  // Helper to get today as DD.MM.YYYY
+  const getTodayFormatted = () => {
+    const today = new Date();
+    const day = String(today.getDate()).padStart(2, '0');
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const year = today.getFullYear();
+    return `${day}.${month}.${year}`;
+  };
+  
+  // Single state for displayed date (DD.MM.YYYY format)
+  const [addDateFormatted, setAddDateFormatted] = useState(getTodayFormatted());
+  const [updateDateFormatted, setUpdateDateFormatted] = useState(getTodayFormatted());
+  
+  // Convert DD.MM.YYYY to YYYY-MM-DD for storage
+  const parseFormattedDate = (formatted) => {
+    if (!formatted || !formatted.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
+      return new Date().toISOString().split('T')[0]; // Default to today
+    }
+    const [day, month, year] = formatted.split('.');
+    return `${year}-${month}-${day}`;
+  };
   const [editingProduct, setEditingProduct] = useState(null);
   const [autoWeight, setAutoWeight] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -280,7 +304,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
       const historyEntry = { 
         price: monthlyPrice, 
-        date: `${addDate}T00:00:00.000Z`,
+        date: `${parseFormattedDate(addDateFormatted)}T12:00:00.000Z`,
         ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
       };
 
@@ -315,7 +339,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
         quantityValue: '',
         quantityUnit: 'g',
       });
-      setAddDate(new Date().toISOString().split('T')[0]);
+      setAddDateFormatted(getTodayFormatted());
       setShowAddForm(false);
       await loadData();
     } catch (error) {
@@ -340,12 +364,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
     setCurrentUpdateProduct({ ...product, newPrice: price, isDifferential, delta });
     setUpdateQuantityValue(product.quantityValue?.toString() || '');
     setUpdateQuantityUnit(product.quantityUnit || 'g');
-    // Set to TODAY in local timezone
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    setUpdateDate(`${year}-${month}-${day}`);
+    setUpdateDateFormatted(getTodayFormatted());
     setShowUpdateModal(true);
   };
   
@@ -399,7 +418,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
     }
     
     // Use the user-selected date for history entry, not today
-    const historyDate = updateDate ? `${updateDate}T12:00:00.000Z` : new Date().toISOString();
+    const historyDate = `${parseFormattedDate(updateDateFormatted)}T12:00:00.000Z`;
     
     const updated = {
       ...product,
@@ -507,7 +526,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       const priceChanged = Math.abs(monthlyPrice - editingProduct.startPrice) > 0.001;
       
       // Use the user-selected date for history entry
-      const historyDate = addDate ? `${addDate}T12:00:00.000Z` : new Date().toISOString();
+      const historyDate = `${parseFormattedDate(addDateFormatted)}T12:00:00.000Z`;
       
       const updated = {
         ...editingProduct,
@@ -1074,41 +1093,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
               style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14 }]}
               placeholder="DD.MM.YYYY (z.B. 15.01.2024)"
               placeholderTextColor={isDark ? '#666' : '#999'}
-              value={(() => {
-                // Show display text while typing, otherwise format addDate
-                if (addDateDisplay) return addDateDisplay;
-                if (!addDate) return '';
-                const [year, month, day] = addDate.split('-');
-                return `${day}.${month}.${year}`;
-              })()}
-              onChangeText={(text) => {
-                // Always update display immediately
-                setAddDateDisplay(text);
-                // Parse valid date format
-                if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
-                  const [day, month, year] = text.split('.');
-                  const parsedYear = parseInt(year, 10);
-                  const parsedMonth = parseInt(month, 10);
-                  const parsedDay = parseInt(day, 10);
-                  // Basic validation
-                  if (parsedYear >= 2000 && parsedYear <= 2100 && 
-                      parsedMonth >= 1 && parsedMonth <= 12 && 
-                      parsedDay >= 1 && parsedDay <= 31) {
-                    setAddDate(`${year}-${month}-${day}`);
-                  }
-                }
-              }}
-              onBlur={() => {
-                // On blur, validate and keep or clear display
-                if (addDateDisplay && addDateDisplay.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
-                  // Valid format - date was already set in onChangeText, just clear display
-                  setAddDateDisplay('');
-                } else if (addDateDisplay) {
-                  // Invalid format - clear display, keep previous addDate
-                  setAddDateDisplay('');
-                }
-                // If display is empty, nothing to do - addDate stays as is
-              }}
+              value={addDateFormatted}
+              onChangeText={setAddDateFormatted}
               maxLength={10}
               keyboardType="number-pad"
               returnKeyType="done"
@@ -1172,8 +1158,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   setShowAddForm(false);
                   setEditingProduct(null);
                   setAutoWeight(true);
-                  setAddDate(new Date().toISOString().split('T')[0]);
-                  setAddDateDisplay('');
+                  setAddDateFormatted(getTodayFormatted());
                 }}
               >
                 <Text style={styles.cancelButtonText}>Abbrechen</Text>
@@ -1404,41 +1389,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 style={[styles.input, isDark && styles.inputDark, { marginTop: 8, padding: 10, fontSize: 14 }]}
                 placeholder="DD.MM.YYYY (z.B. 15.01.2024)"
                 placeholderTextColor={isDark ? '#666' : '#999'}
-                value={(() => {
-                  // Show display text while typing, otherwise format updateDate
-                  if (updateDateDisplay) return updateDateDisplay;
-                  if (!updateDate) return '';
-                  const [year, month, day] = updateDate.split('-');
-                  return `${day}.${month}.${year}`;
-                })()}
-                onChangeText={(text) => {
-                  // Always update display immediately
-                  setUpdateDateDisplay(text);
-                  // Parse valid date format
-                  if (text.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
-                    const [day, month, year] = text.split('.');
-                    const parsedYear = parseInt(year, 10);
-                    const parsedMonth = parseInt(month, 10);
-                    const parsedDay = parseInt(day, 10);
-                    // Basic validation
-                    if (parsedYear >= 2000 && parsedYear <= 2100 && 
-                        parsedMonth >= 1 && parsedMonth <= 12 && 
-                        parsedDay >= 1 && parsedDay <= 31) {
-                      setUpdateDate(`${year}-${month}-${day}`);
-                    }
-                  }
-                }}
-                onBlur={() => {
-                  // On blur, validate and keep or clear display
-                  if (updateDateDisplay && updateDateDisplay.match(/^\d{2}\.\d{2}\.\d{4}$/)) {
-                    // Valid format - date was already set in onChangeText, just clear display
-                    setUpdateDateDisplay('');
-                  } else if (updateDateDisplay) {
-                    // Invalid format - clear display, keep previous updateDate
-                    setUpdateDateDisplay('');
-                  }
-                  // If display is empty, nothing to do - updateDate stays as is
-                }}
+                value={updateDateFormatted}
+                onChangeText={setUpdateDateFormatted}
                 maxLength={10}
                 keyboardType="number-pad"
                 returnKeyType="done"
@@ -1456,8 +1408,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 onPress={() => {
                   setShowUpdateModal(false);
                   setCurrentUpdateProduct(null);
-                  setUpdateDateDisplay('');
-                  setUpdateDate(new Date().toISOString().split('T')[0]);
+                  setUpdateDateFormatted(getTodayFormatted());
                   setUpdateQuantityValue('');
                   setUpdateQuantityUnit('g');
                 }}

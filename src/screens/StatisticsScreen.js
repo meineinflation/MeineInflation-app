@@ -668,6 +668,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#666',
     marginTop: 5,
+    textAlign: 'center',
   },
   helpIcon: {
     position: 'absolute',

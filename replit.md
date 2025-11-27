@@ -62,6 +62,30 @@ The application is built with React Native and Expo SDK. State management and da
 - EAS Secrets prüfen: `npx eas env:list`
 - Ohne EAS Secret wird der Key NICHT in den Build eingebettet!
 
+## Checklisten (VOR jedem Build prüfen!)
+
+### Neuer API Key / Secret hinzufügen:
+1. [ ] Replit Secret erstellen (Secrets Tab)
+2. [ ] EAS Secret erstellen: `npx eas env:create --name KEY --value "$KEY" --visibility secret --environment production --non-interactive`
+3. [ ] In app.config.js unter `extra` einbinden
+4. [ ] Prüfen: `npx eas env:list`
+5. [ ] In replit.md dokumentieren
+
+### Pre-Build Checkliste:
+1. [ ] Alle Secrets in EAS vorhanden? `npx eas env:list`
+2. [ ] app.config.js: Version korrekt?
+3. [ ] OTA Channel korrekt? (production für TestFlight/App Store)
+4. [ ] Native Änderungen? → Neuer Build nötig
+5. [ ] Nur JS-Änderungen? → OTA Update reicht
+
+### Premium/IAP Checkliste:
+1. [ ] RevenueCat API Keys in BEIDEN Secret-Stores (Replit + EAS)
+2. [ ] initializePurchases() wird beim App-Start aufgerufen
+3. [ ] Entitlement ID korrekt: "MeineInflation Pro"
+4. [ ] Product IDs in App Store Connect erstellt
+5. [ ] Produkte in RevenueCat verknüpft
+6. [ ] Offering erstellt mit MONTHLY + ANNUAL packages
+
 ### Feature Specifications
 The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure & Education, Health, Children, and Other. Users can select Austria or Germany for official inflation data from Statistik Austria or Destatis GENESIS API. Sharing functionality for inflation data is integrated. Payment frequency options (monthly, quarterly, yearly) are converted to a monthly basis. Differential price updates are supported for energy expenses. Users can customize category display and order via settings.
 

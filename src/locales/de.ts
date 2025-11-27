@@ -33,7 +33,6 @@ export default {
     weight: 'Gewichtung (%)',
     category: 'Kategorie',
     lebensmittel: 'Lebensmittel',
-    energie: 'Energie',
     benzin: 'Benzin',
     limitReached: 'Limit erreicht',
     limitMessage: 'Du hast das 5-Produkte-Limit erreicht. Upgrade zu Premium für unbegrenzte Produkte!',

@@ -188,23 +188,23 @@ export function compareWithAverage(
   // Average weights for Austria/Germany (approximate based on statistical office data)
   const averageWeights = {
     AT: {
-      wohnen: 30,
-      energie: 8,
+      wohnen: 38,      // inkl. Energie (vorher 30 Wohnen + 8 Energie)
       lebensmittel: 12,
       mobilitaet: 15,
       versicherungen: 8,
       freizeit: 12,
       gesundheit: 5,
+      kinder: 0,
       sonstiges: 10,
     },
     DE: {
-      wohnen: 32,
-      energie: 9,
+      wohnen: 41,      // inkl. Energie (vorher 32 Wohnen + 9 Energie)
       lebensmittel: 14,
       mobilitaet: 14,
       versicherungen: 7,
       freizeit: 11,
       gesundheit: 4,
+      kinder: 0,
       sonstiges: 9,
     },
   };

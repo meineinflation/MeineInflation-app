@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { getProducts, addProduct, updateProduct, deleteProduct, getSettings } from '../services/database';
 import { onProductsRefresh } from '../services/eventBus';
-import { CATEGORIES, ENERGY_SUBCATEGORIES } from '../types';
+import { CATEGORIES, EXPENSE_TYPES, EXPENSE_TYPE_WEIGHTS } from '../types';
 import BarcodeScanner from '../components/BarcodeScanner';
 import i18n from '../utils/i18n';
 import { suggestWeight } from '../utils/weightSuggestions';
@@ -92,9 +92,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
     price: '',
     weight: '',
     barcode: '',
-    subCategory: categoryInfo.id === 'energie' ? 'strom' : undefined,
+    expenseType: undefined,
     quantityValue: '',
     quantityUnit: 'g',
+    consumptionValue: '',
+    consumptionUnit: 'kWh',
   });
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -163,10 +165,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
   useEffect(() => {
     if (newProduct.name && newProduct.weight === '') {
-      const suggested = suggestWeight(newProduct.name, categoryInfo.id, newProduct.subCategory);
+      const suggested = suggestWeight(newProduct.name, categoryInfo.id, newProduct.expenseType);
       setNewProduct(prev => ({ ...prev, weight: suggested.toString() }));
     }
-  }, [newProduct.name, categoryInfo.id, newProduct.subCategory]);
+  }, [newProduct.name, categoryInfo.id, newProduct.expenseType]);
 
   const convertToMonthlyPrice = (price, frequency) => {
     switch (frequency) {
@@ -275,10 +277,6 @@ export default function CategoryDetailScreen({ route, navigation }) {
       return;
     }
     
-    if (categoryInfo.id === 'energie' && !newProduct.subCategory) {
-      Alert.alert('Fehler', 'Bitte wähle einen Energie-Typ aus');
-      return;
-    }
 
     const price = parseFloat(newProduct.price.replace(',', '.'));
     const weight = autoWeight ? 1 : parseFloat(newProduct.weight.replace(',', '.'));
@@ -316,6 +314,20 @@ export default function CategoryDetailScreen({ route, navigation }) {
         pricePerUnit = calculatePricePerUnit(monthlyPrice, quantityValue, quantityUnit);
       }
 
+      // Validate consumption input for Wohnen/Mobilität with expenseType
+      let consumptionValue = null;
+      let consumptionUnit = null;
+      let pricePerConsumption = null;
+      
+      if (newProduct.expenseType && newProduct.consumptionValue) {
+        const consumption = parseFloat(newProduct.consumptionValue.replace(',', '.'));
+        if (!isNaN(consumption) && consumption > 0) {
+          consumptionValue = consumption;
+          consumptionUnit = newProduct.consumptionUnit;
+          pricePerConsumption = monthlyPrice / consumption;
+        }
+      }
+
       // Get current Bitcoin price for tracking
       let btcRate = null;
       try {
@@ -328,13 +340,14 @@ export default function CategoryDetailScreen({ route, navigation }) {
         price: monthlyPrice, 
         date: `${parseFormattedDate(addDateFormatted)}T12:00:00.000Z`,
         ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
+        ...(consumptionValue && { consumptionValue, consumptionUnit, pricePerConsumption }),
       };
 
       const product = {
         id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
         name: newProduct.name,
         category: categoryInfo.id,
-        ...(categoryInfo.id === 'energie' && { subCategory: newProduct.subCategory }),
+        ...(newProduct.expenseType && { expenseType: newProduct.expenseType }),
         unit: newProduct.unit,
         frequency: newProduct.frequency,  // Store billing frequency for correct normalization
         startPrice: monthlyPrice,
@@ -346,6 +359,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
         ...(newProduct.barcode && { barcode: newProduct.barcode }),
         ...(btcRate && { btcRateAtStart: btcRate, btcRateAtCurrent: btcRate }),
         ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
+        ...(consumptionValue && { consumptionValue, consumptionUnit, pricePerConsumption }),
       };
 
       await addProduct(product);
@@ -357,9 +371,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
         price: '', 
         weight: '', 
         barcode: '',
-        subCategory: categoryInfo.id === 'energie' ? 'strom' : undefined,
+        expenseType: undefined,
         quantityValue: '',
         quantityUnit: 'g',
+        consumptionValue: '',
+        consumptionUnit: 'kWh',
       });
       setAddDateFormatted(getTodayFormatted());
       setShowAddForm(false);
@@ -520,9 +536,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
       price: displayPrice,
       weight: product.weight.toString(),
       barcode: product.barcode || '',
-      subCategory: product.subCategory,
+      expenseType: product.expenseType,
       quantityValue: product.quantityValue?.toString() || '',
       quantityUnit: product.quantityUnit || 'g',
+      consumptionValue: product.consumptionValue?.toString() || '',
+      consumptionUnit: product.consumptionUnit || 'kWh',
     });
     setAutoWeight(false);
     setShowAddForm(true);
@@ -579,7 +597,8 @@ export default function CategoryDetailScreen({ route, navigation }) {
       setEditingProduct(null);
       setNewProduct({
         name: '', unit: '', frequency: 'monthly', price: '', weight: '',
-        barcode: '', subCategory: undefined, quantityValue: '', quantityUnit: 'g',
+        barcode: '', expenseType: undefined, quantityValue: '', quantityUnit: 'g',
+        consumptionValue: '', consumptionUnit: 'kWh',
       });
       setShowAddForm(false);
       await loadData();
@@ -794,7 +813,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               <Ionicons name="chevron-forward" size={20} color={isDark ? '#666' : '#999'} />
             </View>
             <Text style={[styles.productDetails, isDark && styles.textDark]}>
-              {product.subCategory ? `${ENERGY_SUBCATEGORIES.find(e => e.id === product.subCategory)?.name || product.subCategory} • ` : ''}{product.unit && product.unit !== 'Monat' ? `${product.unit} • ` : ''}Gewichtung: {product.weight}%
+              {product.expenseType ? `${EXPENSE_TYPES.find(e => e.id === product.expenseType)?.name || product.expenseType} • ` : ''}{product.unit && product.unit !== 'Monat' ? `${product.unit} • ` : ''}Gewichtung: {product.weight}%
             </Text>
             {bitcoinMode ? (
               <View style={styles.priceColumn}>
@@ -860,13 +879,12 @@ export default function CategoryDetailScreen({ route, navigation }) {
             <TextInput
               style={[styles.input, isDark && styles.inputDark]}
               placeholder={
-                categoryInfo.id === 'wohnen' ? 'z.B. Miete, Kreditrate...' :
+                categoryInfo.id === 'wohnen' ? 'z.B. Miete, Strom, Wasser...' :
                 categoryInfo.id === 'lebensmittel' ? 'z.B. Milch, Brot...' :
-                categoryInfo.id === 'mobilitaet' ? 'z.B. Treibstoff, Ticket...' :
+                categoryInfo.id === 'mobilitaet' ? 'z.B. Benzin, Öffi-Ticket...' :
                 categoryInfo.id === 'versicherungen' ? 'z.B. Krankenversicherung, KFZ...' :
                 categoryInfo.id === 'freizeit' ? 'z.B. Fitness, Netflix...' :
                 categoryInfo.id === 'gesundheit' ? 'z.B. Medikamente, Arzt...' :
-                categoryInfo.id === 'energie' ? 'z.B. Strom, Gas...' :
                 'z.B. Kleidung, Handy...'
               }
               placeholderTextColor={isDark ? '#666' : '#999'}
@@ -876,46 +894,91 @@ export default function CategoryDetailScreen({ route, navigation }) {
               onSubmitEditing={() => Keyboard.dismiss()}
             />
             
-            {categoryInfo.id === 'energie' && (
+            {(categoryInfo.id === 'wohnen' || categoryInfo.id === 'mobilitaet') && (
               <>
-                <Text style={[styles.label, isDark && styles.textDark]}>Energie-Typ</Text>
+                <Text style={[styles.label, isDark && styles.textDark]}>
+                  {categoryInfo.id === 'wohnen' ? 'Ausgabentyp (optional)' : 'Kraftstoffart (optional)'}
+                </Text>
                 <View style={styles.energyTypeContainer}>
-                  {ENERGY_SUBCATEGORIES.map((subCat) => (
+                  {EXPENSE_TYPES
+                    .filter(type => type.category === categoryInfo.id)
+                    .map((expType) => (
                     <TouchableOpacity
-                      key={subCat.id}
+                      key={expType.id}
                       style={[
                         styles.energyTypeButton,
                         isDark && styles.energyTypeButtonDark,
-                        newProduct.subCategory === subCat.id && styles.energyTypeButtonActive,
-                        newProduct.subCategory === subCat.id && { backgroundColor: categoryInfo.color }
+                        newProduct.expenseType === expType.id && styles.energyTypeButtonActive,
+                        newProduct.expenseType === expType.id && { backgroundColor: categoryInfo.color }
                       ]}
                       onPress={() => {
-                        setNewProduct({ ...newProduct, subCategory: subCat.id, weight: subCat.defaultWeight.toString() });
+                        const newExpenseType = newProduct.expenseType === expType.id ? undefined : expType.id;
+                        setNewProduct({ 
+                          ...newProduct, 
+                          expenseType: newExpenseType, 
+                          weight: newExpenseType ? EXPENSE_TYPE_WEIGHTS[newExpenseType].toString() : newProduct.weight,
+                          consumptionUnit: newExpenseType ? expType.unit : newProduct.consumptionUnit
+                        });
                       }}
                     >
                       <Text style={[
                         styles.energyTypeButtonText,
                         isDark && styles.energyTypeButtonTextDark,
-                        newProduct.subCategory === subCat.id && styles.energyTypeButtonTextActive
+                        newProduct.expenseType === expType.id && styles.energyTypeButtonTextActive
                       ]}>
-                        {subCat.name}
+                        {expType.name}
                       </Text>
                     </TouchableOpacity>
                   ))}
                 </View>
                 
-                <View style={[styles.energyInfoBox, isDark && styles.energyInfoBoxDark]}>
-                  <View style={styles.energyInfoHeader}>
-                    <Ionicons name="information-circle" size={20} color={categoryInfo.color} />
-                    <Text style={[styles.energyInfoTitle, isDark && styles.textDark]}>Vorauszahlungen & Abrechnung</Text>
+                {newProduct.expenseType && (
+                  <>
+                    <Text style={[styles.label, isDark && styles.textDark, { marginTop: 12 }]}>
+                      Verbrauch (optional)
+                      <Text style={styles.conversionHint}> • Für Preis pro {EXPENSE_TYPES.find(t => t.id === newProduct.expenseType)?.unit || 'Einheit'}</Text>
+                    </Text>
+                    
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <TextInput
+                        style={[styles.input, isDark && styles.inputDark, { flex: 1 }]}
+                        placeholder={`z.B. ${newProduct.expenseType === 'strom' ? '3500' : newProduct.expenseType === 'wasser' ? '120' : '50'}`}
+                        placeholderTextColor={isDark ? '#666' : '#999'}
+                        keyboardType="decimal-pad"
+                        value={newProduct.consumptionValue}
+                        onChangeText={(text) => setNewProduct({ ...newProduct, consumptionValue: text })}
+                        returnKeyType="done"
+                        onSubmitEditing={() => Keyboard.dismiss()}
+                      />
+                      <Text style={[styles.consumptionUnitLabel, isDark && styles.textDark]}>
+                        {EXPENSE_TYPES.find(t => t.id === newProduct.expenseType)?.unit || 'Einheit'}
+                      </Text>
+                    </View>
+                    
+                    {newProduct.price && newProduct.consumptionValue && (
+                      <View style={[styles.pricePerUnitPreview, isDark && styles.pricePerUnitPreviewDark]}>
+                        <Text style={[styles.pricePerUnitText, isDark && styles.textDark]}>
+                          = {(parseFloat(newProduct.price.replace(',', '.')) / parseFloat(newProduct.consumptionValue.replace(',', '.'))).toFixed(4).replace('.', ',')} €/{EXPENSE_TYPES.find(t => t.id === newProduct.expenseType)?.unit}
+                        </Text>
+                      </View>
+                    )}
+                  </>
+                )}
+                
+                {categoryInfo.id === 'wohnen' && newProduct.expenseType && ['strom', 'gas', 'fernwaerme'].includes(newProduct.expenseType) && (
+                  <View style={[styles.energyInfoBox, isDark && styles.energyInfoBoxDark]}>
+                    <View style={styles.energyInfoHeader}>
+                      <Ionicons name="information-circle" size={20} color={categoryInfo.color} />
+                      <Text style={[styles.energyInfoTitle, isDark && styles.textDark]}>Vorauszahlungen & Abrechnung</Text>
+                    </View>
+                    <Text style={[styles.energyInfoText, isDark && styles.textDark]}>
+                      Trage monatlich deine Vorauszahlung ein. Bei der Jahresabrechnung trage nur die Differenz als Preis-Update ein.
+                    </Text>
+                    <Text style={[styles.energyInfoExample, isDark && styles.textDark]}>
+                      Beispiel: 50€ x 12 = 600€. Abrechnung 700€ → Differenz +100€ eintragen
+                    </Text>
                   </View>
-                  <Text style={[styles.energyInfoText, isDark && styles.textDark]}>
-                    Trage monatlich deine Vorauszahlung ein. Bei der Jahresabrechnung trage nur die Differenz als Preis-Update ein.
-                  </Text>
-                  <Text style={[styles.energyInfoExample, isDark && styles.textDark]}>
-                    Beispiel: 50€ × 12 = 600€. Abrechnung 700€ → Differenz +100€ eintragen
-                  </Text>
-                </View>
+                )}
               </>
             )}
             
@@ -939,23 +1002,21 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     </Text>
                   </TouchableOpacity>
                   
-                  {categoryInfo.id !== 'energie' && (
-                    <TouchableOpacity
-                      style={[
-                        styles.frequencyButton,
-                        newProduct.frequency === 'quarterly' && styles.frequencyButtonActive,
-                        newProduct.frequency === 'quarterly' && { backgroundColor: categoryInfo.color }
-                      ]}
-                      onPress={() => setNewProduct({ ...newProduct, frequency: 'quarterly' })}
-                    >
-                      <Text style={[
-                        styles.frequencyButtonText,
-                        newProduct.frequency === 'quarterly' && styles.frequencyButtonTextActive
-                      ]}>
-                        Vierteljährlich
-                      </Text>
-                    </TouchableOpacity>
-                  )}
+                  <TouchableOpacity
+                    style={[
+                      styles.frequencyButton,
+                      newProduct.frequency === 'quarterly' && styles.frequencyButtonActive,
+                      newProduct.frequency === 'quarterly' && { backgroundColor: categoryInfo.color }
+                    ]}
+                    onPress={() => setNewProduct({ ...newProduct, frequency: 'quarterly' })}
+                  >
+                    <Text style={[
+                      styles.frequencyButtonText,
+                      newProduct.frequency === 'quarterly' && styles.frequencyButtonTextActive
+                    ]}>
+                      Vierteljährlich
+                    </Text>
+                  </TouchableOpacity>
                   
                   <TouchableOpacity
                     style={[
@@ -2402,5 +2463,23 @@ const styles = StyleSheet.create({
     color: '#ff4444',
     fontSize: 14,
     fontWeight: '500',
+  },
+  pricePerUnitPreview: {
+    backgroundColor: '#e8f5e9',
+    padding: 12,
+    borderRadius: 8,
+    marginTop: 12,
+  },
+  pricePerUnitPreviewDark: {
+    backgroundColor: '#1a3a1a',
+  },
+  pricePerUnitText: {
+    fontSize: 14,
+    color: '#2e7d32',
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+  pricePerUnitTextDark: {
+    color: '#81c784',
   },
 });

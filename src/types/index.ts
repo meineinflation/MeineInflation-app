@@ -2,7 +2,7 @@ export interface Product {
   id: string;
   name: string;
   category: Category;
-  subCategory?: EnergySubCategory;
+  expenseType?: ExpenseType;  // For consumption tracking (Strom, Gas, Benzin, etc.)
   unit: string;
   frequency: 'monthly' | 'quarterly' | 'yearly'; // Billing frequency for correct price normalization
   frequencyVerified?: number;   // 0 = legacy/unverified, 1 = verified (for migration safety)
@@ -20,6 +20,10 @@ export interface Product {
   quantityValue?: number;     // e.g., 500 (for 500g)
   quantityUnit?: QuantityUnit; // e.g., 'g', 'ml', 'Stk'
   pricePerUnit?: number;      // Normalized price (e.g., €/kg)
+  // Consumption tracking (for energy/utilities in Wohnen, fuel in Mobilität)
+  consumptionValue?: number;  // e.g., 3500 (for 3500 kWh)
+  consumptionUnit?: ConsumptionUnit; // e.g., 'kWh', 'm³', 'L'
+  pricePerConsumption?: number; // Price per unit (e.g., €/kWh)
 }
 
 export interface PriceHistory {
@@ -29,13 +33,41 @@ export interface PriceHistory {
   quantityValue?: number;
   quantityUnit?: QuantityUnit;
   pricePerUnit?: number;
+  // Consumption tracking for historical price-per-unit analysis
+  consumptionValue?: number;
+  consumptionUnit?: ConsumptionUnit;
+  pricePerConsumption?: number;
 }
 
 export type QuantityUnit = 'g' | 'kg' | 'ml' | 'L' | 'Stk';
 
-export type Category = 'wohnen' | 'lebensmittel' | 'mobilitaet' | 'versicherungen' | 'freizeit' | 'gesundheit' | 'kinder' | 'sonstiges' | 'energie';
+export type Category = 'wohnen' | 'lebensmittel' | 'mobilitaet' | 'versicherungen' | 'freizeit' | 'gesundheit' | 'kinder' | 'sonstiges';
 
-export type EnergySubCategory = 'strom' | 'gas' | 'netzgebuehren';
+export type ConsumptionUnit = 'kWh' | 'm³' | 'L' | 'kg';
+
+export type ExpenseType = 
+  | 'strom' | 'gas' | 'wasser' | 'heizoel' | 'pellets' | 'fernwaerme' | 'holz'  // Wohnen
+  | 'benzin' | 'diesel'  // Mobilität
+  | 'sonstige';  // Fallback
+
+export interface ExpenseTypeInfo {
+  id: ExpenseType;
+  name: string;
+  unit: ConsumptionUnit;
+  category: 'wohnen' | 'mobilitaet';
+}
+
+export const EXPENSE_TYPES: ExpenseTypeInfo[] = [
+  { id: 'strom', name: 'Strom', unit: 'kWh', category: 'wohnen' },
+  { id: 'gas', name: 'Gas', unit: 'kWh', category: 'wohnen' },
+  { id: 'wasser', name: 'Wasser', unit: 'm³', category: 'wohnen' },
+  { id: 'heizoel', name: 'Heizöl', unit: 'L', category: 'wohnen' },
+  { id: 'pellets', name: 'Pellets', unit: 'kg', category: 'wohnen' },
+  { id: 'fernwaerme', name: 'Fernwärme', unit: 'kWh', category: 'wohnen' },
+  { id: 'holz', name: 'Brennholz', unit: 'm³', category: 'wohnen' },
+  { id: 'benzin', name: 'Benzin', unit: 'L', category: 'mobilitaet' },
+  { id: 'diesel', name: 'Diesel', unit: 'L', category: 'mobilitaet' },
+];
 
 export interface CategoryInfo {
   id: Category;
@@ -67,7 +99,6 @@ export interface UserSettings {
 
 export const CATEGORIES: CategoryInfo[] = [
   { id: 'wohnen', name: 'Wohnen', iconName: 'home', color: '#FF6B6B' },
-  { id: 'energie', name: 'Energie', iconName: 'flash', color: '#FFC107' },
   { id: 'lebensmittel', name: 'Lebensmittel', iconName: 'nutrition', color: '#4CAF50' },
   { id: 'mobilitaet', name: 'Mobilität', iconName: 'car', color: '#2196F3' },
   { id: 'versicherungen', name: 'Versicherungen', iconName: 'shield-checkmark', color: '#9C27B0' },
@@ -79,8 +110,7 @@ export const CATEGORIES: CategoryInfo[] = [
 
 // Default-Gewichtungen basierend auf AT/DE-Durchschnittshaushalten
 export const CATEGORY_DEFAULT_WEIGHTS: Record<Category, number> = {
-  wohnen: 8,          // Durchschnitt für einzelne Wohnen-Ausgabe (z.B. Wasser)
-  energie: 8,         // Durchschnitt für Energie-Ausgabe (wird durch Sub-Type verfeinert)
+  wohnen: 8,          // Durchschnitt für einzelne Wohnen-Ausgabe (inkl. Energie)
   lebensmittel: 5,    // Durchschnitt für einzelne Lebensmittel-Ausgabe (z.B. Milch, Brot)
   mobilitaet: 6,      // Durchschnitt für einzelne Mobilitäts-Ausgabe (z.B. Treibstoff)
   versicherungen: 2,  // Durchschnitt für einzelne Versicherung
@@ -90,12 +120,19 @@ export const CATEGORY_DEFAULT_WEIGHTS: Record<Category, number> = {
   sonstiges: 2,       // Durchschnitt für einzelne Sonstige-Ausgabe
 };
 
-// Energie-Sub-Kategorien mit Details
-export const ENERGY_SUBCATEGORIES = [
-  { id: 'strom' as EnergySubCategory, name: 'Strom', defaultWeight: 9 },
-  { id: 'gas' as EnergySubCategory, name: 'Gas', defaultWeight: 7 },
-  { id: 'netzgebuehren' as EnergySubCategory, name: 'Netzgebühren', defaultWeight: 4 },
-];
+// Gewichtungen für Ausgabentypen mit Verbrauchserfassung
+export const EXPENSE_TYPE_WEIGHTS: Record<ExpenseType, number> = {
+  strom: 9,
+  gas: 7,
+  wasser: 2,
+  heizoel: 6,
+  pellets: 5,
+  fernwaerme: 6,
+  holz: 4,
+  benzin: 8,
+  diesel: 8,
+  sonstige: 5,
+};
 
 // Smart-Vorschläge basierend auf Produktnamen (case-insensitive)
 export const PRODUCT_WEIGHT_SUGGESTIONS: Record<string, number> = {
@@ -157,15 +194,11 @@ export const PRODUCT_WEIGHT_SUGGESTIONS: Record<string, number> = {
 };
 
 export const DEFAULT_PRODUCTS_AT: Omit<Product, 'id' | 'currentPrice' | 'history' | 'createdAt' | 'updatedAt'>[] = [
-  // Wohnen
+  // Wohnen (inkl. Energie)
   { name: 'Miete/Kreditrate', category: 'wohnen', unit: 'Monat', frequency: 'monthly', startPrice: 800, weight: 30 },
-  { name: 'Heizung', category: 'wohnen', unit: 'Monat', frequency: 'monthly', startPrice: 80, weight: 5 },
-  { name: 'Wasser', category: 'wohnen', unit: 'Monat', frequency: 'monthly', startPrice: 30, weight: 2 },
-  
-  // Energie
-  { name: 'Strom', category: 'energie', subCategory: 'strom', unit: 'Monat', frequency: 'monthly', startPrice: 80, weight: 9 },
-  { name: 'Gas', category: 'energie', subCategory: 'gas', unit: 'Monat', frequency: 'monthly', startPrice: 60, weight: 7 },
-  { name: 'Netzgebühren', category: 'energie', subCategory: 'netzgebuehren', unit: 'Monat', frequency: 'monthly', startPrice: 35, weight: 4 },
+  { name: 'Strom', category: 'wohnen', expenseType: 'strom', unit: 'Monat', frequency: 'monthly', startPrice: 80, weight: 9 },
+  { name: 'Gas', category: 'wohnen', expenseType: 'gas', unit: 'Monat', frequency: 'monthly', startPrice: 60, weight: 7 },
+  { name: 'Wasser', category: 'wohnen', expenseType: 'wasser', unit: 'Monat', frequency: 'monthly', startPrice: 30, weight: 2 },
   
   // Lebensmittel (converted to monthly: weekly * 4.33)
   { name: 'Wocheneinkauf', category: 'lebensmittel', unit: 'Monat', frequency: 'monthly', startPrice: 346, weight: 15 },
@@ -173,7 +206,7 @@ export const DEFAULT_PRODUCTS_AT: Omit<Product, 'id' | 'currentPrice' | 'history
   { name: 'Fleisch & Wurst', category: 'lebensmittel', unit: 'Monat', frequency: 'monthly', startPrice: 108, weight: 3 },
   
   // Mobilität
-  { name: 'Treibstoff', category: 'mobilitaet', unit: 'Monat', frequency: 'monthly', startPrice: 120, weight: 8 },
+  { name: 'Benzin', category: 'mobilitaet', expenseType: 'benzin', unit: 'Monat', frequency: 'monthly', startPrice: 120, weight: 8 },
   { name: 'Öffi-Ticket', category: 'mobilitaet', unit: 'Monat', frequency: 'monthly', startPrice: 50, weight: 3 },
   { name: 'KFZ-Versicherung', category: 'mobilitaet', unit: 'Monat', frequency: 'monthly', startPrice: 80, weight: 4 },
   
@@ -199,15 +232,11 @@ export const DEFAULT_PRODUCTS_AT: Omit<Product, 'id' | 'currentPrice' | 'history
 ];
 
 export const DEFAULT_PRODUCTS_DE: Omit<Product, 'id' | 'currentPrice' | 'history' | 'createdAt' | 'updatedAt'>[] = [
-  // Wohnen
+  // Wohnen (inkl. Energie)
   { name: 'Miete/Kreditrate', category: 'wohnen', unit: 'Monat', frequency: 'monthly', startPrice: 750, weight: 30 },
-  { name: 'Heizung', category: 'wohnen', unit: 'Monat', frequency: 'monthly', startPrice: 75, weight: 5 },
-  { name: 'Wasser', category: 'wohnen', unit: 'Monat', frequency: 'monthly', startPrice: 25, weight: 2 },
-  
-  // Energie
-  { name: 'Strom', category: 'energie', subCategory: 'strom', unit: 'Monat', frequency: 'monthly', startPrice: 75, weight: 9 },
-  { name: 'Gas', category: 'energie', subCategory: 'gas', unit: 'Monat', frequency: 'monthly', startPrice: 55, weight: 7 },
-  { name: 'Netzgebühren', category: 'energie', subCategory: 'netzgebuehren', unit: 'Monat', frequency: 'monthly', startPrice: 30, weight: 4 },
+  { name: 'Strom', category: 'wohnen', expenseType: 'strom', unit: 'Monat', frequency: 'monthly', startPrice: 75, weight: 9 },
+  { name: 'Gas', category: 'wohnen', expenseType: 'gas', unit: 'Monat', frequency: 'monthly', startPrice: 55, weight: 7 },
+  { name: 'Wasser', category: 'wohnen', expenseType: 'wasser', unit: 'Monat', frequency: 'monthly', startPrice: 25, weight: 2 },
   
   // Lebensmittel (converted to monthly: weekly * 4.33)
   { name: 'Wocheneinkauf', category: 'lebensmittel', unit: 'Monat', frequency: 'monthly', startPrice: 325, weight: 15 },
@@ -215,7 +244,7 @@ export const DEFAULT_PRODUCTS_DE: Omit<Product, 'id' | 'currentPrice' | 'history
   { name: 'Fleisch & Wurst', category: 'lebensmittel', unit: 'Monat', frequency: 'monthly', startPrice: 95, weight: 3 },
   
   // Mobilität
-  { name: 'Treibstoff', category: 'mobilitaet', unit: 'Monat', frequency: 'monthly', startPrice: 110, weight: 8 },
+  { name: 'Benzin', category: 'mobilitaet', expenseType: 'benzin', unit: 'Monat', frequency: 'monthly', startPrice: 110, weight: 8 },
   { name: 'Öffi-Ticket', category: 'mobilitaet', unit: 'Monat', frequency: 'monthly', startPrice: 49, weight: 3 },
   { name: 'KFZ-Versicherung', category: 'mobilitaet', unit: 'Monat', frequency: 'monthly', startPrice: 75, weight: 4 },
   

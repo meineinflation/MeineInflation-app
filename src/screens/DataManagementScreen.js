@@ -49,13 +49,13 @@ export default function DataManagementScreen({ navigation }) {
       }
 
       // CSV Header (with quantity and frequency fields)
-      const header = 'Name,Kategorie,Unterkategorie,Startpreis (€),Aktueller Preis (€),Gewichtung (%),Frequenz,Menge,Einheit,Preis/Einheit (€),Erstellt am\n';
+      const header = 'Name,Kategorie,Ausgabentyp,Startpreis (€),Aktueller Preis (€),Gewichtung (%),Frequenz,Menge,Einheit,Preis/Einheit (€),Erstellt am\n';
       
       // CSV Rows
       const rows = products.map(product => {
         const name = `"${product.name.replace(/"/g, '""')}"`;
         const category = product.category;
-        const subCategory = product.subCategory || '';
+        const expenseType = product.expenseType || '';
         const startPrice = product.startPrice.toFixed(2);
         const currentPrice = product.currentPrice.toFixed(2);
         const weight = product.weight.toFixed(1);
@@ -65,7 +65,7 @@ export default function DataManagementScreen({ navigation }) {
         const pricePerUnit = product.pricePerUnit ? product.pricePerUnit.toFixed(2) : '';
         const createdAt = new Date(product.createdAt).toLocaleDateString('de-DE');
         
-        return `${name},${category},${subCategory},${startPrice},${currentPrice},${weight},${frequency},${quantityValue},${quantityUnit},${pricePerUnit},${createdAt}`;
+        return `${name},${category},${expenseType},${startPrice},${currentPrice},${weight},${frequency},${quantityValue},${quantityUnit},${pricePerUnit},${createdAt}`;
       }).join('\n');
 
       const csvContent = header + rows;
@@ -177,7 +177,7 @@ export default function DataManagementScreen({ navigation }) {
 
         const name = fields[0].trim();
         const category = fields[1].trim();
-        const subCategory = fields[2].trim();
+        const expenseType = fields[2].trim();
         const startPrice = parseFloat(fields[3]);
         const currentPrice = parseFloat(fields[4]);
         const weight = parseFloat(fields[5]);
@@ -238,7 +238,7 @@ export default function DataManagementScreen({ navigation }) {
         validProducts.push({
           name,
           category,
-          subCategory,
+          expenseType: expenseType || undefined,
           startPrice,
           currentPrice,
           weight,
@@ -323,7 +323,7 @@ export default function DataManagementScreen({ navigation }) {
             await updateProduct({
               ...existing,
               category: product.category,
-              subCategory: product.subCategory,
+              expenseType: product.expenseType,
               startPrice: product.startPrice,
               currentPrice: product.currentPrice,
               weight: product.weight,

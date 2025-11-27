@@ -1,12 +1,8 @@
-import { Category, EnergySubCategory, CATEGORY_DEFAULT_WEIGHTS, PRODUCT_WEIGHT_SUGGESTIONS, ENERGY_SUBCATEGORIES } from '../types';
+import { Category, ExpenseType, CATEGORY_DEFAULT_WEIGHTS, PRODUCT_WEIGHT_SUGGESTIONS, EXPENSE_TYPE_WEIGHTS } from '../types';
 
-export function suggestWeight(productName: string, category: Category, subCategory?: EnergySubCategory): number {
-  // Wenn Energie-Kategorie mit Sub-Kategorie, verwende den spezifischen Default-Wert
-  if (category === 'energie' && subCategory) {
-    const energyType = ENERGY_SUBCATEGORIES.find(e => e.id === subCategory);
-    if (energyType) {
-      return energyType.defaultWeight;
-    }
+export function suggestWeight(productName: string, category: Category, expenseType?: ExpenseType): number {
+  if (expenseType && EXPENSE_TYPE_WEIGHTS[expenseType]) {
+    return EXPENSE_TYPE_WEIGHTS[expenseType];
   }
   
   if (!productName || productName.trim() === '') {

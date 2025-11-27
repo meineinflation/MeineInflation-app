@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { Product, UserSettings } from '../types';
+import { Product, UserSettings, ExpenseType } from '../types';
 
 const DB_NAME = 'meineinflation.db';
 
@@ -24,7 +24,7 @@ export const initDatabase = async (): Promise<void> => {
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
         category TEXT NOT NULL,
-        subCategory TEXT,
+        expenseType TEXT,
         unit TEXT NOT NULL,
         frequency TEXT DEFAULT 'monthly',
         frequencyVerified INTEGER DEFAULT 0,
@@ -40,7 +40,10 @@ export const initDatabase = async (): Promise<void> => {
         btcRateAtCurrent REAL,
         quantityValue REAL,
         quantityUnit TEXT,
-        pricePerUnit REAL
+        pricePerUnit REAL,
+        consumptionValue REAL,
+        consumptionUnit TEXT,
+        pricePerConsumption REAL
       );
       
       CREATE TABLE IF NOT EXISTS settings (
@@ -66,7 +69,6 @@ export const initDatabase = async (): Promise<void> => {
     // Execute migrations
     await addColumnIfMissing('barcode', 'barcode TEXT');
     await addColumnIfMissing('updateCount', 'updateCount INTEGER DEFAULT 0');
-    await addColumnIfMissing('subCategory', 'subCategory TEXT');
     await addColumnIfMissing('btcRateAtStart', 'btcRateAtStart REAL');
     await addColumnIfMissing('btcRateAtCurrent', 'btcRateAtCurrent REAL');
     await addColumnIfMissing('quantityValue', 'quantityValue REAL');
@@ -74,6 +76,46 @@ export const initDatabase = async (): Promise<void> => {
     await addColumnIfMissing('pricePerUnit', 'pricePerUnit REAL');
     await addColumnIfMissing('frequency', 'frequency TEXT DEFAULT \'monthly\'');
     await addColumnIfMissing('frequencyVerified', 'frequencyVerified INTEGER DEFAULT 0');
+    await addColumnIfMissing('expenseType', 'expenseType TEXT');
+    await addColumnIfMissing('consumptionValue', 'consumptionValue REAL');
+    await addColumnIfMissing('consumptionUnit', 'consumptionUnit TEXT');
+    await addColumnIfMissing('pricePerConsumption', 'pricePerConsumption REAL');
+    
+    // MIGRATION: Move 'energie' category to 'wohnen' and convert subCategory to expenseType
+    const energieProducts = await db.getAllAsync(`SELECT * FROM products WHERE category = 'energie'`);
+    if (energieProducts && energieProducts.length > 0) {
+      console.log(`Migrating ${energieProducts.length} energie products to wohnen...`);
+      
+      // Map old subCategory to new expenseType
+      const subCategoryToExpenseType: Record<string, string> = {
+        'strom': 'strom',
+        'gas': 'gas',
+        'netzgebuehren': 'strom', // Netzgebühren are part of electricity
+      };
+      
+      for (const product of energieProducts as any[]) {
+        const expenseType = subCategoryToExpenseType[product.subCategory] || 'strom';
+        await db.runAsync(
+          `UPDATE products SET category = 'wohnen', expenseType = ? WHERE id = ?`,
+          [expenseType, product.id]
+        );
+      }
+      console.log('Migration completed: energie -> wohnen');
+    }
+    
+    // Also migrate any products with old subCategory field to new expenseType
+    if (existingColumns.has('subCategory')) {
+      const productsWithSubCategory = await db.getAllAsync(
+        `SELECT * FROM products WHERE subCategory IS NOT NULL AND expenseType IS NULL`
+      );
+      for (const product of productsWithSubCategory as any[]) {
+        const expenseType = product.subCategory === 'netzgebuehren' ? 'strom' : product.subCategory;
+        await db.runAsync(
+          `UPDATE products SET expenseType = ? WHERE id = ?`,
+          [expenseType, product.id]
+        );
+      }
+    }
     
     console.log('Database initialized successfully');
   } catch (error) {
@@ -94,12 +136,15 @@ export const getProducts = async (): Promise<Product[]> => {
       frequency: row.frequency || 'monthly',  // Default to monthly for legacy data
       frequencyVerified: row.frequencyVerified || 0,  // Flag for migration verification
       updateCount: row.updateCount || 0,
-      subCategory: row.subCategory || undefined,
+      expenseType: row.expenseType || undefined,
       btcRateAtStart: row.btcRateAtStart || undefined,
       btcRateAtCurrent: row.btcRateAtCurrent || undefined,
       quantityValue: row.quantityValue || undefined,
       quantityUnit: row.quantityUnit || undefined,
       pricePerUnit: row.pricePerUnit || undefined,
+      consumptionValue: row.consumptionValue || undefined,
+      consumptionUnit: row.consumptionUnit || undefined,
+      pricePerConsumption: row.pricePerConsumption || undefined,
     }));
   } catch (error) {
     console.error('Error getting products:', error);
@@ -113,13 +158,13 @@ export const addProduct = async (product: Product): Promise<void> => {
   
   try {
     await db!.runAsync(
-      `INSERT INTO products (id, name, category, subCategory, unit, frequency, frequencyVerified, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode, updateCount, btcRateAtStart, btcRateAtCurrent, quantityValue, quantityUnit, pricePerUnit)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO products (id, name, category, expenseType, unit, frequency, frequencyVerified, startPrice, currentPrice, weight, history, createdAt, updatedAt, barcode, updateCount, btcRateAtStart, btcRateAtCurrent, quantityValue, quantityUnit, pricePerUnit, consumptionValue, consumptionUnit, pricePerConsumption)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         product.id,
         product.name,
         product.category,
-        product.subCategory || null,
+        product.expenseType || null,
         product.unit,
         product.frequency,
         1,  // New products are always verified (user just selected frequency)
@@ -136,6 +181,9 @@ export const addProduct = async (product: Product): Promise<void> => {
         product.quantityValue || null,
         product.quantityUnit || null,
         product.pricePerUnit || null,
+        product.consumptionValue || null,
+        product.consumptionUnit || null,
+        product.pricePerConsumption || null,
       ]
     );
   } catch (error) {
@@ -151,12 +199,12 @@ export const updateProduct = async (product: Product): Promise<void> => {
   try {
     await db!.runAsync(
       `UPDATE products 
-       SET name = ?, category = ?, subCategory = ?, unit = ?, frequency = ?, frequencyVerified = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?, updateCount = ?, btcRateAtCurrent = ?, quantityValue = ?, quantityUnit = ?, pricePerUnit = ?
+       SET name = ?, category = ?, expenseType = ?, unit = ?, frequency = ?, frequencyVerified = ?, currentPrice = ?, weight = ?, history = ?, updatedAt = ?, barcode = ?, updateCount = ?, btcRateAtCurrent = ?, quantityValue = ?, quantityUnit = ?, pricePerUnit = ?, consumptionValue = ?, consumptionUnit = ?, pricePerConsumption = ?
        WHERE id = ?`,
       [
         product.name,
         product.category,
-        product.subCategory || null,
+        product.expenseType || null,
         product.unit,
         product.frequency,
         1,  // ALWAYS mark as verified on update (user has confirmed the price)
@@ -170,6 +218,9 @@ export const updateProduct = async (product: Product): Promise<void> => {
         product.quantityValue || null,
         product.quantityUnit || null,
         product.pricePerUnit || null,
+        product.consumptionValue || null,
+        product.consumptionUnit || null,
+        product.pricePerConsumption || null,
         product.id,
       ]
     );

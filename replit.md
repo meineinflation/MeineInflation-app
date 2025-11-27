@@ -1,7 +1,7 @@
 # MeineInflation - React Native Expo App
 
 ## Overview
-MeineInflation is a React Native Expo app designed to help users track their personal inflation rates across 8 spending categories. It allows comparison against official inflation rates in Austria (AT) or Germany (DE), providing insights into personal cost of living changes. The app features country selection, an optional onboarding process with example expenses, and plans for premium features like barcode scanning and advanced statistics. The project aims to be a comprehensive and user-friendly tool for personal financial awareness, with a business vision to offer both a free tier with essential tracking and a premium subscription (3,99 EUR/month or 34,99 EUR/year) for advanced functionalities.
+MeineInflation is a React Native Expo app designed to help users track their personal inflation rates across 8 spending categories. It allows comparison against official inflation rates in Austria (AT) or Germany (DE), providing insights into personal cost of living changes. The app features country selection, an optional onboarding process with example expenses, and plans for premium features like barcode scanning and advanced statistics. The project aims to be a comprehensive and user-friendly tool for personal financial awareness, with a business vision to offer both a free tier with essential tracking and a premium subscription (2,99 EUR/month or 29,99 EUR/year) for advanced functionalities.
 
 ## User Preferences
 - **Konsistentes Design**: Harmonisierte Schriftgrößen und -gewichte über alle Screens (inspiriert vom Dashboard "Meine Inflation"-Stil: 26px, fontWeight '600')

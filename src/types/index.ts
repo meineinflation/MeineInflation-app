@@ -89,6 +89,7 @@ export interface InflationData {
 export interface UserSettings {
   isPremium: boolean;
   hasCompletedOnboarding: boolean;
+  hasSeenLaunchPromo?: boolean;  // Launch promotion popup shown
   selectedCategories: Category[];
   categoryOrder?: string[];  // Custom category sort order (array of category IDs)
   language: 'de';

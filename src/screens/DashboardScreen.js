@@ -1,10 +1,10 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, RefreshControl, Share, Dimensions, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme, RefreshControl, Share, Dimensions, Alert, Modal, Switch } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
-import { getProducts } from '../services/database';
+import { getProducts, getSettings, updateSettings } from '../services/database';
 import { getInflationData, getInflationColor } from '../services/inflation';
 import { onProductsRefresh } from '../services/eventBus';
 import { CATEGORIES } from '../types';
@@ -21,6 +21,8 @@ export default function DashboardScreen({ navigation }) {
   const [bitcoinMode, setBitcoinMode] = useState(false);
   const [categoryData, setCategoryData] = useState([]);
   const [settings, setSettings] = useState(null);
+  const [showLaunchPromo, setShowLaunchPromo] = useState(false);
+  const [promoIsPremium, setPromoIsPremium] = useState(true);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const shareCardRef = useRef();
@@ -37,10 +39,16 @@ export default function DashboardScreen({ navigation }) {
 
   const loadData = async () => {
     try {
-      const userSettings = await require('../services/database').getSettings();
+      const userSettings = await getSettings();
       setSettings(userSettings);
       setCountry(userSettings.country);
       setBitcoinMode(userSettings.bitcoinStandard || false);
+      setPromoIsPremium(userSettings.isPremium || false);
+      
+      // Show launch promo if not seen yet
+      if (!userSettings.hasSeenLaunchPromo) {
+        setShowLaunchPromo(true);
+      }
       
       const prods = await getProducts();
       setProducts(prods);
@@ -73,6 +81,25 @@ export default function DashboardScreen({ navigation }) {
       }
     } catch (error) {
       console.error('Error loading dashboard data:', error);
+    }
+  };
+  
+  const handleCloseLaunchPromo = async () => {
+    try {
+      // Save premium setting and mark promo as seen
+      await updateSettings({ 
+        isPremium: promoIsPremium,
+        hasSeenLaunchPromo: true 
+      });
+      setSettings(prev => ({ 
+        ...prev, 
+        isPremium: promoIsPremium,
+        hasSeenLaunchPromo: true 
+      }));
+      setShowLaunchPromo(false);
+    } catch (error) {
+      console.error('Error saving launch promo settings:', error);
+      setShowLaunchPromo(false);
     }
   };
 
@@ -254,6 +281,59 @@ export default function DashboardScreen({ navigation }) {
         </View>
       </View>
     )}
+    
+    {/* Launch Promo Modal */}
+    <Modal
+      visible={showLaunchPromo}
+      animationType="fade"
+      transparent={true}
+      onRequestClose={handleCloseLaunchPromo}
+    >
+      <View style={styles.promoOverlay}>
+        <View style={[styles.promoContainer, isDark && styles.promoContainerDark]}>
+          <View style={styles.promoIconContainer}>
+            <Ionicons name="gift" size={48} color="#FF6B6B" />
+          </View>
+          
+          <Text style={[styles.promoTitle, isDark && styles.textDark]}>
+            Willkommen bei MeineInflation!
+          </Text>
+          
+          <Text style={[styles.promoSubtitle, isDark && styles.promoSubtitleDark]}>
+            Launch-Aktion bis 31.12.2024
+          </Text>
+          
+          <Text style={[styles.promoText, isDark && styles.promoTextDark]}>
+            Alle Premium-Features sind bis Ende Dezember kostenlos freigeschaltet. 
+            Teste unbegrenzte Artikel, erweiterte Statistiken, CSV-Export und mehr!
+          </Text>
+          
+          <View style={[styles.promoToggleRow, isDark && styles.promoToggleRowDark]}>
+            <View style={styles.promoToggleInfo}>
+              <Text style={[styles.promoToggleLabel, isDark && styles.textDark]}>
+                Premium aktivieren
+              </Text>
+              <Text style={[styles.promoToggleHint, isDark && styles.promoTextDark]}>
+                Jetzt kostenlos nutzen
+              </Text>
+            </View>
+            <Switch
+              value={promoIsPremium}
+              onValueChange={setPromoIsPremium}
+              trackColor={{ false: '#767577', true: '#FF6B6B' }}
+              thumbColor={promoIsPremium ? '#fff' : '#f4f3f4'}
+            />
+          </View>
+          
+          <TouchableOpacity
+            style={styles.promoButton}
+            onPress={handleCloseLaunchPromo}
+          >
+            <Text style={styles.promoButtonText}>Los geht's!</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
     </>
   );
 }
@@ -571,5 +651,98 @@ const styles = StyleSheet.create({
   },
   textDarkMuted: {
     color: '#999',
+  },
+  promoOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  promoContainer: {
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 30,
+    width: '100%',
+    maxWidth: 360,
+    alignItems: 'center',
+  },
+  promoContainerDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  promoIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#FFF0F0',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  promoTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#333',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  promoSubtitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FF6B6B',
+    textAlign: 'center',
+    marginBottom: 16,
+  },
+  promoSubtitleDark: {
+    color: '#FF6B6B',
+  },
+  promoText: {
+    fontSize: 15,
+    color: '#666',
+    textAlign: 'center',
+    lineHeight: 22,
+    marginBottom: 24,
+  },
+  promoTextDark: {
+    color: '#999',
+  },
+  promoToggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+    backgroundColor: '#f5f5f5',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 24,
+  },
+  promoToggleRowDark: {
+    backgroundColor: '#2a2a2a',
+  },
+  promoToggleInfo: {
+    flex: 1,
+  },
+  promoToggleLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+  },
+  promoToggleHint: {
+    fontSize: 13,
+    color: '#888',
+    marginTop: 2,
+  },
+  promoButton: {
+    backgroundColor: '#FF6B6B',
+    paddingVertical: 16,
+    paddingHorizontal: 40,
+    borderRadius: 12,
+    width: '100%',
+  },
+  promoButtonText: {
+    color: '#fff',
+    fontSize: 17,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
 });

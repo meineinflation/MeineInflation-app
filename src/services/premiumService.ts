@@ -12,7 +12,7 @@ const REVENUECAT_IOS_KEY = extra.REVENUECAT_IOS_KEY || '';
 const REVENUECAT_ANDROID_KEY = extra.REVENUECAT_ANDROID_KEY || '';
 
 const PREMIUM_ENTITLEMENT_ID = 'MeineInflation Pro';
-const FREE_PREMIUM_END_DATE = new Date('2026-01-01T00:00:00');
+const FREE_PREMIUM_END_DATE = new Date('2025-01-01T00:00:00'); // TEST: Abgelaufen
 
 let isInitialized = false;
 

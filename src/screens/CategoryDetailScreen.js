@@ -913,8 +913,13 @@ export default function CategoryDetailScreen({ route, navigation }) {
                       ]}
                       onPress={() => {
                         const newExpenseType = newProduct.expenseType === expType.id ? undefined : expType.id;
+                        const currentExpenseTypeName = newProduct.expenseType 
+                          ? EXPENSE_TYPES.find(t => t.id === newProduct.expenseType)?.name 
+                          : undefined;
+                        const shouldAutoFillName = !newProduct.name.trim() || newProduct.name === currentExpenseTypeName;
                         setNewProduct({ 
                           ...newProduct, 
+                          name: shouldAutoFillName ? (newExpenseType ? expType.name : '') : newProduct.name,
                           expenseType: newExpenseType, 
                           weight: newExpenseType ? EXPENSE_TYPE_WEIGHTS[newExpenseType].toString() : newProduct.weight,
                           consumptionUnit: newExpenseType ? expType.unit : newProduct.consumptionUnit

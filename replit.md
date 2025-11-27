@@ -10,7 +10,7 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Keine Emojis**: In professionellen Texten keine Emojis verwenden
 - **Keine Preise**: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.5)
+## Recent Changes (v1.0.7)
 - **Statistiken für Free-User erweitert**:
   - Persönliche Inflationsrate prominent oben angezeigt
   - Preisentwicklung mit Top 3 Steigerungen/Senkungen (Premium: Top 5)
@@ -21,6 +21,8 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Aufgeräumte Kategorieansicht**: Chevron statt Edit/Delete-Icons, alle Aktionen im Detail-Modal
 - **Navigation-Stack Reset**: Dashboard wird beim Tab-Wechsel automatisch zurückgesetzt
 - **Clean Überschriften**: Icons aus Statistik-Überschriften entfernt
+- **5-Jahres-Budgetprognose**: Neues Infofeld-Design mit Kaufkraft-Hinweis
+- **Deutsches Zahlenformat**: Komma statt Punkt als Dezimaltrennzeichen (z.B. 14.758,68)
 
 ## Bekannte Issues / Geplant
 - (keine aktuellen Issues)

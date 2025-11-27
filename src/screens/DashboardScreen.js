@@ -311,10 +311,10 @@ export default function DashboardScreen({ navigation }) {
           <View style={[styles.promoToggleRow, isDark && styles.promoToggleRowDark]}>
             <View style={styles.promoToggleInfo}>
               <Text style={[styles.promoToggleLabel, isDark && styles.textDark]}>
-                Premium aktivieren
+                {promoIsPremium ? 'Premium aktiviert' : 'Premium deaktiviert'}
               </Text>
               <Text style={[styles.promoToggleHint, isDark && styles.promoTextDark]}>
-                Jetzt kostenlos nutzen
+                {promoIsPremium ? 'Alle Features freigeschaltet' : 'Tippe zum Aktivieren'}
               </Text>
             </View>
             <Switch

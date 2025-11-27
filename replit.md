@@ -1,7 +1,7 @@
 # MeineInflation - React Native Expo App
 
 ## Overview
-MeineInflation is a React Native Expo app designed to help users track their personal inflation rates across 7 spending categories. It allows comparison against official inflation rates in Austria (AT) or Germany (DE), providing insights into personal cost of living changes. The app features country selection, an optional onboarding process with example expenses, and plans for premium features like barcode scanning and advanced statistics. The project aims to be a comprehensive and user-friendly tool for personal financial awareness, with a business vision to offer both a free tier with essential tracking and a premium subscription (3,99 EUR/month or 34,99 EUR/year) for advanced functionalities.
+MeineInflation is a React Native Expo app designed to help users track their personal inflation rates across 8 spending categories. It allows comparison against official inflation rates in Austria (AT) or Germany (DE), providing insights into personal cost of living changes. The app features country selection, an optional onboarding process with example expenses, and plans for premium features like barcode scanning and advanced statistics. The project aims to be a comprehensive and user-friendly tool for personal financial awareness, with a business vision to offer both a free tier with essential tracking and a premium subscription (3,99 EUR/month or 34,99 EUR/year) for advanced functionalities.
 
 ## User Preferences
 - **Konsistentes Design**: Harmonisierte Schriftgrößen und -gewichte über alle Screens (inspiriert vom Dashboard "Meine Inflation"-Stil: 26px, fontWeight '600')
@@ -10,19 +10,13 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Keine Emojis**: In professionellen Texten keine Emojis verwenden
 - **Keine Preise**: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.7)
-- **Statistiken für Free-User erweitert**:
-  - Persönliche Inflationsrate prominent oben angezeigt
-  - Preisentwicklung mit Top 3 Steigerungen/Senkungen (Premium: Top 5)
-  - Inflation pro Kategorie für alle User
-- **Premium-Features klar abgegrenzt**: Top Preistreiber, 5-Jahres-Budgetprognose, Vergleich mit Durchschnitt (AT/DE)
-- **Info-Modal für Gesamt-Gewichtung**: Erklärt was die Zahl bedeutet, mit Beispiel und Hinweis auf Auto-Gewichtung
-- **Produkt-Detail-Modal**: Öffnet bei Tap auf Artikel, zeigt Preishistorie, ermöglicht Bearbeiten/Löschen
-- **Aufgeräumte Kategorieansicht**: Chevron statt Edit/Delete-Icons, alle Aktionen im Detail-Modal
-- **Navigation-Stack Reset**: Dashboard wird beim Tab-Wechsel automatisch zurückgesetzt
-- **Clean Überschriften**: Icons aus Statistik-Überschriften entfernt
-- **5-Jahres-Budgetprognose**: Neues Infofeld-Design mit Kaufkraft-Hinweis
-- **Deutsches Zahlenformat**: Komma statt Punkt als Dezimaltrennzeichen (z.B. 14.758,68)
+## Recent Changes (v1.0.8)
+- **Energie-Kategorie entfernt**: In Wohnen integriert (9 → 8 Kategorien)
+- **Neues Ausgabentyp-System**: Strom, Gas, Wasser, Heizöl, Pellets, Fernwärme, Brennholz (Wohnen) + Benzin, Diesel (Mobilität)
+- **Optionale Verbrauchserfassung**: kWh, m³, L mit automatischer Preis-pro-Einheit-Berechnung
+- **Auto-Fill Name**: Ausgabentyp wird automatisch ins Namensfeld übernommen
+- **CSV Export/Import**: Auf Ausgabentyp umgestellt mit Rückwärtskompatibilität
+- **Aktualisierte Durchschnittsgewichte**: Wohnen inkl. Energie (AT: 38%, DE: 41%)
 
 ## Bekannte Issues / Geplant
 - (keine aktuellen Issues)
@@ -90,6 +84,12 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 - [ ] **RevenueCat Integration** - In-App Subscriptions (Apple/Google Pay)
 - [ ] Erweiterte Statistiken für Premium
 - [ ] CSV Import Funktion
+
+### v1.2.0+ (Zukunft)
+- [ ] **Haushalts-/Familien-Sync** - Gemeinsame Nutzung für Ehepartner/Familie
+  - Cloud-Sync mit Supabase (Echtzeit-Synchronisation zwischen Geräten)
+  - Ein Account, mehrere Geräte
+  - Potentielles Premium-Feature für Haushalte
 
 ### Setup-Notizen für v1.1.0:
 - Firebase: Anmeldung mit Google-Konto, kein separater Account nötig

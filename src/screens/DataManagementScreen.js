@@ -14,6 +14,36 @@ import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
 import { getProducts, addProduct, updateProduct, getSettings } from '../services/database';
 import { emitProductsRefresh } from '../services/eventBus';
+import { EXPENSE_TYPES } from '../types';
+
+// Valid expense type IDs for import validation
+const VALID_EXPENSE_TYPE_IDS = EXPENSE_TYPES.map(t => t.id);
+
+// Map legacy subcategory names to new expenseType IDs
+const LEGACY_SUBCATEGORY_MAP = {
+  'strom': 'strom',
+  'gas': 'gas', 
+  'wasser': 'wasser',
+  'heizoel': 'heizoel',
+  'heizöl': 'heizoel',
+  'pellets': 'pellets',
+  'fernwaerme': 'fernwaerme',
+  'fernwärme': 'fernwaerme',
+  'holz': 'holz',
+  'brennholz': 'holz',
+  'benzin': 'benzin',
+  'diesel': 'diesel',
+  // Also accept display names
+  'Strom': 'strom',
+  'Gas': 'gas',
+  'Wasser': 'wasser',
+  'Heizöl': 'heizoel',
+  'Pellets': 'pellets',
+  'Fernwärme': 'fernwaerme',
+  'Brennholz': 'holz',
+  'Benzin': 'benzin',
+  'Diesel': 'diesel',
+};
 
 export default function DataManagementScreen({ navigation }) {
   const colorScheme = useColorScheme();
@@ -177,10 +207,23 @@ export default function DataManagementScreen({ navigation }) {
 
         const name = fields[0].trim();
         const category = fields[1].trim();
-        const expenseType = fields[2].trim();
+        const rawExpenseType = fields[2].trim();
         const startPrice = parseFloat(fields[3]);
         const currentPrice = parseFloat(fields[4]);
         const weight = parseFloat(fields[5]);
+        
+        // Validate and normalize expenseType
+        let expenseType = undefined;
+        if (rawExpenseType) {
+          // Check if it's a valid ID directly
+          if (VALID_EXPENSE_TYPE_IDS.includes(rawExpenseType)) {
+            expenseType = rawExpenseType;
+          } else if (LEGACY_SUBCATEGORY_MAP[rawExpenseType]) {
+            // Map legacy/display names to valid IDs
+            expenseType = LEGACY_SUBCATEGORY_MAP[rawExpenseType];
+          }
+          // If not valid, expenseType stays undefined (safe fallback)
+        }
         
         // Detect CSV format: Legacy (10 columns) vs New (11 columns with frequency)
         let frequency = 'monthly';

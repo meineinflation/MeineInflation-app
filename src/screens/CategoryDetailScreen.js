@@ -913,10 +913,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
                       ]}
                       onPress={() => {
                         const newExpenseType = newProduct.expenseType === expType.id ? undefined : expType.id;
-                        const currentExpenseTypeName = newProduct.expenseType 
-                          ? EXPENSE_TYPES.find(t => t.id === newProduct.expenseType)?.name 
-                          : undefined;
-                        const shouldAutoFillName = !newProduct.name.trim() || newProduct.name === currentExpenseTypeName;
+                        const allExpenseTypeNames = EXPENSE_TYPES.map(t => t.name);
+                        const isNameAnExpenseType = allExpenseTypeNames.includes(newProduct.name.trim());
+                        const shouldAutoFillName = !newProduct.name.trim() || isNameAnExpenseType;
                         setNewProduct({ 
                           ...newProduct, 
                           name: shouldAutoFillName ? (newExpenseType ? expType.name : '') : newProduct.name,

@@ -269,13 +269,28 @@ export default function SettingsScreen({ navigation }) {
             <Text style={[styles.settingSubtitle, isDark && styles.textDarkMuted]}>
               {isFreePremiumPeriod() 
                 ? `Kostenlos bis 31.12.2024 (${getDaysUntilFreePremiumEnds()} Tage)`
-                : 'Erweiterte Statistiken & mehr'
+                : 'Alle Premium-Features freischalten'
               }
             </Text>
           </View>
           <Switch
             value={settings.isPremium}
+            disabled={!isFreePremiumPeriod() && !settings.isPremium}
             onValueChange={async () => {
+              if (!isFreePremiumPeriod() && !settings.isPremium) {
+                Alert.alert(
+                  'Premium erforderlich',
+                  'Die kostenlose Premium-Phase ist beendet. Möchtest du Premium abonnieren?',
+                  [
+                    { text: 'Abbrechen', style: 'cancel' },
+                    { 
+                      text: 'Abo-Optionen anzeigen',
+                      onPress: () => navigation.navigate('Premium')
+                    }
+                  ]
+                );
+                return;
+              }
               const newValue = !settings.isPremium;
               const newSettings = { ...settings, isPremium: newValue };
               setSettings(newSettings);
@@ -283,7 +298,7 @@ export default function SettingsScreen({ navigation }) {
               Alert.alert(
                 newValue ? 'Premium aktiviert' : 'Premium deaktiviert',
                 newValue 
-                  ? 'Du hast jetzt Zugriff auf erweiterte Statistiken!\n\nGehe zum Dashboard und tippe auf "Erweiterte Statistiken".'
+                  ? 'Du hast jetzt Zugriff auf alle Premium-Funktionen!'
                   : 'Premium-Features wurden deaktiviert.'
               );
             }}

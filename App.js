@@ -23,6 +23,7 @@ import DataManagementScreen from './src/screens/DataManagementScreen';
 import DataSourcesScreen from './src/screens/DataSourcesScreen';
 import AboutScreen from './src/screens/AboutScreen';
 import HelpScreen from './src/screens/HelpScreen';
+import PremiumScreen from './src/screens/PremiumScreen';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -279,6 +280,14 @@ function AppContent() {
           component={HelpScreen}
           options={{ 
             title: 'Hilfe',
+            headerShown: true,
+          }}
+        />
+        <Stack.Screen 
+          name="Premium" 
+          component={PremiumScreen}
+          options={{ 
+            title: 'Premium',
             headerShown: true,
           }}
         />

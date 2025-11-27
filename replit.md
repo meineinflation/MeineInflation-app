@@ -19,9 +19,11 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Info-Modal für Gesamt-Gewichtung**: Erklärt was die Zahl bedeutet, mit Beispiel und Hinweis auf Auto-Gewichtung
 - **Produkt-Detail-Modal**: Öffnet bei Tap auf Artikel, zeigt Preishistorie, ermöglicht Bearbeiten/Löschen
 - **Aufgeräumte Kategorieansicht**: Chevron statt Edit/Delete-Icons, alle Aktionen im Detail-Modal
+- **Navigation-Stack Reset**: Dashboard wird beim Tab-Wechsel automatisch zurückgesetzt
+- **Clean Überschriften**: Icons aus Statistik-Überschriften entfernt
 
 ## Bekannte Issues / Geplant
-- Navigation-Stack Reset: Beim Tab-Wechsel sollte Dashboard zurückgesetzt werden (aktuell bleibt man in der Kategorie-Detailansicht)
+- (keine aktuellen Issues)
 
 ## System Architecture
 

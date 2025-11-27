@@ -304,6 +304,11 @@ function AppContent() {
               <Ionicons name="stats-chart" size={size} color={color} />
             ),
           }}
+          listeners={({ navigation }) => ({
+            tabPress: (e) => {
+              navigation.navigate('Dashboard', { screen: 'DashboardMain' });
+            },
+          })}
         />
         <Tab.Screen 
           name="Ausgaben" 

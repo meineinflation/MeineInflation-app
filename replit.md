@@ -52,8 +52,15 @@ The application is built with React Native and Expo SDK. State management and da
 - Bundle ID: com.meineinflation.app
 - Entitlement: "MeineInflation Pro"
 - Product IDs in App Store Connect: 2.99 (monthly), 29.99 (annual)
-- iOS API Key als Secret: REVENUECAT_IOS_KEY
-- Android API Key (noch nicht konfiguriert): REVENUECAT_ANDROID_KEY
+- iOS API Key: REVENUECAT_IOS_KEY
+- Android API Key: REVENUECAT_ANDROID_KEY (noch nicht konfiguriert)
+
+**WICHTIG - Secrets für EAS Builds:**
+- Replit Secrets und EAS Secrets sind GETRENNTE Systeme!
+- API Keys müssen SOWOHL in Replit ALS AUCH in EAS konfiguriert werden
+- EAS Secrets hinzufügen: `npx eas env:create --name KEY_NAME --value "$KEY_NAME" --visibility secret --environment production --non-interactive`
+- EAS Secrets prüfen: `npx eas env:list`
+- Ohne EAS Secret wird der Key NICHT in den Build eingebettet!
 
 ### Feature Specifications
 The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure & Education, Health, Children, and Other. Users can select Austria or Germany for official inflation data from Statistik Austria or Destatis GENESIS API. Sharing functionality for inflation data is integrated. Payment frequency options (monthly, quarterly, yearly) are converted to a monthly basis. Differential price updates are supported for energy expenses. Users can customize category display and order via settings.

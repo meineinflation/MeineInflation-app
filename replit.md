@@ -41,10 +41,19 @@ The application is built with React Native and Expo SDK. State management and da
 **Deployment & Updates:**
 - OTA (Over-The-Air) Updates configured for rapid deployment (12-15 minutes without App Store review)
 - Auto-increment build numbers enabled in EAS
-- Automatic update check on app startup (production builds only)
+- Automatic update check on app startup with auto-reload (Updates.reloadAsync)
 - Runtime version policy set to `appVersion` for update compatibility
-- Channels: production (live app), preview (TestFlight), development (local)
+- **WICHTIG: TestFlight UND App Store nutzen beide den PRODUCTION channel!**
+- OTA Updates immer auf `--branch production` pushen: `eas update --branch production`
 - 95% of updates handled via OTA, new builds only for native code changes
+
+**Premium & RevenueCat:**
+- Free Premium Periode endet: 01.01.2026
+- Bundle ID: com.meineinflation.app
+- Entitlement: "MeineInflation Pro"
+- Product IDs in App Store Connect: 2.99 (monthly), 29.99 (annual)
+- iOS API Key als Secret: REVENUECAT_IOS_KEY
+- Android API Key (noch nicht konfiguriert): REVENUECAT_ANDROID_KEY
 
 ### Feature Specifications
 The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure & Education, Health, Children, and Other. Users can select Austria or Germany for official inflation data from Statistik Austria or Destatis GENESIS API. Sharing functionality for inflation data is integrated. Payment frequency options (monthly, quarterly, yearly) are converted to a monthly basis. Differential price updates are supported for energy expenses. Users can customize category display and order via settings.

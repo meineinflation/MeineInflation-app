@@ -476,21 +476,23 @@ export default function StatisticsScreen({ navigation }) {
                 ))}
                 
                 <View style={styles.warningBox}>
-                  <Ionicons name="warning" size={20} color="#FF6B6B" />
-                  <View style={styles.warningTextContainer}>
-                    <Text style={[styles.warningText, isDark && styles.textDark]}>
-                      Das entspricht einem zusätzlichen Bedarf von{' '}
-                      <Text style={styles.warningHighlight}>
-                        {formatPrice(projections[4].yearlyIncrease * 12, true)} pro Jahr
-                      </Text>{' '}
-                      in 5 Jahren!
+                  <View style={styles.warningContent}>
+                    <View style={styles.warningRow}>
+                      <Ionicons name="warning" size={18} color="#FF6B6B" />
+                      <Text style={[styles.warningText, isDark && styles.textDark]}>
+                        Zusätzlicher Bedarf in 5 Jahren:
+                      </Text>
+                    </View>
+                    <Text style={styles.warningAmount}>
+                      {formatPrice(projections[4].yearlyIncrease * 12, true)} / Jahr
                     </Text>
+                    <View style={styles.warningDivider} />
                     <Text style={[styles.warningHint, isDark && styles.textDarkMuted]}>
-                      Deine Einnahmen müssten um{' '}
-                      <Text style={styles.warningHighlight}>
-                        {((Math.pow(projections[4].monthlyExpenses / totalMonthlyExpenses, 1/5) - 1) * 100).toFixed(1)}% pro Jahr
+                      Deine Einnahmen müssten jährlich um{' '}
+                      <Text style={styles.warningPercentage}>
+                        {((Math.pow(projections[4].monthlyExpenses / totalMonthlyExpenses, 1/5) - 1) * 100).toFixed(1)}%
                       </Text>{' '}
-                      steigen, um das auszugleichen.
+                      steigen.
                     </Text>
                   </View>
                 </View>
@@ -1146,28 +1148,43 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   warningBox: {
-    flexDirection: 'row',
-    backgroundColor: '#FF6B6B20',
-    padding: 15,
-    borderRadius: 10,
-    marginTop: 10,
+    backgroundColor: '#FF6B6B15',
+    padding: 16,
+    borderRadius: 12,
+    marginTop: 15,
+    borderLeftWidth: 4,
+    borderLeftColor: '#FF6B6B',
   },
-  warningTextContainer: {
+  warningContent: {
     flex: 1,
-    marginLeft: 10,
+  },
+  warningRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
   },
   warningText: {
     fontSize: 14,
-    color: '#333',
-    lineHeight: 20,
+    color: '#666',
+    marginLeft: 8,
+  },
+  warningAmount: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#F44336',
+    marginBottom: 12,
+  },
+  warningDivider: {
+    height: 1,
+    backgroundColor: '#FF6B6B30',
+    marginBottom: 12,
   },
   warningHint: {
-    fontSize: 13,
-    color: '#666',
-    lineHeight: 18,
-    marginTop: 8,
+    fontSize: 14,
+    color: '#555',
+    lineHeight: 20,
   },
-  warningHighlight: {
+  warningPercentage: {
     fontWeight: 'bold',
     color: '#F44336',
   },

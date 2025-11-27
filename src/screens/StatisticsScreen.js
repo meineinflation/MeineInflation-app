@@ -268,12 +268,9 @@ export default function StatisticsScreen({ navigation }) {
 
         {/* Price Trends - FOR ALL USERS (Free: Top 3, Premium: Top 5) */}
         <View style={[styles.section, isDark && styles.sectionDark]}>
-          <View style={styles.sectionHeader}>
-            <Ionicons name="trending-up" size={24} color="#FF6B6B" />
-            <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-              Preisentwicklung
-            </Text>
-          </View>
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Preisentwicklung
+          </Text>
           
           {priceChanges.length > 0 ? (
             <>
@@ -356,12 +353,9 @@ export default function StatisticsScreen({ navigation }) {
         {/* Category Inflation - FOR ALL USERS */}
         {categoryInflationStats.length > 0 && (
           <View style={[styles.section, isDark && styles.sectionDark]}>
-            <View style={styles.sectionHeader}>
-              <Ionicons name="pie-chart" size={24} color="#2196F3" />
-              <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-                Inflation pro Kategorie
-              </Text>
-            </View>
+            <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+              Inflation pro Kategorie
+            </Text>
             
             {categoryInflationStats.map((stat, index) => (
               <View key={index} style={[styles.categoryInflationRow, isDark && styles.categoryInflationRowDark]}>
@@ -394,12 +388,9 @@ export default function StatisticsScreen({ navigation }) {
             {/* Top Price Drivers */}
             {topDrivers.length > 0 && (
               <View style={[styles.section, isDark && styles.sectionDark, { marginTop: 20 }]}>
-                <View style={styles.sectionHeader}>
-                  <Ionicons name="flame" size={24} color="#FF6B6B" />
-                  <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-                    Top Preistreiber
-                  </Text>
-                </View>
+                <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+                  Top Preistreiber
+                </Text>
                 <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
                   Diese Ausgaben treiben deine Inflation am meisten
                 </Text>
@@ -452,12 +443,9 @@ export default function StatisticsScreen({ navigation }) {
             {/* 5-Year Projection */}
             {projections.length > 0 && (
               <View style={[styles.section, isDark && styles.sectionDark]}>
-                <View style={styles.sectionHeader}>
-                  <Ionicons name="trending-up" size={24} color="#9C27B0" />
-                  <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-                    5-Jahres-Budgetprognose
-                  </Text>
-                </View>
+                <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+                  5-Jahres-Budgetprognose
+                </Text>
                 <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
                   Wenn die Preise so weitersteigen...
                 </Text>
@@ -503,12 +491,9 @@ export default function StatisticsScreen({ navigation }) {
             {/* Comparison with Average */}
             {comparison.length > 0 && (
               <View style={[styles.section, isDark && styles.sectionDark]}>
-                <View style={styles.sectionHeader}>
-                  <Ionicons name="people" size={24} color="#4CAF50" />
-                  <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-                    Vergleich mit Durchschnitt ({settings?.country || 'AT'})
-                  </Text>
-                </View>
+                <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+                  Vergleich mit Durchschnitt ({settings?.country || 'AT'})
+                </Text>
                 <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
                   Wie unterscheidet sich deine Ausgabenstruktur?
                 </Text>

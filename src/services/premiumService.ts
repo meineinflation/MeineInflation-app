@@ -1,0 +1,137 @@
+import { Platform } from 'react-native';
+import Purchases, { 
+  CustomerInfo, 
+  PurchasesOffering,
+  PurchasesPackage,
+  LOG_LEVEL
+} from 'react-native-purchases';
+import Constants from 'expo-constants';
+
+const extra = Constants.expoConfig?.extra || {};
+const REVENUECAT_IOS_KEY = extra.REVENUECAT_IOS_KEY || '';
+const REVENUECAT_ANDROID_KEY = extra.REVENUECAT_ANDROID_KEY || '';
+
+const PREMIUM_ENTITLEMENT_ID = 'premium';
+const FREE_PREMIUM_END_DATE = new Date('2025-01-01T00:00:00');
+
+let isInitialized = false;
+
+export const initializePurchases = async (): Promise<void> => {
+  if (isInitialized) return;
+  
+  try {
+    if (Platform.OS === 'web') {
+      console.log('RevenueCat not supported on web');
+      return;
+    }
+
+    const apiKey = Platform.OS === 'ios' ? REVENUECAT_IOS_KEY : REVENUECAT_ANDROID_KEY;
+    
+    if (!apiKey) {
+      console.log('RevenueCat API key not configured for', Platform.OS);
+      return;
+    }
+
+    Purchases.setLogLevel(LOG_LEVEL.DEBUG);
+    await Purchases.configure({ apiKey });
+    isInitialized = true;
+    console.log('RevenueCat initialized successfully');
+  } catch (error) {
+    console.error('Error initializing RevenueCat:', error);
+  }
+};
+
+export const isFreePremiumPeriod = (): boolean => {
+  const now = new Date();
+  return now < FREE_PREMIUM_END_DATE;
+};
+
+export const checkPremiumStatus = async (): Promise<boolean> => {
+  try {
+    if (isFreePremiumPeriod()) {
+      return true;
+    }
+
+    if (Platform.OS === 'web' || !isInitialized) {
+      return false;
+    }
+
+    const customerInfo = await Purchases.getCustomerInfo();
+    return typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
+  } catch (error) {
+    console.error('Error checking premium status:', error);
+    return isFreePremiumPeriod();
+  }
+};
+
+export const getOfferings = async (): Promise<PurchasesOffering | null> => {
+  try {
+    if (Platform.OS === 'web' || !isInitialized) {
+      return null;
+    }
+
+    const offerings = await Purchases.getOfferings();
+    return offerings.current;
+  } catch (error) {
+    console.error('Error fetching offerings:', error);
+    return null;
+  }
+};
+
+export const purchasePackage = async (pkg: PurchasesPackage): Promise<boolean> => {
+  try {
+    if (Platform.OS === 'web' || !isInitialized) {
+      return false;
+    }
+
+    const { customerInfo } = await Purchases.purchasePackage(pkg);
+    return typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
+  } catch (error: any) {
+    if (error.userCancelled) {
+      console.log('User cancelled purchase');
+      return false;
+    }
+    console.error('Error purchasing package:', error);
+    throw error;
+  }
+};
+
+export const restorePurchases = async (): Promise<boolean> => {
+  try {
+    if (Platform.OS === 'web' || !isInitialized) {
+      return false;
+    }
+
+    const customerInfo = await Purchases.restorePurchases();
+    return typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
+  } catch (error) {
+    console.error('Error restoring purchases:', error);
+    throw error;
+  }
+};
+
+export const getCustomerInfo = async (): Promise<CustomerInfo | null> => {
+  try {
+    if (Platform.OS === 'web' || !isInitialized) {
+      return null;
+    }
+
+    return await Purchases.getCustomerInfo();
+  } catch (error) {
+    console.error('Error getting customer info:', error);
+    return null;
+  }
+};
+
+export const formatPrice = (price: number, currencyCode: string = 'EUR'): string => {
+  return new Intl.NumberFormat('de-DE', {
+    style: 'currency',
+    currency: currencyCode,
+  }).format(price);
+};
+
+export const getDaysUntilFreePremiumEnds = (): number => {
+  const now = new Date();
+  const diff = FREE_PREMIUM_END_DATE.getTime() - now.getTime();
+  return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+};

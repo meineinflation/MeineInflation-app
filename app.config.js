@@ -63,7 +63,9 @@ export default {
         projectId: "50368c82-88b4-4335-8372-3c8973194a77"
       },
       GENESIS_USERNAME: process.env.GENESIS_USERNAME,
-      GENESIS_PASSWORD: process.env.GENESIS_PASSWORD
+      GENESIS_PASSWORD: process.env.GENESIS_PASSWORD,
+      REVENUECAT_IOS_KEY: process.env.REVENUECAT_IOS_KEY,
+      REVENUECAT_ANDROID_KEY: process.env.REVENUECAT_ANDROID_KEY
     }
   }
 };

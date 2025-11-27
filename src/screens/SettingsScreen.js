@@ -9,6 +9,7 @@ import { emitProductsRefresh } from '../services/eventBus';
 import { useTheme } from '../contexts/ThemeContext';
 import i18n from '../utils/i18n';
 import { checkBetaTesterPremium, formatRemainingPremiumTime } from '../utils/premiumCheck';
+import { isFreePremiumPeriod, getDaysUntilFreePremiumEnds, restorePurchases } from '../services/premiumService';
 
 export default function SettingsScreen({ navigation }) {
   const [settings, setSettings] = useState({
@@ -263,10 +264,13 @@ export default function SettingsScreen({ navigation }) {
         <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <View style={styles.settingLabelContainer}>
             <Text style={[styles.settingLabel, isDark && styles.textDark]}>
-              {settings.isPremium ? 'Premium Features aktiviert' : 'Premium Features aktivieren'}
+              {settings.isPremium ? 'Premium aktiviert' : 'Premium aktivieren'}
             </Text>
             <Text style={[styles.settingSubtitle, isDark && styles.textDarkMuted]}>
-              Nur während der Testphase
+              {isFreePremiumPeriod() 
+                ? `Kostenlos bis 31.12.2024 (${getDaysUntilFreePremiumEnds()} Tage)`
+                : 'Erweiterte Statistiken & mehr'
+              }
             </Text>
           </View>
           <Switch
@@ -277,23 +281,26 @@ export default function SettingsScreen({ navigation }) {
               setSettings(newSettings);
               await saveSettings(newSettings);
               Alert.alert(
-                newValue ? '✨ Premium aktiviert' : 'Premium deaktiviert',
+                newValue ? 'Premium aktiviert' : 'Premium deaktiviert',
                 newValue 
                   ? 'Du hast jetzt Zugriff auf erweiterte Statistiken!\n\nGehe zum Dashboard und tippe auf "Erweiterte Statistiken".'
                   : 'Premium-Features wurden deaktiviert.'
               );
             }}
-            trackColor={{ false: '#ccc', true: '#999' }}
-            thumbColor={settings.isPremium ? '#666' : '#f4f3f4'}
+            trackColor={{ false: '#ccc', true: '#FF6B6B' }}
+            thumbColor={settings.isPremium ? '#fff' : '#f4f3f4'}
           />
         </View>
         
         <View style={styles.itemSpacer} />
         
         <View style={[styles.infoBanner, isDark && styles.infoBannerDark]}>
-          <Ionicons name="information-circle" size={20} color="#2196F3" />
+          <Ionicons name="gift" size={20} color="#FF6B6B" />
           <Text style={[styles.infoBannerText, isDark && styles.textDark]}>
-            Während der Beta-Phase ist die gesamte App komplett kostenlos. Premium-Features kannst du jederzeit mit dem Schalter oben aktivieren.
+            {isFreePremiumPeriod()
+              ? 'Launch-Aktion: Alle Premium-Features sind bis Ende Dezember 2024 kostenlos freigeschaltet!'
+              : 'Premium bietet erweiterte Statistiken, CSV-Export, unbegrenzte Artikel und mehr.'
+            }
           </Text>
         </View>
       </View>

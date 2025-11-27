@@ -12,6 +12,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as Updates from 'expo-updates';
 import { initDatabase } from './src/services/database';
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
+import { initializePurchases } from './src/services/premiumService';
 import DashboardScreen from './src/screens/DashboardScreen';
 import TrackingScreen from './src/screens/TrackingScreen';
 import CategoryDetailScreen from './src/screens/CategoryDetailScreen';
@@ -75,6 +76,9 @@ function AppContent() {
 
       try {
         await initDatabase();
+        
+        // Initialize RevenueCat
+        await initializePurchases();
         
         // Check for OTA updates in production
         if (!__DEV__) {

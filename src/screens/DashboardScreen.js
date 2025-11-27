@@ -4,7 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
-import { getProducts, getSettings, updateSettings } from '../services/database';
+import { getProducts, getSettings, saveSettings } from '../services/database';
 import { getInflationData, getInflationColor } from '../services/inflation';
 import { onProductsRefresh } from '../services/eventBus';
 import { CATEGORIES } from '../types';
@@ -87,15 +87,13 @@ export default function DashboardScreen({ navigation }) {
   const handleCloseLaunchPromo = async () => {
     try {
       // Save premium setting and mark promo as seen
-      await updateSettings({ 
+      const updatedSettings = { 
+        ...settings,
         isPremium: promoIsPremium,
         hasSeenLaunchPromo: true 
-      });
-      setSettings(prev => ({ 
-        ...prev, 
-        isPremium: promoIsPremium,
-        hasSeenLaunchPromo: true 
-      }));
+      };
+      await saveSettings(updatedSettings);
+      setSettings(updatedSettings);
       setShowLaunchPromo(false);
     } catch (error) {
       console.error('Error saving launch promo settings:', error);

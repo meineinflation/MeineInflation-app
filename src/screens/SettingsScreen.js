@@ -268,7 +268,7 @@ export default function SettingsScreen({ navigation }) {
             </Text>
             <Text style={[styles.settingSubtitle, isDark && styles.textDarkMuted]}>
               {isFreePremiumPeriod() 
-                ? `Kostenlos bis 31.12.2024 (${getDaysUntilFreePremiumEnds()} Tage)`
+                ? `Kostenlos bis 31.12.2025 (${getDaysUntilFreePremiumEnds()} Tage)`
                 : 'Alle Premium-Features freischalten'
               }
             </Text>
@@ -313,7 +313,7 @@ export default function SettingsScreen({ navigation }) {
           <Ionicons name="gift" size={20} color="#FF6B6B" />
           <Text style={[styles.infoBannerText, isDark && styles.textDark]}>
             {isFreePremiumPeriod()
-              ? 'Launch-Aktion: Alle Premium-Features sind bis Ende Dezember 2024 kostenlos freigeschaltet!'
+              ? 'Launch-Aktion: Alle Premium-Features sind bis Ende Dezember 2025 kostenlos freigeschaltet!'
               : 'Premium bietet erweiterte Statistiken, CSV-Export, unbegrenzte Artikel und mehr.'
             }
           </Text>

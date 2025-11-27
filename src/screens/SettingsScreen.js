@@ -334,9 +334,16 @@ export default function SettingsScreen({ navigation }) {
           onPress={() => {
             if (!settings.isPremium) {
               Alert.alert(
-                '🔒 Premium-Feature',
-                'Daten-Management ist ein Premium-Feature.\n\nAktiviere Premium in den Einstellungen, um während der Beta-Phase kostenlosen Zugriff zu erhalten!',
-                [{ text: 'OK' }]
+                'Premium-Feature',
+                isFreePremiumPeriod()
+                  ? 'Daten-Management ist ein Premium-Feature.\n\nAktiviere Premium in den Einstellungen, um während der Beta-Phase kostenlosen Zugriff zu erhalten!'
+                  : 'Daten-Management ist ein Premium-Feature.\n\nAbonniere Premium, um diese Funktion freizuschalten.',
+                isFreePremiumPeriod()
+                  ? [{ text: 'OK' }]
+                  : [
+                      { text: 'Abbrechen', style: 'cancel' },
+                      { text: 'Abo-Optionen', onPress: () => navigation.navigate('Premium') }
+                    ]
               );
             } else {
               navigation.navigate('DataManagement');

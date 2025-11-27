@@ -169,6 +169,13 @@ export default function PremiumScreen({ navigation }) {
         </View>
       </View>
 
+      {/* Debug Info */}
+      <View style={[styles.debugSection, isDark && styles.debugSectionDark]}>
+        <Text style={[styles.debugText, isDark && styles.textDarkMuted]}>
+          Debug: Offerings = {offerings ? 'geladen' : 'null'}, Packages = {offerings?.availablePackages?.length || 0}
+        </Text>
+      </View>
+
       {offerings ? (
         <View style={styles.packagesSection}>
           {annualPackage && (
@@ -408,5 +415,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
     paddingBottom: 40,
     lineHeight: 18,
+  },
+  debugSection: {
+    backgroundColor: '#fffbe6',
+    padding: 10,
+    marginHorizontal: 20,
+    marginBottom: 10,
+    borderRadius: 8,
+  },
+  debugSectionDark: {
+    backgroundColor: '#333',
+  },
+  debugText: {
+    fontSize: 12,
+    color: '#666',
+    textAlign: 'center',
   },
 });

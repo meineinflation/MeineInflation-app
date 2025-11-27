@@ -477,13 +477,22 @@ export default function StatisticsScreen({ navigation }) {
                 
                 <View style={styles.warningBox}>
                   <Ionicons name="warning" size={20} color="#FF6B6B" />
-                  <Text style={[styles.warningText, isDark && styles.textDark]}>
-                    Das entspricht einem zusätzlichen Bedarf von{' '}
-                    <Text style={styles.warningHighlight}>
-                      {formatPrice(projections[4].yearlyIncrease * 12, true)} pro Jahr
-                    </Text>{' '}
-                    in 5 Jahren!
-                  </Text>
+                  <View style={styles.warningTextContainer}>
+                    <Text style={[styles.warningText, isDark && styles.textDark]}>
+                      Das entspricht einem zusätzlichen Bedarf von{' '}
+                      <Text style={styles.warningHighlight}>
+                        {formatPrice(projections[4].yearlyIncrease * 12, true)} pro Jahr
+                      </Text>{' '}
+                      in 5 Jahren!
+                    </Text>
+                    <Text style={[styles.warningHint, isDark && styles.textDarkMuted]}>
+                      Deine Einnahmen müssten um{' '}
+                      <Text style={styles.warningHighlight}>
+                        {((Math.pow(projections[4].monthlyExpenses / totalMonthlyExpenses, 1/5) - 1) * 100).toFixed(1)}% pro Jahr
+                      </Text>{' '}
+                      steigen, um das auszugleichen.
+                    </Text>
+                  </View>
                 </View>
               </View>
             )}
@@ -1143,12 +1152,20 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginTop: 10,
   },
-  warningText: {
+  warningTextContainer: {
     flex: 1,
+    marginLeft: 10,
+  },
+  warningText: {
     fontSize: 14,
     color: '#333',
-    marginLeft: 10,
     lineHeight: 20,
+  },
+  warningHint: {
+    fontSize: 13,
+    color: '#666',
+    lineHeight: 18,
+    marginTop: 8,
   },
   warningHighlight: {
     fontWeight: 'bold',

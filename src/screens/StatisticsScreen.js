@@ -88,10 +88,10 @@ export default function StatisticsScreen({ navigation }) {
         return sign + formatSats(sats);
       } catch (err) {
         console.error('Error converting to sats:', err);
-        return `${sign}€ ${eurAmount.toFixed(2)}`;
+        return `${sign}€ ${eurAmount.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       }
     }
-    return `${sign}€ ${eurAmount.toFixed(2)}`;
+    return `${sign}€ ${eurAmount.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
 
   const getInflationColor = (value) => {
@@ -490,7 +490,7 @@ export default function StatisticsScreen({ navigation }) {
                     <Text style={[styles.warningHint, isDark && styles.textDarkMuted]}>
                       Deine Einnahmen müssten jährlich um{' '}
                       <Text style={styles.warningPercentage}>
-                        {((Math.pow(projections[4].monthlyExpenses / totalMonthlyExpenses, 1/5) - 1) * 100).toFixed(1)}%
+                        {((Math.pow(projections[4].monthlyExpenses / totalMonthlyExpenses, 1/5) - 1) * 100).toFixed(1).replace('.', ',')}%
                       </Text>{' '}
                       steigen.
                     </Text>
@@ -1169,7 +1169,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   warningAmount: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: 'bold',
     color: '#F44336',
     marginBottom: 12,

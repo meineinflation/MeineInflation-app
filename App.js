@@ -87,12 +87,7 @@ function AppContent() {
             const update = await Updates.checkForUpdateAsync();
             if (update.isAvailable) {
               await Updates.fetchUpdateAsync();
-              // Reload immediately to apply update
-              try {
-                await Updates.reloadAsync();
-              } catch (reloadError) {
-                console.log('Reload failed, update will apply on next start:', reloadError);
-              }
+              // Update will apply on next app restart
             }
           } catch (updateError) {
             // Fail silently, don't block app startup

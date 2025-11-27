@@ -492,7 +492,7 @@ export default function StatisticsScreen({ navigation }) {
                       <Text style={styles.warningPercentage}>
                         {((Math.pow(projections[4].monthlyExpenses / totalMonthlyExpenses, 1/5) - 1) * 100).toFixed(1).replace('.', ',')}%
                       </Text>{' '}
-                      steigen.
+                      steigen, um deine Kaufkraft zu erhalten.
                     </Text>
                   </View>
                 </View>

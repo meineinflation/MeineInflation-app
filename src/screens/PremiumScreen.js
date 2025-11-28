@@ -41,11 +41,17 @@ export default function PremiumScreen({ navigation }) {
 
   const handlePurchase = async () => {
     const pkg = selectedPlan === 'annual' ? annualPackage : monthlyPackage;
-    if (!pkg) return;
+    if (!pkg) {
+      console.log('[PremiumScreen] No package selected');
+      return;
+    }
 
     try {
+      console.log('[PremiumScreen] Starting purchase for:', selectedPlan);
       setPurchasing(true);
       const success = await purchasePackage(pkg);
+      console.log('[PremiumScreen] Purchase result:', success);
+      
       if (success) {
         setIsPremium(true);
         const settings = await getSettings();
@@ -55,8 +61,11 @@ export default function PremiumScreen({ navigation }) {
           'Vielen Dank! Du hast jetzt Zugriff auf alle Premium-Funktionen.',
           [{ text: 'OK', onPress: () => navigation.goBack() }]
         );
+      } else {
+        console.log('[PremiumScreen] Purchase returned false - user may have cancelled or entitlement not found');
       }
     } catch (error) {
+      console.error('[PremiumScreen] Purchase error:', error);
       Alert.alert('Fehler', 'Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es erneut.');
     } finally {
       setPurchasing(false);

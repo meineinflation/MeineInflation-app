@@ -101,18 +101,28 @@ export const getOfferings = async (): Promise<PurchasesOffering | null> => {
 
 export const purchasePackage = async (pkg: PurchasesPackage): Promise<boolean> => {
   try {
+    console.log('[PremiumService] Starting purchase for package:', pkg.identifier);
+    
     if (Platform.OS === 'web' || !isInitialized) {
+      console.log('[PremiumService] Purchase failed: web or not initialized');
       return false;
     }
 
     const { customerInfo } = await Purchases.purchasePackage(pkg);
-    return typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
+    console.log('[PremiumService] Purchase completed, customerInfo:', JSON.stringify(customerInfo.entitlements, null, 2));
+    console.log('[PremiumService] Active entitlements:', Object.keys(customerInfo.entitlements.active));
+    console.log('[PremiumService] Looking for entitlement:', PREMIUM_ENTITLEMENT_ID);
+    
+    const hasPremium = typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
+    console.log('[PremiumService] Has premium entitlement:', hasPremium);
+    
+    return hasPremium;
   } catch (error: any) {
     if (error.userCancelled) {
-      console.log('User cancelled purchase');
+      console.log('[PremiumService] User cancelled purchase');
       return false;
     }
-    console.error('Error purchasing package:', error);
+    console.error('[PremiumService] Error purchasing package:', error);
     throw error;
   }
 };

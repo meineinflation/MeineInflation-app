@@ -9,6 +9,7 @@ import { getInflationData, getInflationColor } from '../services/inflation';
 import { onProductsRefresh } from '../services/eventBus';
 import { CATEGORIES } from '../types';
 import { getFilteredAndSortedCategories } from '../utils/categoryUtils';
+import { isFreePremiumPeriod } from '../services/premiumService';
 import i18n from '../utils/i18n';
 import ShareCard from '../components/ShareCard';
 import AdaptiveContainer from '../components/AdaptiveContainer';
@@ -45,8 +46,8 @@ export default function DashboardScreen({ navigation }) {
       setBitcoinMode(userSettings.bitcoinStandard || false);
       setPromoIsPremium(userSettings.isPremium || false);
       
-      // Show launch promo if not seen yet
-      if (!userSettings.hasSeenLaunchPromo) {
+      // Show launch promo only if not seen yet AND still in free premium period
+      if (!userSettings.hasSeenLaunchPromo && isFreePremiumPeriod()) {
         setShowLaunchPromo(true);
       }
       
@@ -298,7 +299,7 @@ export default function DashboardScreen({ navigation }) {
           </Text>
           
           <Text style={[styles.promoSubtitle, isDark && styles.promoSubtitleDark]}>
-            Launch-Aktion bis 31.12.2024
+            Launch-Aktion bis 31.12.2025
           </Text>
           
           <Text style={[styles.promoText, isDark && styles.promoTextDark]}>

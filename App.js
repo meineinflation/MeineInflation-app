@@ -86,12 +86,15 @@ function AppContent() {
           try {
             const update = await Updates.checkForUpdateAsync();
             if (update.isAvailable) {
+              console.log('[Updates] New update available, downloading...');
               await Updates.fetchUpdateAsync();
-              // Update will apply on next app restart
+              console.log('[Updates] Update downloaded, reloading app...');
+              await Updates.reloadAsync();
+              // App will restart here with new update
             }
           } catch (updateError) {
             // Fail silently, don't block app startup
-            console.log('Update check failed:', updateError);
+            console.log('[Updates] Update check failed:', updateError);
           }
         }
         

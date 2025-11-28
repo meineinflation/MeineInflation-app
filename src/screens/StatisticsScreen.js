@@ -11,6 +11,7 @@ import {
   compareWithAverage,
 } from '../utils/advancedStats';
 import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
+import { isFreePremiumPeriod, checkPremiumStatus } from '../services/premiumService';
 
 export default function StatisticsScreen({ navigation }) {
   const [products, setProducts] = useState([]);
@@ -19,6 +20,7 @@ export default function StatisticsScreen({ navigation }) {
   const [bitcoinMode, setBitcoinMode] = useState(false);
   const [btcRate, setBtcRate] = useState(null);
   const [showWeightInfo, setShowWeightInfo] = useState(false);
+  const [isPremium, setIsPremium] = useState(false);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -65,7 +67,10 @@ export default function StatisticsScreen({ navigation }) {
         setCurrentInflation(isFinite(inflation) ? inflation : 0);
       }
       
-      console.log('📊 StatisticsScreen - Premium Status:', userSettings?.isPremium);
+      // Check premium status from RevenueCat (not just local settings)
+      const premiumStatus = await checkPremiumStatus();
+      setIsPremium(premiumStatus);
+      console.log('📊 StatisticsScreen - Premium Status from RevenueCat:', premiumStatus);
       console.log('📊 StatisticsScreen - Produkte geladen:', prods.length);
     } catch (error) {
       console.error('Error loading data:', error);
@@ -112,11 +117,11 @@ export default function StatisticsScreen({ navigation }) {
   const totalWeight = products.reduce((sum, p) => sum + (parseFloat(p.weight) || 0), 0);
   
   // Advanced statistics (Premium)
-  const topDrivers = settings?.isPremium && products.length > 0 ? getTopPriceDrivers(products, 5) : [];
-  const advancedCategoryStats = settings?.isPremium && products.length > 0 ? getCategoryBreakdown(products) : [];
+  const topDrivers = isPremium && products.length > 0 ? getTopPriceDrivers(products, 5) : [];
+  const advancedCategoryStats = isPremium && products.length > 0 ? getCategoryBreakdown(products) : [];
   const totalMonthlyExpenses = products.reduce((sum, p) => sum + p.currentPrice, 0);
-  const projections = settings?.isPremium && products.length > 0 ? getInflationProjection(totalMonthlyExpenses, currentInflation, 5) : [];
-  const comparison = settings?.isPremium && products.length > 0 && settings?.country ? compareWithAverage(products, settings.country) : [];
+  const projections = isPremium && products.length > 0 ? getInflationProjection(totalMonthlyExpenses, currentInflation, 5) : [];
+  const comparison = isPremium && products.length > 0 && settings?.country ? compareWithAverage(products, settings.country) : [];
   
   const categoryStats = visibleCategories.map(cat => {
     const categoryProducts = products.filter(p => p.category === cat.id);
@@ -187,8 +192,8 @@ export default function StatisticsScreen({ navigation }) {
   }).filter(Boolean).sort((a, b) => b.inflation - a.inflation);
 
   // Top 3 for Free users, Top 5 for Premium
-  const topIncreasesLimit = settings?.isPremium ? 5 : 3;
-  const topDecreasesLimit = settings?.isPremium ? 5 : 3;
+  const topIncreasesLimit = isPremium ? 5 : 3;
+  const topDecreasesLimit = isPremium ? 5 : 3;
   const topIncreasesFree = priceChanges.filter(p => p.change > 0).slice(0, topIncreasesLimit);
   const topDecreasesFree = priceChanges.filter(p => p.change < 0).slice(0, topDecreasesLimit);
 
@@ -381,7 +386,7 @@ export default function StatisticsScreen({ navigation }) {
         )}
 
         {/* PREMIUM FEATURES SECTION */}
-        {settings?.isPremium ? (
+        {isPremium ? (
           // Premium is enabled - Show advanced statistics
           <>
 
@@ -555,10 +560,16 @@ export default function StatisticsScreen({ navigation }) {
             </Text>
             <TouchableOpacity 
               style={styles.premiumButton}
-              onPress={() => navigation.navigate('Settings')}
+              onPress={() => {
+                if (isFreePremiumPeriod()) {
+                  navigation.navigate('Settings');
+                } else {
+                  navigation.navigate('Premium');
+                }
+              }}
             >
-              <Ionicons name="settings-outline" size={20} color="#FFF" style={{ marginRight: 8 }} />
-              <Text style={styles.premiumButtonText}>Zu den Einstellungen</Text>
+              <Ionicons name={isFreePremiumPeriod() ? "settings-outline" : "star"} size={20} color="#FFF" style={{ marginRight: 8 }} />
+              <Text style={styles.premiumButtonText}>{isFreePremiumPeriod() ? 'Zu den Einstellungen' : 'Premium freischalten'}</Text>
             </TouchableOpacity>
           </View>
         )}

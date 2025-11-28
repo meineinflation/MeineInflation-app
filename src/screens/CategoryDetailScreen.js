@@ -11,7 +11,7 @@ import { suggestWeight } from '../utils/weightSuggestions';
 import { checkAndRecalculateWeights } from '../utils/autoRecalculation';
 import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
 import { calculatePricePerUnit, formatPricePerUnit, normalizeQuantity, QUANTITY_UNITS, detectShrinkflation } from '../utils/pricePerUnit';
-import { isFreePremiumPeriod } from '../services/premiumService';
+import { isFreePremiumPeriod, checkPremiumStatus } from '../services/premiumService';
 
 export default function CategoryDetailScreen({ route, navigation }) {
   const { category, editProductId } = route.params;
@@ -121,7 +121,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
       const settings = await getSettings();
       setCountry(settings.country);
       setBitcoinMode(settings.bitcoinStandard || false);
-      setIsPremium(settings.isPremium || false);
+      
+      // Check premium status from RevenueCat (not just local settings)
+      const premiumStatus = await checkPremiumStatus();
+      setIsPremium(premiumStatus);
+      console.log('[CategoryDetailScreen] Premium status:', premiumStatus);
       
       // Get current BTC rate for displaying old products without BTC data
       if (settings.bitcoinStandard) {

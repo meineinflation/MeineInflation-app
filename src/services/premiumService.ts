@@ -103,6 +103,35 @@ export const isFreePremiumPeriod = (): boolean => {
   return now < FREE_PREMIUM_END_DATE;
 };
 
+export const syncPremiumStatusToSettings = async (): Promise<boolean> => {
+  try {
+    console.log('[PremiumService] Syncing premium status to settings...');
+    
+    // During free premium period, always return true
+    if (isFreePremiumPeriod()) {
+      console.log('[PremiumService] Free premium period active');
+      return true;
+    }
+
+    if (Platform.OS === 'web' || !isInitialized) {
+      console.log('[PremiumService] Web or not initialized, returning false');
+      return false;
+    }
+
+    const customerInfo = await Purchases.getCustomerInfo();
+    const activeEntitlements = Object.keys(customerInfo.entitlements.active);
+    console.log('[PremiumService] Active entitlements:', activeEntitlements);
+    
+    const isPremium = activeEntitlements.length > 0;
+    console.log('[PremiumService] Premium status from RevenueCat:', isPremium);
+    
+    return isPremium;
+  } catch (error) {
+    console.error('[PremiumService] Error syncing premium status:', error);
+    return isFreePremiumPeriod();
+  }
+};
+
 export const checkPremiumStatus = async (): Promise<boolean> => {
   try {
     if (isFreePremiumPeriod()) {

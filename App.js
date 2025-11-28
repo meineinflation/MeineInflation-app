@@ -163,6 +163,14 @@ function AppContent() {
             headerShown: true,
           })}
         />
+        <Stack.Screen 
+          name="Premium" 
+          component={PremiumScreen}
+          options={{ 
+            title: 'Premium',
+            headerShown: true,
+          }}
+        />
       </Stack.Navigator>
     );
   }
@@ -195,6 +203,14 @@ function AppContent() {
             headerShown: true,
           })}
         />
+        <Stack.Screen 
+          name="Premium" 
+          component={PremiumScreen}
+          options={{ 
+            title: 'Premium',
+            headerShown: true,
+          }}
+        />
       </Stack.Navigator>
     );
   }
@@ -215,6 +231,14 @@ function AppContent() {
           component={StatisticsScreen}
           options={{ 
             title: 'Statistik',
+            headerShown: true,
+          }}
+        />
+        <Stack.Screen 
+          name="Premium" 
+          component={PremiumScreen}
+          options={{ 
+            title: 'Premium',
             headerShown: true,
           }}
         />

@@ -55,6 +55,12 @@ The application is built with React Native and Expo SDK. State management and da
 - iOS API Key: REVENUECAT_IOS_KEY
 - Android API Key: REVENUECAT_ANDROID_KEY (noch nicht konfiguriert)
 
+**WICHTIG - Constants.expoConfig in EAS Builds:**
+- In EAS/TestFlight Builds ist `Constants.expoConfig` oft undefined!
+- premiumService.ts nutzt Fallback-Kette: `Constants.expoConfig?.extra` → `Constants.manifest?.extra` → `Updates.manifest?.extra`
+- Debug-Logs zeigen welche Quelle verwendet wird
+- Bei "No extra config found" → neuer Build nötig (Key nicht eingebettet)
+
 **WICHTIG - Secrets für EAS Builds:**
 - Replit Secrets und EAS Secrets sind GETRENNTE Systeme!
 - API Keys müssen SOWOHL in Replit ALS AUCH in EAS konfiguriert werden

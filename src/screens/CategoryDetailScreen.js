@@ -783,14 +783,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     ]
                   );
                 } else {
-                  Alert.alert(
-                    'Premium-Feature',
-                    'Der Barcode Scanner ist ein Premium-Feature.\n\nMit einem Abo erhältst du Zugriff auf alle Premium-Funktionen.',
-                    [
-                      { text: 'Abbrechen', style: 'cancel' },
-                      { text: 'Abo-Optionen anzeigen', onPress: () => navigation.navigate('Premium') }
-                    ]
-                  );
+                  navigation.navigate('Premium');
                 }
               } else {
                 handleOpenScan();

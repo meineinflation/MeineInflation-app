@@ -327,18 +327,15 @@ export default function SettingsScreen({ navigation }) {
           ]}
           onPress={() => {
             if (!settings.isPremium) {
-              Alert.alert(
-                'Premium-Feature',
-                isFreePremiumPeriod()
-                  ? 'Daten-Management ist ein Premium-Feature.\n\nAktiviere Premium oben, um kostenlosen Zugriff zu erhalten!'
-                  : 'Daten-Management ist ein Premium-Feature.\n\nMit einem Abo erhältst du Zugriff auf alle Premium-Funktionen.',
-                isFreePremiumPeriod()
-                  ? [{ text: 'OK' }]
-                  : [
-                      { text: 'Abbrechen', style: 'cancel' },
-                      { text: 'Abo-Optionen anzeigen', onPress: () => navigation.navigate('Premium') }
-                    ]
-              );
+              if (isFreePremiumPeriod()) {
+                Alert.alert(
+                  'Premium-Feature',
+                  'Daten-Management ist ein Premium-Feature.\n\nAktiviere Premium oben, um kostenlosen Zugriff zu erhalten!',
+                  [{ text: 'OK' }]
+                );
+              } else {
+                navigation.navigate('Premium');
+              }
             } else {
               navigation.navigate('DataManagement');
             }

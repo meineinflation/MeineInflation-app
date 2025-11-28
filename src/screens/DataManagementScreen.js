@@ -139,14 +139,7 @@ export default function DataManagementScreen({ navigation }) {
           ]
         );
       } else {
-        Alert.alert(
-          'Premium-Feature',
-          'CSV Import ist ein Premium-Feature.\n\nMit einem Abo erhältst du Zugriff auf alle Premium-Funktionen.',
-          [
-            { text: 'Abbrechen', style: 'cancel' },
-            { text: 'Abo-Optionen anzeigen', onPress: () => navigation.navigate('Premium') }
-          ]
-        );
+        navigation.navigate('Premium');
       }
       return;
     }

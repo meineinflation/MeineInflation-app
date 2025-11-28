@@ -125,10 +125,31 @@ export const purchasePackage = async (pkg: PurchasesPackage): Promise<boolean> =
     
     return hasSpecificEntitlement || hasAnyEntitlement;
   } catch (error: any) {
+    console.log('[PremiumService] Purchase error code:', error.code);
+    console.log('[PremiumService] Purchase error message:', error.message);
+    
     if (error.userCancelled) {
       console.log('[PremiumService] User cancelled purchase');
       return false;
     }
+    
+    // Handle "already purchased" case - check current entitlements
+    if (error.code === 'PRODUCT_ALREADY_PURCHASED' || 
+        error.code === '6' ||
+        (error.message && error.message.includes('already'))) {
+      console.log('[PremiumService] Product already purchased, checking entitlements...');
+      try {
+        const customerInfo = await Purchases.getCustomerInfo();
+        const hasAnyEntitlement = Object.keys(customerInfo.entitlements.active).length > 0;
+        console.log('[PremiumService] After already-purchased check, has entitlement:', hasAnyEntitlement);
+        if (hasAnyEntitlement) {
+          return true;
+        }
+      } catch (e) {
+        console.error('[PremiumService] Error checking entitlements after already-purchased:', e);
+      }
+    }
+    
     console.error('[PremiumService] Error purchasing package:', error);
     throw error;
   }

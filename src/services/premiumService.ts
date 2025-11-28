@@ -6,10 +6,31 @@ import Purchases, {
   LOG_LEVEL
 } from 'react-native-purchases';
 import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 
-const extra = Constants.expoConfig?.extra || {};
+const getExtra = (): Record<string, any> => {
+  if (Constants.expoConfig?.extra) {
+    console.log('[PremiumService] Using Constants.expoConfig.extra');
+    return Constants.expoConfig.extra;
+  }
+  if ((Constants as any).manifest?.extra) {
+    console.log('[PremiumService] Using Constants.manifest.extra');
+    return (Constants as any).manifest.extra;
+  }
+  if ((Updates.manifest as any)?.extra) {
+    console.log('[PremiumService] Using Updates.manifest.extra');
+    return (Updates.manifest as any).extra;
+  }
+  console.log('[PremiumService] No extra config found!');
+  return {};
+};
+
+const extra = getExtra();
 const REVENUECAT_IOS_KEY = extra.REVENUECAT_IOS_KEY || '';
 const REVENUECAT_ANDROID_KEY = extra.REVENUECAT_ANDROID_KEY || '';
+
+console.log('[PremiumService] iOS Key available:', !!REVENUECAT_IOS_KEY, REVENUECAT_IOS_KEY ? `(${REVENUECAT_IOS_KEY.substring(0, 8)}...)` : '');
+console.log('[PremiumService] Android Key available:', !!REVENUECAT_ANDROID_KEY);
 
 const PREMIUM_ENTITLEMENT_ID = 'MeineInflation Pro';
 const FREE_PREMIUM_END_DATE = new Date('2026-01-01T00:00:00');

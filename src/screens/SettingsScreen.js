@@ -336,13 +336,13 @@ export default function SettingsScreen({ navigation }) {
               Alert.alert(
                 'Premium-Feature',
                 isFreePremiumPeriod()
-                  ? 'Daten-Management ist ein Premium-Feature.\n\nAktiviere Premium in den Einstellungen, um während der Beta-Phase kostenlosen Zugriff zu erhalten!'
-                  : 'Daten-Management ist ein Premium-Feature.\n\nAbonniere Premium, um diese Funktion freizuschalten.',
+                  ? 'Daten-Management ist ein Premium-Feature.\n\nAktiviere Premium oben, um kostenlosen Zugriff zu erhalten!'
+                  : 'Daten-Management ist ein Premium-Feature.\n\nMit einem Abo erhältst du Zugriff auf alle Premium-Funktionen.',
                 isFreePremiumPeriod()
                   ? [{ text: 'OK' }]
                   : [
                       { text: 'Abbrechen', style: 'cancel' },
-                      { text: 'Abo-Optionen', onPress: () => navigation.navigate('Premium') }
+                      { text: 'Abo-Optionen anzeigen', onPress: () => navigation.navigate('Premium') }
                     ]
               );
             } else {
@@ -363,7 +363,7 @@ export default function SettingsScreen({ navigation }) {
                 isDark && styles.textDark,
                 !settings.isPremium && styles.exportButtonTitleLocked
               ]}>
-                Daten-Management {!settings.isPremium && '🔒'}
+                Daten-Management
               </Text>
               <Text style={[styles.exportButtonSubtitle, isDark && styles.textDarkMuted]}>
                 CSV Export & Import {!settings.isPremium && '(Premium)'}

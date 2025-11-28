@@ -15,6 +15,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { getProducts, addProduct, updateProduct, getSettings } from '../services/database';
 import { emitProductsRefresh } from '../services/eventBus';
 import { EXPENSE_TYPES } from '../types';
+import { isFreePremiumPeriod } from '../services/premiumService';
 
 // Valid expense type IDs for import validation
 const VALID_EXPENSE_TYPE_IDS = EXPENSE_TYPES.map(t => t.id);
@@ -128,11 +129,25 @@ export default function DataManagementScreen({ navigation }) {
   const handleImportCSV = async () => {
     // Premium check
     if (!isPremium) {
-      Alert.alert(
-        'Premium-Feature 🔒',
-        'CSV Import ist ein Premium-Feature.\n\nAktiviere Premium in den Einstellungen, um während der Beta-Phase kostenlosen Zugriff zu erhalten!',
-        [{ text: 'OK' }]
-      );
+      if (isFreePremiumPeriod()) {
+        Alert.alert(
+          'Premium-Feature',
+          'CSV Import ist ein Premium-Feature.\n\nAktiviere Premium in den Einstellungen, um kostenlosen Zugriff zu erhalten!',
+          [
+            { text: 'Abbrechen', style: 'cancel' },
+            { text: 'Zu Einstellungen', onPress: () => navigation.navigate('Settings') }
+          ]
+        );
+      } else {
+        Alert.alert(
+          'Premium-Feature',
+          'CSV Import ist ein Premium-Feature.\n\nMit einem Abo erhältst du Zugriff auf alle Premium-Funktionen.',
+          [
+            { text: 'Abbrechen', style: 'cancel' },
+            { text: 'Abo-Optionen anzeigen', onPress: () => navigation.navigate('Premium') }
+          ]
+        );
+      }
       return;
     }
 
@@ -421,7 +436,9 @@ export default function DataManagementScreen({ navigation }) {
           <View style={[styles.premiumBanner, isDarkMode && styles.premiumBannerDark]}>
             <Ionicons name="lock-closed" size={20} color="#FF6B6B" />
             <Text style={[styles.premiumBannerText, isDarkMode && styles.textDark]}>
-              CSV Import ist ein Premium-Feature. Aktiviere Premium in den Einstellungen für Beta-Zugang!
+              {isFreePremiumPeriod()
+                ? 'CSV Import ist ein Premium-Feature. Aktiviere Premium in den Einstellungen!'
+                : 'CSV Import ist ein Premium-Feature. Mit einem Abo erhältst du Zugriff.'}
             </Text>
           </View>
         )}
@@ -463,7 +480,7 @@ export default function DataManagementScreen({ navigation }) {
               color={isPremium ? "#FFFFFF" : "#999999"} 
             />
             <Text style={[styles.buttonText, !isPremium && styles.buttonTextLocked]}>
-              CSV-Datei importieren {!isPremium && '🔒'}
+              CSV-Datei importieren
             </Text>
           </TouchableOpacity>
         </View>

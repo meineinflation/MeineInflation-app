@@ -11,6 +11,7 @@ import { suggestWeight } from '../utils/weightSuggestions';
 import { checkAndRecalculateWeights } from '../utils/autoRecalculation';
 import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
 import { calculatePricePerUnit, formatPricePerUnit, normalizeQuantity, QUANTITY_UNITS, detectShrinkflation } from '../utils/pricePerUnit';
+import { isFreePremiumPeriod } from '../services/premiumService';
 
 export default function CategoryDetailScreen({ route, navigation }) {
   const { category, editProductId } = route.params;
@@ -772,11 +773,25 @@ export default function CategoryDetailScreen({ route, navigation }) {
             style={[styles.scanButton, !isPremium && styles.scanButtonLocked]}
             onPress={() => {
               if (!isPremium) {
-                Alert.alert(
-                  '🔒 Premium-Feature',
-                  'Der Barcode Scanner ist ein Premium-Feature.\n\nAktiviere Premium in den Einstellungen, um während der Beta-Phase kostenlosen Zugriff zu erhalten!',
-                  [{ text: 'OK' }]
-                );
+                if (isFreePremiumPeriod()) {
+                  Alert.alert(
+                    'Premium-Feature',
+                    'Der Barcode Scanner ist ein Premium-Feature.\n\nAktiviere Premium in den Einstellungen, um kostenlosen Zugriff zu erhalten!',
+                    [
+                      { text: 'Abbrechen', style: 'cancel' },
+                      { text: 'Zu Einstellungen', onPress: () => navigation.navigate('Settings') }
+                    ]
+                  );
+                } else {
+                  Alert.alert(
+                    'Premium-Feature',
+                    'Der Barcode Scanner ist ein Premium-Feature.\n\nMit einem Abo erhältst du Zugriff auf alle Premium-Funktionen.',
+                    [
+                      { text: 'Abbrechen', style: 'cancel' },
+                      { text: 'Abo-Optionen anzeigen', onPress: () => navigation.navigate('Premium') }
+                    ]
+                  );
+                }
               } else {
                 handleOpenScan();
               }
@@ -788,7 +803,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               color={isPremium ? "#666" : "#999"} 
             />
             <Text style={[styles.scanButtonText, !isPremium && styles.scanButtonTextLocked]}>
-              Barcode {!isPremium && '🔒'}
+              Barcode {!isPremium && ''}
             </Text>
           </TouchableOpacity>
         )}

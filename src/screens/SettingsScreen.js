@@ -261,36 +261,7 @@ export default function SettingsScreen({ navigation }) {
         
         <View style={styles.itemSpacer} />
         
-        <TouchableOpacity 
-          style={[styles.settingItem, isDark && styles.settingItemDark]}
-          activeOpacity={0.7}
-          onPress={async () => {
-            if (!isFreePremiumPeriod() && !settings.isPremium) {
-              Alert.alert(
-                'Premium erforderlich',
-                'Die kostenlose Premium-Phase ist beendet. Möchtest du Premium abonnieren?',
-                [
-                  { text: 'Abbrechen', style: 'cancel' },
-                  { 
-                    text: 'Abo-Optionen anzeigen',
-                    onPress: () => navigation.navigate('Premium')
-                  }
-                ]
-              );
-              return;
-            }
-            const newValue = !settings.isPremium;
-            const newSettings = { ...settings, isPremium: newValue };
-            setSettings(newSettings);
-            await saveSettings(newSettings);
-            Alert.alert(
-              newValue ? 'Premium aktiviert' : 'Premium deaktiviert',
-              newValue 
-                ? 'Du hast jetzt Zugriff auf alle Premium-Funktionen!'
-                : 'Premium-Features wurden deaktiviert.'
-            );
-          }}
-        >
+        <View style={[styles.settingItem, isDark && styles.settingItemDark]}>
           <View style={styles.settingLabelContainer}>
             <Text style={[styles.settingLabel, isDark && styles.textDark]}>
               {settings.isPremium ? 'Premium aktiviert' : 'Premium aktivieren'}
@@ -304,12 +275,35 @@ export default function SettingsScreen({ navigation }) {
           </View>
           <Switch
             value={settings.isPremium}
-            disabled={!isFreePremiumPeriod() && !settings.isPremium}
-            onValueChange={() => {}}
+            onValueChange={async (newValue) => {
+              if (!isFreePremiumPeriod() && !settings.isPremium && newValue) {
+                Alert.alert(
+                  'Premium erforderlich',
+                  'Die kostenlose Premium-Phase ist beendet. Möchtest du Premium abonnieren?',
+                  [
+                    { text: 'Abbrechen', style: 'cancel' },
+                    { 
+                      text: 'Abo-Optionen anzeigen',
+                      onPress: () => navigation.navigate('Premium')
+                    }
+                  ]
+                );
+                return;
+              }
+              const newSettings = { ...settings, isPremium: newValue };
+              setSettings(newSettings);
+              await saveSettings(newSettings);
+              Alert.alert(
+                newValue ? 'Premium aktiviert' : 'Premium deaktiviert',
+                newValue 
+                  ? 'Du hast jetzt Zugriff auf alle Premium-Funktionen!'
+                  : 'Premium-Features wurden deaktiviert.'
+              );
+            }}
             trackColor={{ false: '#ccc', true: '#FF6B6B' }}
             thumbColor={settings.isPremium ? '#fff' : '#f4f3f4'}
           />
-        </TouchableOpacity>
+        </View>
         
         <View style={styles.itemSpacer} />
         

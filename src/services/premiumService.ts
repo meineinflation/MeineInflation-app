@@ -78,7 +78,12 @@ export const checkPremiumStatus = async (): Promise<boolean> => {
     }
 
     const customerInfo = await Purchases.getCustomerInfo();
-    return typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
+    console.log('[PremiumService] checkPremiumStatus - Active entitlements:', Object.keys(customerInfo.entitlements.active));
+    
+    const hasSpecificEntitlement = typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
+    const hasAnyEntitlement = Object.keys(customerInfo.entitlements.active).length > 0;
+    
+    return hasSpecificEntitlement || hasAnyEntitlement;
   } catch (error) {
     console.error('Error checking premium status:', error);
     return isFreePremiumPeriod();
@@ -109,14 +114,16 @@ export const purchasePackage = async (pkg: PurchasesPackage): Promise<boolean> =
     }
 
     const { customerInfo } = await Purchases.purchasePackage(pkg);
-    console.log('[PremiumService] Purchase completed, customerInfo:', JSON.stringify(customerInfo.entitlements, null, 2));
+    console.log('[PremiumService] Purchase completed');
     console.log('[PremiumService] Active entitlements:', Object.keys(customerInfo.entitlements.active));
-    console.log('[PremiumService] Looking for entitlement:', PREMIUM_ENTITLEMENT_ID);
     
-    const hasPremium = typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
-    console.log('[PremiumService] Has premium entitlement:', hasPremium);
+    const hasSpecificEntitlement = typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
+    const hasAnyEntitlement = Object.keys(customerInfo.entitlements.active).length > 0;
     
-    return hasPremium;
+    console.log('[PremiumService] Has specific entitlement:', hasSpecificEntitlement);
+    console.log('[PremiumService] Has any entitlement:', hasAnyEntitlement);
+    
+    return hasSpecificEntitlement || hasAnyEntitlement;
   } catch (error: any) {
     if (error.userCancelled) {
       console.log('[PremiumService] User cancelled purchase');
@@ -129,14 +136,28 @@ export const purchasePackage = async (pkg: PurchasesPackage): Promise<boolean> =
 
 export const restorePurchases = async (): Promise<boolean> => {
   try {
+    console.log('[PremiumService] Starting restore purchases...');
+    
     if (Platform.OS === 'web' || !isInitialized) {
+      console.log('[PremiumService] Restore failed: web or not initialized');
       return false;
     }
 
     const customerInfo = await Purchases.restorePurchases();
-    return typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
+    console.log('[PremiumService] Restore completed');
+    console.log('[PremiumService] All entitlements:', JSON.stringify(customerInfo.entitlements.all, null, 2));
+    console.log('[PremiumService] Active entitlements:', Object.keys(customerInfo.entitlements.active));
+    console.log('[PremiumService] Looking for:', PREMIUM_ENTITLEMENT_ID);
+    
+    const hasSpecificEntitlement = typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
+    const hasAnyEntitlement = Object.keys(customerInfo.entitlements.active).length > 0;
+    
+    console.log('[PremiumService] Has specific entitlement:', hasSpecificEntitlement);
+    console.log('[PremiumService] Has any entitlement:', hasAnyEntitlement);
+    
+    return hasSpecificEntitlement || hasAnyEntitlement;
   } catch (error) {
-    console.error('Error restoring purchases:', error);
+    console.error('[PremiumService] Error restoring purchases:', error);
     throw error;
   }
 };

@@ -21,6 +21,12 @@ MeineInflation is a React Native Expo app designed to help users track their per
 ## Bekannte Issues / Geplant
 - (keine aktuellen Issues)
 
+## Replit Einschränkungen (WICHTIG!)
+- **Git Lock Problem**: `eas build` kann NICHT von Replit aus gestartet werden (git index.lock Fehler)
+- **Build-Workflow**: User muss Build lokal starten oder über EAS Dashboard
+- **App Store Upload**: KEIN automatischer Upload! User lädt IPA manuell über Apple Transporter hoch
+- **OTA Updates**: `eas update` funktioniert meistens, aber manchmal auch git lock Probleme
+
 ## System Architecture
 
 ### UI/UX Decisions

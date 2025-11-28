@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
 import { 
@@ -17,6 +17,7 @@ export default function PremiumScreen({ navigation }) {
   const [purchasing, setPurchasing] = useState(false);
   const [offerings, setOfferings] = useState(null);
   const [isPremium, setIsPremium] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState('annual');
 
   useEffect(() => {
     loadData();
@@ -38,7 +39,10 @@ export default function PremiumScreen({ navigation }) {
     }
   };
 
-  const handlePurchase = async (pkg) => {
+  const handlePurchase = async () => {
+    const pkg = selectedPlan === 'annual' ? annualPackage : monthlyPackage;
+    if (!pkg) return;
+
     try {
       setPurchasing(true);
       const success = await purchasePackage(pkg);
@@ -94,13 +98,21 @@ export default function PremiumScreen({ navigation }) {
     return (
       <View style={[styles.container, isDark && styles.containerDark]}>
         <View style={styles.successContainer}>
-          <Ionicons name="checkmark-circle" size={80} color="#4CAF50" />
+          <View style={styles.successIconContainer}>
+            <Ionicons name="checkmark-circle" size={80} color="#4CAF50" />
+          </View>
           <Text style={[styles.successTitle, isDark && styles.textDark]}>
             Premium aktiv
           </Text>
           <Text style={[styles.successSubtitle, isDark && styles.textDarkMuted]}>
             Du hast Zugriff auf alle Premium-Funktionen
           </Text>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+          >
+            <Text style={styles.backButtonText}>Zurück</Text>
+          </TouchableOpacity>
         </View>
       </View>
     );
@@ -109,150 +121,195 @@ export default function PremiumScreen({ navigation }) {
   const monthlyPackage = offerings?.availablePackages?.find(p => p.packageType === 'MONTHLY');
   const annualPackage = offerings?.availablePackages?.find(p => p.packageType === 'ANNUAL');
 
+  const features = [
+    {
+      icon: 'infinite-outline',
+      title: 'Unbegrenzte Artikel',
+      description: 'Erfasse so viele Ausgaben wie du möchtest ohne Einschränkungen.'
+    },
+    {
+      icon: 'barcode-outline',
+      title: 'Barcode-Scanner',
+      description: 'Scanne Produkte und füge sie schnell zu deinen Ausgaben hinzu.'
+    },
+    {
+      icon: 'stats-chart-outline',
+      title: 'Erweiterte Statistiken',
+      description: 'Detaillierte Analysen, Preistreiber und 5-Jahres-Projektionen.'
+    },
+    {
+      icon: 'cloud-download-outline',
+      title: 'CSV Export & Import',
+      description: 'Sichere deine Daten und importiere sie auf anderen Geräten.'
+    },
+  ];
+
   return (
-    <ScrollView style={[styles.container, isDark && styles.containerDark]}>
-      <View style={styles.header}>
-        <Ionicons name="star" size={60} color="#FF6B6B" />
-        <Text style={[styles.title, isDark && styles.textDark]}>
-          MeineInflation Pro
-        </Text>
-        <Text style={[styles.subtitle, isDark && styles.textDarkMuted]}>
-          Alle Premium-Funktionen freischalten
-        </Text>
-      </View>
+    <View style={[styles.container, isDark && styles.containerDark]}>
+      <TouchableOpacity 
+        style={styles.closeButton}
+        onPress={() => navigation.goBack()}
+      >
+        <Ionicons name="close" size={28} color={isDark ? '#fff' : '#333'} />
+      </TouchableOpacity>
 
-      <View style={styles.featuresSection}>
-        <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-          Premium-Funktionen
-        </Text>
-        
-        <View style={[styles.featureItem, isDark && styles.featureItemDark]}>
-          <Ionicons name="infinite" size={24} color="#FF6B6B" />
-          <Text style={[styles.featureText, isDark && styles.textDark]}>
-            Unbegrenzte Artikel erfassen
-          </Text>
-        </View>
-        
-        <View style={[styles.featureItem, isDark && styles.featureItemDark]}>
-          <Ionicons name="barcode" size={24} color="#FF6B6B" />
-          <Text style={[styles.featureText, isDark && styles.textDark]}>
-            Barcode-Scanner
-          </Text>
-        </View>
-        
-        <View style={[styles.featureItem, isDark && styles.featureItemDark]}>
-          <Ionicons name="stats-chart" size={24} color="#FF6B6B" />
-          <Text style={[styles.featureText, isDark && styles.textDark]}>
-            Erweiterte Statistiken
-          </Text>
-        </View>
-        
-        <View style={[styles.featureItem, isDark && styles.featureItemDark]}>
-          <Ionicons name="download" size={24} color="#FF6B6B" />
-          <Text style={[styles.featureText, isDark && styles.textDark]}>
-            CSV Export & Import
-          </Text>
-        </View>
-        
-        <View style={[styles.featureItem, isDark && styles.featureItemDark]}>
-          <Ionicons name="trending-up" size={24} color="#FF6B6B" />
-          <Text style={[styles.featureText, isDark && styles.textDark]}>
-            Preistreiber-Analyse
-          </Text>
-        </View>
-        
-        <View style={[styles.featureItem, isDark && styles.featureItemDark]}>
-          <Ionicons name="calendar" size={24} color="#FF6B6B" />
-          <Text style={[styles.featureText, isDark && styles.textDark]}>
-            5-Jahres Budget-Projektion
-          </Text>
-        </View>
-      </View>
-
-      {/* Debug Info */}
-      <View style={[styles.debugSection, isDark && styles.debugSectionDark]}>
-        <Text style={[styles.debugText, isDark && styles.textDarkMuted]}>
-          Debug: Offerings = {offerings ? 'geladen' : 'null'}, Packages = {offerings?.availablePackages?.length || 0}
-        </Text>
-      </View>
-
-      {offerings ? (
-        <View style={styles.packagesSection}>
-          {annualPackage && (
-            <TouchableOpacity
-              style={[styles.packageCard, styles.packageCardHighlight, isDark && styles.packageCardDark]}
-              onPress={() => handlePurchase(annualPackage)}
-              disabled={purchasing}
-            >
-              <View style={styles.saveBadge}>
-                <Text style={styles.saveBadgeText}>Spare 2 Monate</Text>
-              </View>
-              <Text style={[styles.packageTitle, isDark && styles.textDark]}>
-                Jahres-Abo
-              </Text>
-              <Text style={[styles.packagePrice, isDark && styles.textDark]}>
-                {formatPrice(annualPackage.product.price)} / Jahr
-              </Text>
-              <Text style={[styles.packageSubtext, isDark && styles.textDarkMuted]}>
-                = {formatPrice(annualPackage.product.price / 12)} pro Monat
-              </Text>
-            </TouchableOpacity>
-          )}
-
-          {monthlyPackage && (
-            <TouchableOpacity
-              style={[styles.packageCard, isDark && styles.packageCardDark]}
-              onPress={() => handlePurchase(monthlyPackage)}
-              disabled={purchasing}
-            >
-              <Text style={[styles.packageTitle, isDark && styles.textDark]}>
-                Monats-Abo
-              </Text>
-              <Text style={[styles.packagePrice, isDark && styles.textDark]}>
-                {formatPrice(monthlyPackage.product.price)} / Monat
-              </Text>
-            </TouchableOpacity>
-          )}
-        </View>
-      ) : (
-        <View style={styles.errorSection}>
-          <Text style={[styles.errorText, isDark && styles.textDarkMuted]}>
-            Abo-Optionen konnten nicht geladen werden.
-          </Text>
-          <Text style={[styles.errorSubtext, isDark && styles.textDarkMuted]}>
-            Bitte stelle sicher, dass du mit dem Internet verbunden bist.
-          </Text>
-        </View>
-      )}
-
-      {purchasing && (
-        <View style={styles.purchasingOverlay}>
-          <ActivityIndicator size="large" color="#FF6B6B" />
-        </View>
-      )}
-
-      <TouchableOpacity
+      <TouchableOpacity 
         style={styles.restoreButton}
         onPress={handleRestore}
         disabled={purchasing}
       >
         <Text style={[styles.restoreText, isDark && styles.textDarkMuted]}>
-          Bereits gekauft? Wiederherstellen
+          Wiederherstellen
         </Text>
       </TouchableOpacity>
 
-      <Text style={[styles.legalText, isDark && styles.textDarkMuted]}>
-        Das Abo verlängert sich automatisch, sofern es nicht mindestens 24 Stunden vor Ablauf gekündigt wird. 
-        Die Zahlung wird über dein App Store Konto abgewickelt.
-      </Text>
-    </ScrollView>
+      <ScrollView 
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <Text style={[styles.title, isDark && styles.textDark]}>Schalte</Text>
+          <Text style={[styles.titleHighlight]}>alle Features</Text>
+          <Text style={[styles.title, isDark && styles.textDark]}>frei</Text>
+        </View>
+
+        <View style={styles.featuresSection}>
+          {features.map((feature, index) => (
+            <View key={index} style={styles.featureItem}>
+              <View style={[styles.featureIconContainer, { backgroundColor: '#FF6B6B20' }]}>
+                <Ionicons name={feature.icon} size={24} color="#FF6B6B" />
+              </View>
+              <View style={styles.featureTextContainer}>
+                <Text style={[styles.featureTitle, isDark && styles.textDark]}>
+                  {feature.title}
+                </Text>
+                <Text style={[styles.featureDescription, isDark && styles.textDarkMuted]}>
+                  {feature.description}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        {offerings ? (
+          <View style={styles.plansSection}>
+            {monthlyPackage && (
+              <TouchableOpacity
+                style={[
+                  styles.planCard,
+                  isDark && styles.planCardDark,
+                  selectedPlan === 'monthly' && styles.planCardSelected,
+                ]}
+                onPress={() => setSelectedPlan('monthly')}
+              >
+                <View style={styles.planRadio}>
+                  <View style={[
+                    styles.planRadioInner,
+                    selectedPlan === 'monthly' && styles.planRadioSelected
+                  ]} />
+                </View>
+                <View style={styles.planInfo}>
+                  <Text style={[styles.planName, isDark && styles.textDark]}>Monatlich</Text>
+                  <Text style={[styles.planSubtext, isDark && styles.textDarkMuted]}>
+                    Monatlich kündbar
+                  </Text>
+                </View>
+                <Text style={[styles.planPrice, isDark && styles.textDark]}>
+                  {formatPrice(monthlyPackage.product.price)}
+                </Text>
+              </TouchableOpacity>
+            )}
+
+            {annualPackage && (
+              <TouchableOpacity
+                style={[
+                  styles.planCard,
+                  isDark && styles.planCardDark,
+                  selectedPlan === 'annual' && styles.planCardSelected,
+                ]}
+                onPress={() => setSelectedPlan('annual')}
+              >
+                <View style={styles.bestPriceBadge}>
+                  <Ionicons name="checkmark" size={12} color="#fff" />
+                  <Text style={styles.bestPriceBadgeText}>Bester Preis</Text>
+                </View>
+                <View style={styles.planRadio}>
+                  <View style={[
+                    styles.planRadioInner,
+                    selectedPlan === 'annual' && styles.planRadioSelected
+                  ]} />
+                </View>
+                <View style={styles.planInfo}>
+                  <Text style={[styles.planName, isDark && styles.textDark]}>Jährlich</Text>
+                  <Text style={[styles.planSubtext, isDark && styles.textDarkMuted]}>
+                    {formatPrice(annualPackage.product.price)} / Jahr
+                  </Text>
+                </View>
+                <View style={styles.planPriceContainer}>
+                  <Text style={[styles.planPrice, isDark && styles.textDark]}>
+                    {formatPrice(annualPackage.product.price / 12)}
+                  </Text>
+                  <Text style={[styles.planPriceSubtext, isDark && styles.textDarkMuted]}>
+                    pro Monat
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            )}
+          </View>
+        ) : (
+          <View style={styles.errorSection}>
+            <View style={[styles.errorCard, isDark && styles.errorCardDark]}>
+              <Ionicons name="cloud-offline-outline" size={40} color="#999" />
+              <Text style={[styles.errorText, isDark && styles.textDarkMuted]}>
+                Abo-Optionen konnten nicht geladen werden.
+              </Text>
+              <Text style={[styles.errorSubtext, isDark && styles.textDarkMuted]}>
+                Bitte prüfe deine Internetverbindung und versuche es erneut.
+              </Text>
+              <TouchableOpacity style={styles.retryButton} onPress={loadData}>
+                <Text style={styles.retryButtonText}>Erneut versuchen</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
+        <TouchableOpacity
+          style={[styles.continueButton, !offerings && styles.continueButtonDisabled]}
+          onPress={handlePurchase}
+          disabled={purchasing || !offerings}
+        >
+          {purchasing ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.continueButtonText}>Fortfahren</Text>
+          )}
+        </TouchableOpacity>
+
+        <View style={styles.legalSection}>
+          <Text style={[styles.legalText, isDark && styles.textDarkMuted]}>
+            Das Abo verlängert sich automatisch, sofern es nicht mindestens 24 Stunden vor Ablauf gekündigt wird. 
+            Die Zahlung wird über dein App Store Konto abgewickelt.
+          </Text>
+          <View style={styles.legalLinks}>
+            <TouchableOpacity onPress={() => Linking.openURL('https://meineinflation.at/nutzungsbedingungen/')}>
+              <Text style={styles.legalLink}>Nutzungsbedingungen</Text>
+            </TouchableOpacity>
+            <Text style={[styles.legalDivider, isDark && styles.textDarkMuted]}>|</Text>
+            <TouchableOpacity onPress={() => Linking.openURL('https://meineinflation.at/datenschutz/')}>
+              <Text style={styles.legalLink}>Datenschutz</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#faf8f5',
   },
   containerDark: {
     backgroundColor: '#121212',
@@ -261,7 +318,48 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#faf8f5',
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 50,
+    left: 20,
+    zIndex: 10,
+    padding: 8,
+  },
+  restoreButton: {
+    position: 'absolute',
+    top: 58,
+    right: 20,
+    zIndex: 10,
+  },
+  restoreText: {
+    fontSize: 14,
+    color: '#666',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingTop: 100,
+    paddingBottom: 40,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: 40,
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: '600',
+    color: '#333',
+    lineHeight: 40,
+  },
+  titleHighlight: {
+    fontSize: 32,
+    fontWeight: '600',
+    fontStyle: 'italic',
+    color: '#FF6B6B',
+    lineHeight: 40,
   },
   successContainer: {
     flex: 1,
@@ -269,10 +367,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 40,
   },
+  successIconContainer: {
+    marginBottom: 20,
+  },
   successTitle: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '600',
-    marginTop: 20,
     color: '#333',
   },
   successSubtitle: {
@@ -281,21 +381,17 @@ const styles = StyleSheet.create({
     marginTop: 10,
     textAlign: 'center',
   },
-  header: {
-    alignItems: 'center',
-    paddingVertical: 40,
-    paddingHorizontal: 20,
+  backButton: {
+    marginTop: 30,
+    backgroundColor: '#FF6B6B',
+    paddingHorizontal: 40,
+    paddingVertical: 14,
+    borderRadius: 30,
   },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    marginTop: 16,
-    color: '#333',
-  },
-  subtitle: {
+  backButtonText: {
+    color: '#fff',
     fontSize: 16,
-    color: '#666',
-    marginTop: 8,
+    fontWeight: '600',
   },
   textDark: {
     color: '#e0e0e0',
@@ -304,90 +400,137 @@ const styles = StyleSheet.create({
     color: '#888',
   },
   featuresSection: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
     marginBottom: 30,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 16,
-    color: '#333',
   },
   featureItem: {
     flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 10,
-  },
-  featureItemDark: {
-    backgroundColor: '#1e1e1e',
-  },
-  featureText: {
-    fontSize: 16,
-    marginLeft: 16,
-    color: '#333',
-  },
-  packagesSection: {
-    paddingHorizontal: 20,
+    alignItems: 'flex-start',
     marginBottom: 20,
   },
-  packageCard: {
+  featureIconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  featureTextContainer: {
+    flex: 1,
+  },
+  featureTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 4,
+  },
+  featureDescription: {
+    fontSize: 14,
+    color: '#666',
+    lineHeight: 20,
+  },
+  plansSection: {
+    paddingHorizontal: 24,
+    marginBottom: 24,
+  },
+  planCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#fff',
     borderRadius: 16,
-    padding: 24,
-    marginBottom: 16,
-    alignItems: 'center',
+    padding: 20,
+    marginBottom: 12,
     borderWidth: 2,
-    borderColor: '#e0e0e0',
+    borderColor: '#e8e8e8',
   },
-  packageCardHighlight: {
-    borderColor: '#FF6B6B',
-  },
-  packageCardDark: {
+  planCardDark: {
     backgroundColor: '#1e1e1e',
     borderColor: '#333',
   },
-  saveBadge: {
+  planCardSelected: {
+    borderColor: '#FF6B6B',
+    backgroundColor: '#fff5f5',
+  },
+  bestPriceBadge: {
     position: 'absolute',
-    top: -12,
+    top: -10,
+    left: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#FF6B6B',
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
   },
-  saveBadgeText: {
+  bestPriceBadgeText: {
     color: '#fff',
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '600',
+    marginLeft: 4,
   },
-  packageTitle: {
+  planRadio: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#ccc',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  planRadioInner: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: 'transparent',
+  },
+  planRadioSelected: {
+    backgroundColor: '#FF6B6B',
+  },
+  planInfo: {
+    flex: 1,
+  },
+  planName: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+  },
+  planSubtext: {
+    fontSize: 13,
+    color: '#888',
+    marginTop: 2,
+  },
+  planPrice: {
     fontSize: 20,
-    fontWeight: '600',
-    marginTop: 8,
-    color: '#333',
-  },
-  packagePrice: {
-    fontSize: 28,
     fontWeight: '700',
-    marginTop: 8,
     color: '#333',
   },
-  packageSubtext: {
-    fontSize: 14,
-    color: '#666',
-    marginTop: 4,
+  planPriceContainer: {
+    alignItems: 'flex-end',
+  },
+  planPriceSubtext: {
+    fontSize: 12,
+    color: '#888',
   },
   errorSection: {
-    paddingHorizontal: 20,
-    paddingVertical: 30,
+    paddingHorizontal: 24,
+    marginBottom: 24,
+  },
+  errorCard: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 30,
     alignItems: 'center',
+  },
+  errorCardDark: {
+    backgroundColor: '#1e1e1e',
   },
   errorText: {
     fontSize: 16,
     color: '#666',
     textAlign: 'center',
+    marginTop: 16,
   },
   errorSubtext: {
     fontSize: 14,
@@ -395,40 +538,55 @@ const styles = StyleSheet.create({
     marginTop: 8,
     textAlign: 'center',
   },
-  purchasingOverlay: {
-    padding: 20,
-    alignItems: 'center',
+  retryButton: {
+    marginTop: 20,
+    backgroundColor: '#FF6B6B20',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 20,
   },
-  restoreButton: {
-    padding: 20,
-    alignItems: 'center',
-  },
-  restoreText: {
+  retryButtonText: {
+    color: '#FF6B6B',
     fontSize: 14,
-    color: '#666',
-    textDecorationLine: 'underline',
+    fontWeight: '600',
+  },
+  continueButton: {
+    backgroundColor: '#FF6B6B',
+    marginHorizontal: 24,
+    paddingVertical: 18,
+    borderRadius: 30,
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  continueButtonDisabled: {
+    backgroundColor: '#ccc',
+  },
+  continueButtonText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  legalSection: {
+    paddingHorizontal: 30,
+    alignItems: 'center',
   },
   legalText: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#999',
     textAlign: 'center',
-    paddingHorizontal: 30,
-    paddingBottom: 40,
-    lineHeight: 18,
+    lineHeight: 16,
+    marginBottom: 12,
   },
-  debugSection: {
-    backgroundColor: '#fffbe6',
-    padding: 10,
-    marginHorizontal: 20,
-    marginBottom: 10,
-    borderRadius: 8,
+  legalLinks: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-  debugSectionDark: {
-    backgroundColor: '#333',
-  },
-  debugText: {
+  legalLink: {
     fontSize: 12,
-    color: '#666',
-    textAlign: 'center',
+    color: '#FF6B6B',
+  },
+  legalDivider: {
+    marginHorizontal: 10,
+    color: '#999',
   },
 });

@@ -7,6 +7,7 @@ import Purchases, {
 } from 'react-native-purchases';
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const getExtra = (): Record<string, any> => {
   if (Constants.expoConfig?.extra) {
@@ -34,8 +35,30 @@ console.log('[PremiumService] Android Key available:', !!REVENUECAT_ANDROID_KEY)
 
 const PREMIUM_ENTITLEMENT_ID = 'MeineInflation Pro';
 const FREE_PREMIUM_END_DATE = new Date('2026-01-01T00:00:00');
+const APP_USER_ID_KEY = '@meineinflation_app_user_id';
 
 let isInitialized = false;
+
+const generateAppUserId = (): string => {
+  return 'user_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+};
+
+const getOrCreateAppUserId = async (): Promise<string> => {
+  try {
+    let userId = await AsyncStorage.getItem(APP_USER_ID_KEY);
+    if (!userId) {
+      userId = generateAppUserId();
+      await AsyncStorage.setItem(APP_USER_ID_KEY, userId);
+      console.log('[PremiumService] Created new App User ID:', userId);
+    } else {
+      console.log('[PremiumService] Using existing App User ID:', userId);
+    }
+    return userId;
+  } catch (error) {
+    console.error('[PremiumService] Error getting App User ID:', error);
+    return generateAppUserId();
+  }
+};
 
 export const initializePurchases = async (): Promise<void> => {
   if (isInitialized) return;
@@ -53,10 +76,13 @@ export const initializePurchases = async (): Promise<void> => {
       return;
     }
 
+    // Get or create a persistent App User ID
+    const appUserId = await getOrCreateAppUserId();
+
     Purchases.setLogLevel(LOG_LEVEL.DEBUG);
-    await Purchases.configure({ apiKey });
+    await Purchases.configure({ apiKey, appUserID: appUserId });
     isInitialized = true;
-    console.log('[PremiumService] RevenueCat configured successfully');
+    console.log('[PremiumService] RevenueCat configured with App User ID:', appUserId);
     
     // Sync purchases from App Store to ensure entitlements are up-to-date
     console.log('[PremiumService] Syncing purchases...');
@@ -66,6 +92,7 @@ export const initializePurchases = async (): Promise<void> => {
     // Check current entitlements after sync
     const customerInfo = await Purchases.getCustomerInfo();
     console.log('[PremiumService] After sync - Active entitlements:', Object.keys(customerInfo.entitlements.active));
+    console.log('[PremiumService] Current App User ID from RC:', customerInfo.originalAppUserId);
   } catch (error) {
     console.error('[PremiumService] Error initializing RevenueCat:', error);
   }

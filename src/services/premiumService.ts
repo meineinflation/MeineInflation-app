@@ -42,23 +42,32 @@ export const initializePurchases = async (): Promise<void> => {
   
   try {
     if (Platform.OS === 'web') {
-      console.log('RevenueCat not supported on web');
+      console.log('[PremiumService] RevenueCat not supported on web');
       return;
     }
 
     const apiKey = Platform.OS === 'ios' ? REVENUECAT_IOS_KEY : REVENUECAT_ANDROID_KEY;
     
     if (!apiKey) {
-      console.log('RevenueCat API key not configured for', Platform.OS);
+      console.log('[PremiumService] RevenueCat API key not configured for', Platform.OS);
       return;
     }
 
     Purchases.setLogLevel(LOG_LEVEL.DEBUG);
     await Purchases.configure({ apiKey });
     isInitialized = true;
-    console.log('RevenueCat initialized successfully');
+    console.log('[PremiumService] RevenueCat configured successfully');
+    
+    // Sync purchases from App Store to ensure entitlements are up-to-date
+    console.log('[PremiumService] Syncing purchases...');
+    await Purchases.syncPurchases();
+    console.log('[PremiumService] Purchases synced successfully');
+    
+    // Check current entitlements after sync
+    const customerInfo = await Purchases.getCustomerInfo();
+    console.log('[PremiumService] After sync - Active entitlements:', Object.keys(customerInfo.entitlements.active));
   } catch (error) {
-    console.error('Error initializing RevenueCat:', error);
+    console.error('[PremiumService] Error initializing RevenueCat:', error);
   }
 };
 

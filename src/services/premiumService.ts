@@ -172,6 +172,7 @@ export const getOfferings = async (): Promise<PurchasesOffering | null> => {
 export const purchasePackage = async (pkg: PurchasesPackage): Promise<boolean> => {
   try {
     console.log('[PremiumService] Starting purchase for package:', pkg.identifier);
+    console.log('[PremiumService] Package product ID:', pkg.product.identifier);
     
     if (Platform.OS === 'web' || !isInitialized) {
       console.log('[PremiumService] Purchase failed: web or not initialized');
@@ -181,37 +182,50 @@ export const purchasePackage = async (pkg: PurchasesPackage): Promise<boolean> =
     const { customerInfo } = await Purchases.purchasePackage(pkg);
     console.log('[PremiumService] Purchase completed');
     console.log('[PremiumService] Active entitlements:', Object.keys(customerInfo.entitlements.active));
+    console.log('[PremiumService] Active subscriptions:', customerInfo.activeSubscriptions);
     
     const hasSpecificEntitlement = typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
     const hasAnyEntitlement = Object.keys(customerInfo.entitlements.active).length > 0;
+    const hasActiveSubscription = customerInfo.activeSubscriptions.length > 0;
     
     console.log('[PremiumService] Has specific entitlement:', hasSpecificEntitlement);
     console.log('[PremiumService] Has any entitlement:', hasAnyEntitlement);
+    console.log('[PremiumService] Has active subscription:', hasActiveSubscription);
     
-    return hasSpecificEntitlement || hasAnyEntitlement;
+    return hasSpecificEntitlement || hasAnyEntitlement || hasActiveSubscription;
   } catch (error: any) {
     console.log('[PremiumService] Purchase error code:', error.code);
     console.log('[PremiumService] Purchase error message:', error.message);
+    console.log('[PremiumService] Purchase error userCancelled:', error.userCancelled);
+    console.log('[PremiumService] Full error:', JSON.stringify(error, null, 2));
     
     if (error.userCancelled) {
       console.log('[PremiumService] User cancelled purchase');
       return false;
     }
     
-    // Handle "already purchased" case - check current entitlements
+    // Handle "already purchased" case - sync and check entitlements
     if (error.code === 'PRODUCT_ALREADY_PURCHASED' || 
         error.code === '6' ||
-        (error.message && error.message.includes('already'))) {
-      console.log('[PremiumService] Product already purchased, checking entitlements...');
+        error.code === 'RECEIPT_ALREADY_IN_USE' ||
+        (error.message && (error.message.includes('already') || error.message.includes('Already')))) {
+      console.log('[PremiumService] Product already purchased, syncing and checking...');
       try {
+        await Purchases.syncPurchases();
         const customerInfo = await Purchases.getCustomerInfo();
+        console.log('[PremiumService] After sync - Active subscriptions:', customerInfo.activeSubscriptions);
+        console.log('[PremiumService] After sync - Purchased products:', customerInfo.allPurchasedProductIdentifiers);
+        
         const hasAnyEntitlement = Object.keys(customerInfo.entitlements.active).length > 0;
-        console.log('[PremiumService] After already-purchased check, has entitlement:', hasAnyEntitlement);
-        if (hasAnyEntitlement) {
+        const hasActiveSubscription = customerInfo.activeSubscriptions.length > 0;
+        const hasPurchasedProducts = customerInfo.allPurchasedProductIdentifiers.length > 0;
+        
+        if (hasAnyEntitlement || hasActiveSubscription || hasPurchasedProducts) {
+          console.log('[PremiumService] Found existing purchase, returning true');
           return true;
         }
       } catch (e) {
-        console.error('[PremiumService] Error checking entitlements after already-purchased:', e);
+        console.error('[PremiumService] Error checking after already-purchased:', e);
       }
     }
     
@@ -229,19 +243,31 @@ export const restorePurchases = async (): Promise<boolean> => {
       return false;
     }
 
+    // First sync purchases from App Store
+    console.log('[PremiumService] Syncing purchases before restore...');
+    await Purchases.syncPurchases();
+    
     const customerInfo = await Purchases.restorePurchases();
     console.log('[PremiumService] Restore completed');
+    console.log('[PremiumService] Original App User ID:', customerInfo.originalAppUserId);
     console.log('[PremiumService] All entitlements:', JSON.stringify(customerInfo.entitlements.all, null, 2));
     console.log('[PremiumService] Active entitlements:', Object.keys(customerInfo.entitlements.active));
-    console.log('[PremiumService] Looking for:', PREMIUM_ENTITLEMENT_ID);
+    console.log('[PremiumService] Active subscriptions:', customerInfo.activeSubscriptions);
+    console.log('[PremiumService] All purchased product IDs:', customerInfo.allPurchasedProductIdentifiers);
+    console.log('[PremiumService] Looking for entitlement:', PREMIUM_ENTITLEMENT_ID);
     
     const hasSpecificEntitlement = typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
     const hasAnyEntitlement = Object.keys(customerInfo.entitlements.active).length > 0;
+    const hasActiveSubscription = customerInfo.activeSubscriptions.length > 0;
+    const hasPurchasedProducts = customerInfo.allPurchasedProductIdentifiers.length > 0;
     
     console.log('[PremiumService] Has specific entitlement:', hasSpecificEntitlement);
     console.log('[PremiumService] Has any entitlement:', hasAnyEntitlement);
+    console.log('[PremiumService] Has active subscription:', hasActiveSubscription);
+    console.log('[PremiumService] Has purchased products:', hasPurchasedProducts);
     
-    return hasSpecificEntitlement || hasAnyEntitlement;
+    // Return true if any indication of premium
+    return hasSpecificEntitlement || hasAnyEntitlement || hasActiveSubscription || hasPurchasedProducts;
   } catch (error) {
     console.error('[PremiumService] Error restoring purchases:', error);
     throw error;

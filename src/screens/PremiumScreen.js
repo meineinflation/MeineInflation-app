@@ -43,11 +43,13 @@ export default function PremiumScreen({ navigation }) {
     const pkg = selectedPlan === 'annual' ? annualPackage : monthlyPackage;
     if (!pkg) {
       console.log('[PremiumScreen] No package selected');
+      Alert.alert('Fehler', 'Kein Abo-Paket ausgewählt.');
       return;
     }
 
     try {
       console.log('[PremiumScreen] Starting purchase for:', selectedPlan);
+      console.log('[PremiumScreen] Package:', pkg.identifier, pkg.product.identifier);
       setPurchasing(true);
       const success = await purchasePackage(pkg);
       console.log('[PremiumScreen] Purchase result:', success);
@@ -62,11 +64,28 @@ export default function PremiumScreen({ navigation }) {
           [{ text: 'OK', onPress: () => navigation.goBack() }]
         );
       } else {
-        console.log('[PremiumScreen] Purchase returned false - user may have cancelled or entitlement not found');
+        console.log('[PremiumScreen] Purchase returned false - user may have cancelled');
+        // Don't show error for user cancellation
       }
     } catch (error) {
       console.error('[PremiumScreen] Purchase error:', error);
-      Alert.alert('Fehler', 'Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es erneut.');
+      console.error('[PremiumScreen] Error details:', JSON.stringify(error, null, 2));
+      
+      // Check if it's an "already purchased" error that should be treated as success
+      if (error.code === 'PRODUCT_ALREADY_PURCHASED' || 
+          error.code === '6' ||
+          (error.message && error.message.includes('already'))) {
+        setIsPremium(true);
+        const settings = await getSettings();
+        await saveSettings({ ...settings, isPremium: true });
+        Alert.alert(
+          'Premium bereits aktiv',
+          'Du hast dieses Abo bereits. Dein Premium-Status wurde aktiviert.',
+          [{ text: 'OK', onPress: () => navigation.goBack() }]
+        );
+      } else if (!error.userCancelled) {
+        Alert.alert('Fehler', 'Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es erneut.');
+      }
     } finally {
       setPurchasing(false);
     }

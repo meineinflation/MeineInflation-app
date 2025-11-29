@@ -61,6 +61,15 @@ The application is built with React Native and Expo SDK. State management and da
 - iOS API Key: REVENUECAT_IOS_KEY
 - Android API Key: REVENUECAT_ANDROID_KEY (noch nicht konfiguriert)
 
+**Launch-Plan 01.01.2026:**
+- **Status:** RevenueCat-Integration GETESTET und FUNKTIONIERT (Sandbox-Abo wurde korrekt erkannt)
+- **Automatischer Umschaltzeitpunkt:** 01.01.2026 00:00 Uhr
+- **Was passiert:** App prüft RevenueCat statt automatisch Premium zu gewähren
+- **Test am 01.01.:** Verifizieren dass echte Abos erkannt werden
+- **Fallback bei Problemen:** `FREE_PREMIUM_END_DATE` in `src/services/premiumService.ts` verlängern (z.B. auf 2026-01-15), dann OTA-Update pushen
+- **OTA-Update Befehl:** `eas update --branch production --message "Extend free premium"`
+- **Bekannte Limitierung:** Jede Neuinstallation generiert neue App User ID - Customers erscheinen erst in RevenueCat nach erstem Kauf/Restore
+
 **WICHTIG - Constants.expoConfig in EAS Builds:**
 - In EAS/TestFlight Builds ist `Constants.expoConfig` oft undefined!
 - premiumService.ts nutzt Fallback-Kette: `Constants.expoConfig?.extra` → `Constants.manifest?.extra` → `Updates.manifest?.extra`

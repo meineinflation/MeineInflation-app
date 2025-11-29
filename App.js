@@ -84,17 +84,25 @@ function AppContent() {
         // Check for OTA updates in production
         if (!__DEV__) {
           try {
+            console.log('[Updates] Checking for updates...');
+            console.log('[Updates] Channel:', Updates.channel);
+            console.log('[Updates] Runtime Version:', Updates.runtimeVersion);
+            console.log('[Updates] Current Update ID:', Updates.updateId);
+            
             const update = await Updates.checkForUpdateAsync();
+            console.log('[Updates] Check result:', JSON.stringify(update));
+            
             if (update.isAvailable) {
               console.log('[Updates] New update available, downloading...');
               await Updates.fetchUpdateAsync();
               console.log('[Updates] Update downloaded, reloading app...');
               await Updates.reloadAsync();
-              // App will restart here with new update
+            } else {
+              console.log('[Updates] No update available (already on latest)');
             }
           } catch (updateError) {
-            // Fail silently, don't block app startup
-            console.log('[Updates] Update check failed:', updateError);
+            console.log('[Updates] Update check failed:', updateError.message);
+            console.log('[Updates] Error details:', JSON.stringify(updateError));
           }
         }
         

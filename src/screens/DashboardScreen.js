@@ -10,6 +10,7 @@ import { onProductsRefresh } from '../services/eventBus';
 import { CATEGORIES } from '../types';
 import { getFilteredAndSortedCategories } from '../utils/categoryUtils';
 import { isFreePremiumPeriod } from '../services/premiumService';
+import { useAdaptiveLayout } from '../hooks/useAdaptiveLayout';
 import i18n from '../utils/i18n';
 import ShareCard from '../components/ShareCard';
 import AdaptiveContainer from '../components/AdaptiveContainer';
@@ -27,6 +28,7 @@ export default function DashboardScreen({ navigation }) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const shareCardRef = useRef();
+  const { getIconSize, getFontSize, getCategoryCardWidth, sizeClass } = useAdaptiveLayout();
 
   // Helper to format rate with explicit sign
   const formatRate = (rate) => {
@@ -220,11 +222,18 @@ export default function DashboardScreen({ navigation }) {
           ).map((category) => (
             <TouchableOpacity
               key={category.id}
-              style={[styles.categoryQuickCard, { borderColor: category.color }]}
+              style={[
+                styles.categoryQuickCard, 
+                { borderColor: category.color, width: getCategoryCardWidth() }
+              ]}
               onPress={() => navigation.navigate('CategoryDetail', { category })}
             >
-              <Ionicons name={category.iconName} size={28} color={category.color} />
-              <Text style={[styles.categoryQuickLabel, isDark && styles.textDark]} numberOfLines={2}>
+              <Ionicons name={category.iconName} size={getIconSize(28)} color={category.color} />
+              <Text style={[
+                styles.categoryQuickLabel, 
+                isDark && styles.textDark,
+                { fontSize: getFontSize(11) }
+              ]} numberOfLines={2}>
                 {category.name}
               </Text>
             </TouchableOpacity>
@@ -593,7 +602,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   categoryQuickCard: {
-    width: '30%',
     aspectRatio: 1,
     backgroundColor: '#fff',
     borderRadius: 12,

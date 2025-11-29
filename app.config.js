@@ -10,7 +10,7 @@ export default {
     userInterfaceStyle: "automatic",
     splash: {
       image: "./assets/splash.png",
-      resizeMode: "contain",
+      resizeMode: "cover",
       backgroundColor: "#FFFFFF"
     },
     ios: {

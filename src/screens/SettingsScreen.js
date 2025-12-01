@@ -316,6 +316,23 @@ export default function SettingsScreen({ navigation }) {
             }
           </Text>
         </View>
+        
+        <View style={styles.itemSpacer} />
+        
+        <TouchableOpacity 
+          style={[styles.settingItem, isDark && styles.settingItemDark]}
+          onPress={() => navigation.navigate('Premium')}
+        >
+          <View style={styles.settingLabelContainer}>
+            <Text style={[styles.settingLabel, isDark && styles.textDark]}>
+              Abo-Optionen anzeigen
+            </Text>
+            <Text style={[styles.settingSubtitle, isDark && styles.textDarkMuted]}>
+              Monatlich oder jährlich abonnieren
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
+        </TouchableOpacity>
       </View>
 
       <View style={styles.section}>

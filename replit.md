@@ -139,10 +139,10 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 - [ ] TestFlight iOS Testing
 - [ ] Beta-Tester Feedback einarbeiten
 
-### v1.1.0+ (Nach Beta/Launch)
-- [ ] **Firebase Analytics (Google Analytics 4)** - User-Tracking, Screen Views, Events (kostenlos)
-- [ ] **Firebase Crashlytics** - Crash Reporting (kostenlos)
-- [ ] **RevenueCat Integration** - In-App Subscriptions (Apple/Google Pay)
+### v1.1.0+ (Nach App Store Launch)
+- [ ] **Firebase Analytics (Google Analytics 4)** - User-Tracking, Screen Views, Events (kostenlos) - Neuer Build nötig!
+- [ ] **Firebase Crashlytics** - Crash Reporting (kostenlos) - Neuer Build nötig!
+- [x] **RevenueCat Integration** - In-App Subscriptions (Apple/Google Pay) - FERTIG & GETESTET
 - [ ] Erweiterte Statistiken für Premium
 - [ ] CSV Import Funktion
 

@@ -9,7 +9,7 @@ import { emitProductsRefresh } from '../services/eventBus';
 import { useTheme } from '../contexts/ThemeContext';
 import i18n from '../utils/i18n';
 import { checkBetaTesterPremium, formatRemainingPremiumTime } from '../utils/premiumCheck';
-import { isFreePremiumPeriod, getDaysUntilFreePremiumEnds, restorePurchases, getCustomerInfo, getOfferings } from '../services/premiumService';
+import { isFreePremiumPeriod, getDaysUntilFreePremiumEnds, restorePurchases } from '../services/premiumService';
 
 export default function SettingsScreen({ navigation }) {
   const [settings, setSettings] = useState({
@@ -419,55 +419,6 @@ export default function SettingsScreen({ navigation }) {
               </Text>
               <Text style={[styles.helpButtonSubtitle, isDark && styles.textDarkMuted]}>
                 Kontakt, Website, Impressum & Datenschutz
-              </Text>
-            </View>
-          </View>
-          <Ionicons name="chevron-forward" size={24} color={isDark ? '#666' : '#999'} />
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.section}>
-        <TouchableOpacity 
-          style={[styles.helpButton, isDark && styles.helpButtonDark]}
-          onPress={async () => {
-            try {
-              const customerInfo = await getCustomerInfo();
-              const offerings = await getOfferings();
-              
-              let debugInfo = '=== RevenueCat Debug ===\n\n';
-              
-              if (customerInfo) {
-                debugInfo += `App User ID: ${customerInfo.originalAppUserId}\n\n`;
-                debugInfo += `Active Entitlements: ${Object.keys(customerInfo.entitlements.active).join(', ') || 'KEINE'}\n\n`;
-                debugInfo += `Active Subscriptions: ${customerInfo.activeSubscriptions.join(', ') || 'KEINE'}\n\n`;
-                debugInfo += `All Purchased Products: ${customerInfo.allPurchasedProductIdentifiers.join(', ') || 'KEINE'}\n\n`;
-                debugInfo += `All Entitlements: ${JSON.stringify(customerInfo.entitlements.all, null, 2)}\n`;
-              } else {
-                debugInfo += 'CustomerInfo: NULL (RevenueCat nicht initialisiert?)\n';
-              }
-              
-              debugInfo += '\n=== Offerings ===\n';
-              if (offerings) {
-                debugInfo += `Offering ID: ${offerings.identifier}\n`;
-                debugInfo += `Packages: ${offerings.availablePackages?.map(p => p.identifier).join(', ') || 'KEINE'}\n`;
-              } else {
-                debugInfo += 'Offerings: NULL\n';
-              }
-              
-              Alert.alert('RevenueCat Debug', debugInfo);
-            } catch (error) {
-              Alert.alert('Fehler', `Debug fehlgeschlagen: ${error.message}`);
-            }
-          }}
-        >
-          <View style={styles.helpButtonContent}>
-            <Ionicons name="bug" size={24} color="#FF6B6B" style={styles.helpIcon} />
-            <View style={styles.helpTextContainer}>
-              <Text style={[styles.helpButtonTitle, isDark && styles.textDark]}>
-                Premium Debug
-              </Text>
-              <Text style={[styles.helpButtonSubtitle, isDark && styles.textDarkMuted]}>
-                RevenueCat Status prüfen
               </Text>
             </View>
           </View>

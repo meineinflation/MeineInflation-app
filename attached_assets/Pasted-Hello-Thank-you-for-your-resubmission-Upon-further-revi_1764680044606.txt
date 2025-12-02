@@ -1,0 +1,51 @@
+Hello,
+
+Thank you for your resubmission. Upon further review, we identified additional issues that need your attention. See below for more information.
+
+If you have any questions, we are here to help. Reply to this message in App Store Connect and let us know.
+
+
+Review Environment
+
+Submission ID: 0f22af24-1c42-4a9c-8c03-7f763db8c3ae
+Review date: December 02, 2025
+Version reviewed: 1.0.2
+
+
+Guideline 2.3.2 - Performance - Accurate Metadata
+
+We noticed that your promotional image to be displayed on the App Store does not sufficiently represent the associated promoted in-app purchase and/or win back offer. Specifically, we found the following issue with your promotional image:
+
+ – Your promotional image is the same as your app’s icon.
+
+ – You submitted duplicate or identical promotional images for different promoted in-app purchase products and/or win back offers. 
+
+Next Steps
+
+To resolve this issue, please revise your promotional image to ensure it is unique and accurately represents the associated promoted in-app purchase and/or win back offer. 
+
+If you have no future plans on promoting this in-app purchase product, you can delete the associated promotional image in App Store Connect. 
+
+Resources
+
+- Learn how to view and edit in-app purchase information in App Store Connect.
+- Discover more best practices for promoting your in-app purchases on the App Store.
+
+
+Guideline 2.1 - Information Needed
+
+We are not able to continue our review because we need access to a demo account with an expired subscription to review the entire purchase flow.
+
+Next Steps
+
+To resolve this issue, provide a user name and password for a demo account with expired subscriptions in the App Review Information section of App Store Connect.
+
+Resources
+
+- Watch a video with tips for preventing common rejections. 
+- To learn more about providing information to App Review in App Store Connect, see App Store Connect Help.
+
+Support
+- Reply to this message in your preferred language if you need assistance. If you need additional support, use the Contact Us module.
+- Consult with fellow developers and Apple engineers on the Apple Developer Forums.
+- Provide feedback on this message and your review experience by completing a short survey.

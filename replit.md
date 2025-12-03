@@ -10,7 +10,12 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Keine Emojis**: In professionellen Texten keine Emojis verwenden
 - **Keine Preise**: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.8)
+## Recent Changes (v1.0.2)
+- **iOS App Store APPROVED** - 02.12.2025
+- **PremiumScreen Fix**: Zeigt jetzt immer Abo-Optionen (ignoriert Free Premium Period für Apple Review)
+- **Neue Funktion**: `checkRevenueCatPremiumOnly()` für echte Abo-Prüfung ohne Free Period
+
+## Previous Changes (v1.0.8 Beta)
 - **Energie-Kategorie entfernt**: In Wohnen integriert (9 → 8 Kategorien)
 - **Neues Ausgabentyp-System**: Strom, Gas, Wasser, Heizöl, Pellets, Fernwärme, Brennholz (Wohnen) + Benzin, Diesel (Mobilität)
 - **Optionale Verbrauchserfassung**: kWh, m³, L mit automatischer Preis-pro-Einheit-Berechnung
@@ -131,13 +136,13 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 
 ## Roadmap
 
-### v1.0.x (Beta Phase - Current)
+### v1.0.x (LIVE)
+- [x] iOS App Store APPROVED - 02.12.2025
 - [x] Android 15/16 Edge-to-Edge Compliance
 - [x] Adaptive Layouts für Tablets/Foldables
 - [x] Datumseingabe für historische Daten
-- [ ] Google Play Closed Testing (14-Tage Requirement)
-- [ ] TestFlight iOS Testing
-- [ ] Beta-Tester Feedback einarbeiten
+- [x] RevenueCat In-App Purchases integriert
+- [ ] Google Play Launch (nächster Schritt)
 
 ### v1.1.0+ (Nach App Store Launch)
 - [ ] **Firebase Analytics (Google Analytics 4)** - User-Tracking, Screen Views, Events (kostenlos) - Neuer Build nötig!

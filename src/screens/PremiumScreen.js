@@ -7,7 +7,9 @@ import {
   purchasePackage, 
   restorePurchases, 
   checkPremiumStatus,
-  formatPrice 
+  formatPrice,
+  isFreePremiumPeriod,
+  checkRevenueCatPremiumOnly
 } from '../services/premiumService';
 import { getSettings, saveSettings } from '../services/database';
 
@@ -28,7 +30,7 @@ export default function PremiumScreen({ navigation }) {
       setLoading(true);
       const [offeringsData, premiumStatus] = await Promise.all([
         getOfferings(),
-        checkPremiumStatus()
+        checkRevenueCatPremiumOnly()
       ]);
       setOfferings(offeringsData);
       setIsPremium(premiumStatus);

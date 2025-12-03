@@ -155,6 +155,27 @@ export const checkPremiumStatus = async (): Promise<boolean> => {
   }
 };
 
+// Check ONLY RevenueCat subscription status (ignores free premium period)
+// Used in PremiumScreen to always show subscription options during free period
+export const checkRevenueCatPremiumOnly = async (): Promise<boolean> => {
+  try {
+    if (Platform.OS === 'web' || !isInitialized) {
+      return false;
+    }
+
+    const customerInfo = await Purchases.getCustomerInfo();
+    console.log('[PremiumService] checkRevenueCatPremiumOnly - Active entitlements:', Object.keys(customerInfo.entitlements.active));
+    
+    const hasSpecificEntitlement = typeof customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID] !== 'undefined';
+    const hasAnyEntitlement = Object.keys(customerInfo.entitlements.active).length > 0;
+    
+    return hasSpecificEntitlement || hasAnyEntitlement;
+  } catch (error) {
+    console.error('Error checking RevenueCat premium status:', error);
+    return false;
+  }
+};
+
 export const getOfferings = async (): Promise<PurchasesOffering | null> => {
   try {
     if (Platform.OS === 'web' || !isInitialized) {

@@ -1204,6 +1204,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               placeholderTextColor={isDark ? '#666' : '#999'}
               value={addDateFormatted}
               onChangeText={(text) => handleDateInput(text, setAddDateFormatted)}
+              onFocus={() => setAddDateFormatted('')}
               maxLength={10}
               keyboardType="number-pad"
               returnKeyType="done"
@@ -1211,7 +1212,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
             />
             
             <Text style={[styles.conversionHint, { marginTop: 4 }]}>
-              Trage das Rechnungsdatum ein - auch vergangene Daten möglich (z.B. für Jahresabrechnungen).
+              Tippe ins Feld um ein neues Datum einzugeben (DD.MM.YYYY).
             </Text>
             
             {/* PREISHISTORIE BEARBEITEN - Wenn editingProduct */}
@@ -1536,6 +1537,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 placeholderTextColor={isDark ? '#666' : '#999'}
                 value={updateDateFormatted}
                 onChangeText={(text) => handleDateInput(text, setUpdateDateFormatted)}
+                onFocus={() => setUpdateDateFormatted('')}
                 maxLength={10}
                 keyboardType="number-pad"
                 returnKeyType="done"
@@ -1543,7 +1545,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               />
               
               <Text style={[styles.conversionHint, { marginTop: 4 }]}>
-                Rechnungsdatum eingeben. Auch vergangenes möglich.
+                Tippe ins Feld um ein neues Datum einzugeben (DD.MM.YYYY).
               </Text>
             </ScrollView>
             

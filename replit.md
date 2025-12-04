@@ -18,6 +18,7 @@ MeineInflation is a React Native Expo app designed to help users track their per
 ## Pending Changes (nächstes Update)
 - **CSV Import**: Deutsche Frequenzbegriffe akzeptiert (monatlich, vierteljährlich, jährlich)
 - **CSV Vorlage**: Auf Website verfügbar unter meineinflation.at für Premium-Promotion
+- **Datumsfeld UX**: Feld leert sich automatisch beim Antippen (kein manuelles Löschen mehr nötig)
 
 ## Previous Changes (v1.0.8 Beta)
 - **Energie-Kategorie entfernt**: In Wohnen integriert (9 → 8 Kategorien)

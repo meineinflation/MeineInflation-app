@@ -46,6 +46,20 @@ const LEGACY_SUBCATEGORY_MAP = {
   'Diesel': 'diesel',
 };
 
+// Map German frequency names to internal values
+const FREQUENCY_MAP = {
+  'monthly': 'monthly',
+  'quarterly': 'quarterly',
+  'yearly': 'yearly',
+  // German names
+  'monatlich': 'monthly',
+  'vierteljährlich': 'quarterly',
+  'vierteljaehrlich': 'quarterly',
+  'quartalsweise': 'quarterly',
+  'jährlich': 'yearly',
+  'jaehrlich': 'yearly',
+};
+
 export default function DataManagementScreen({ navigation }) {
   const colorScheme = useColorScheme();
   const isDarkMode = colorScheme === 'dark';
@@ -242,10 +256,11 @@ export default function DataManagementScreen({ navigation }) {
         if (fields.length >= 7) {
           const field6 = fields[6].trim();
           
-          // Check if field6 is a frequency (monthly, quarterly, yearly) or a number
-          if (['monthly', 'quarterly', 'yearly'].includes(field6.toLowerCase())) {
+          // Check if field6 is a frequency (supports German and English)
+          const normalizedFreq = FREQUENCY_MAP[field6.toLowerCase()];
+          if (normalizedFreq) {
             // New format with frequency
-            frequency = field6.toLowerCase();
+            frequency = normalizedFreq;
             
             if (fields.length >= 8 && fields[7].trim() !== '') {
               quantityValue = parseFloat(fields[7]);

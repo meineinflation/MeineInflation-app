@@ -36,6 +36,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [historySortNewestFirst, setHistorySortNewestFirst] = useState(true);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [detailProduct, setDetailProduct] = useState(null);
+  const [allProductNames, setAllProductNames] = useState([]);
+  const [nameSuggestions, setNameSuggestions] = useState([]);
+  const [showNameSuggestions, setShowNameSuggestions] = useState(false);
   // Helper to format date as DD.MM.YYYY
   const formatDateForDisplay = (isoDate) => {
     if (!isoDate) return '';
@@ -118,6 +121,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
       const categoryProds = allProds.filter(p => p.category === categoryInfo.id);
       setProducts(categoryProds);
       
+      // Store all unique product names for autocomplete
+      const uniqueNames = [...new Set(allProds.map(p => p.name))].sort();
+      setAllProductNames(uniqueNames);
+      
       const settings = await getSettings();
       setCountry(settings.country);
       setBitcoinMode(settings.bitcoinStandard || false);
@@ -147,6 +154,36 @@ export default function CategoryDetailScreen({ route, navigation }) {
       loadData();
     }, [categoryInfo.id])
   );
+
+  // Filter name suggestions based on input
+  const filterNameSuggestions = (text) => {
+    if (!text || text.length < 2) {
+      setNameSuggestions([]);
+      setShowNameSuggestions(false);
+      return;
+    }
+    
+    const lowerText = text.toLowerCase();
+    const filtered = allProductNames
+      .filter(name => name.toLowerCase().includes(lowerText) && name.toLowerCase() !== lowerText)
+      .slice(0, 5); // Max 5 suggestions
+    
+    setNameSuggestions(filtered);
+    setShowNameSuggestions(filtered.length > 0);
+  };
+
+  // Handle name input change
+  const handleNameChange = (text) => {
+    setNewProduct({ ...newProduct, name: text });
+    filterNameSuggestions(text);
+  };
+
+  // Select a suggestion
+  const selectNameSuggestion = (name) => {
+    setNewProduct({ ...newProduct, name: name });
+    setNameSuggestions([]);
+    setShowNameSuggestions(false);
+  };
 
   // Auto-open edit modal when navigating from SearchScreen
   useEffect(() => {
@@ -888,23 +925,47 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 keyboardShouldPersistTaps="handled"
               >
             <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
-            <TextInput
-              style={[styles.input, isDark && styles.inputDark]}
-              placeholder={
-                categoryInfo.id === 'wohnen' ? 'z.B. Miete, Strom, Wasser...' :
-                categoryInfo.id === 'lebensmittel' ? 'z.B. Milch, Brot...' :
-                categoryInfo.id === 'mobilitaet' ? 'z.B. Benzin, Öffi-Ticket...' :
-                categoryInfo.id === 'versicherungen' ? 'z.B. Krankenversicherung, KFZ...' :
-                categoryInfo.id === 'freizeit' ? 'z.B. Fitness, Netflix...' :
-                categoryInfo.id === 'gesundheit' ? 'z.B. Medikamente, Arzt...' :
-                'z.B. Kleidung, Handy...'
-              }
-              placeholderTextColor={isDark ? '#666' : '#999'}
-              value={newProduct.name}
-              onChangeText={(text) => setNewProduct({ ...newProduct, name: text })}
-              returnKeyType="done"
-              onSubmitEditing={() => Keyboard.dismiss()}
-            />
+            <View style={{ position: 'relative', zIndex: 1000 }}>
+              <TextInput
+                style={[styles.input, isDark && styles.inputDark]}
+                placeholder={
+                  categoryInfo.id === 'wohnen' ? 'z.B. Miete, Strom, Wasser...' :
+                  categoryInfo.id === 'lebensmittel' ? 'z.B. Milch, Brot...' :
+                  categoryInfo.id === 'mobilitaet' ? 'z.B. Benzin, Öffi-Ticket...' :
+                  categoryInfo.id === 'versicherungen' ? 'z.B. Krankenversicherung, KFZ...' :
+                  categoryInfo.id === 'freizeit' ? 'z.B. Fitness, Netflix...' :
+                  categoryInfo.id === 'gesundheit' ? 'z.B. Medikamente, Arzt...' :
+                  'z.B. Kleidung, Handy...'
+                }
+                placeholderTextColor={isDark ? '#666' : '#999'}
+                value={newProduct.name}
+                onChangeText={handleNameChange}
+                onBlur={() => setTimeout(() => setShowNameSuggestions(false), 200)}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+              />
+              {showNameSuggestions && nameSuggestions.length > 0 && (
+                <View style={[
+                  styles.suggestionsContainer,
+                  isDark && styles.suggestionsContainerDark
+                ]}>
+                  {nameSuggestions.map((suggestion, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      style={[
+                        styles.suggestionItem,
+                        isDark && styles.suggestionItemDark,
+                        index < nameSuggestions.length - 1 && styles.suggestionBorder
+                      ]}
+                      onPress={() => selectNameSuggestion(suggestion)}
+                    >
+                      <Ionicons name="time-outline" size={16} color={isDark ? '#888' : '#666'} style={{ marginRight: 8 }} />
+                      <Text style={[styles.suggestionText, isDark && styles.textDark]}>{suggestion}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
             
             {(categoryInfo.id === 'wohnen' || categoryInfo.id === 'mobilitaet') && (
               <>
@@ -2499,5 +2560,43 @@ const styles = StyleSheet.create({
   },
   pricePerUnitTextDark: {
     color: '#81c784',
+  },
+  suggestionsContainer: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    marginTop: 4,
+    maxHeight: 200,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  suggestionsContainerDark: {
+    backgroundColor: '#2a2a2a',
+    borderColor: '#444',
+  },
+  suggestionItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+  },
+  suggestionItemDark: {
+    backgroundColor: '#2a2a2a',
+  },
+  suggestionBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  suggestionText: {
+    fontSize: 14,
+    color: '#333',
   },
 });

@@ -158,6 +158,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
 
   // Filter name suggestions based on input
   const filterNameSuggestions = (text) => {
+    console.log('[Autocomplete] filterNameSuggestions called with:', text);
+    console.log('[Autocomplete] allProductNames count:', allProductNames.length);
+    
     if (!text || text.length < 2) {
       setNameSuggestions([]);
       setShowNameSuggestions(false);
@@ -169,8 +172,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
       .filter(name => name.toLowerCase().includes(lowerText) && name.toLowerCase() !== lowerText)
       .slice(0, 5); // Max 5 suggestions
     
+    console.log('[Autocomplete] filtered suggestions:', filtered);
     setNameSuggestions(filtered);
     setShowNameSuggestions(filtered.length > 0);
+    console.log('[Autocomplete] showNameSuggestions set to:', filtered.length > 0);
   };
 
   // Handle name input change

@@ -178,11 +178,24 @@ export default function CategoryDetailScreen({ route, navigation }) {
     filterNameSuggestions(text);
   };
 
-  // Select a suggestion
+  // Select a suggestion - open existing product for editing if found in current category
   const selectNameSuggestion = (name) => {
-    setNewProduct({ ...newProduct, name: name });
     setNameSuggestions([]);
     setShowNameSuggestions(false);
+    
+    // Find product with this name in current category
+    const existingProduct = products.find(p => p.name.toLowerCase() === name.toLowerCase());
+    
+    if (existingProduct) {
+      // Close add form and open edit form for existing product
+      setShowAddForm(false);
+      setTimeout(() => {
+        handleEditProduct(existingProduct);
+      }, 100);
+    } else {
+      // Product not in current category - just fill the name
+      setNewProduct({ ...newProduct, name: name });
+    }
   };
 
   // Auto-open edit modal when navigating from SearchScreen

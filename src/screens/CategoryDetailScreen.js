@@ -936,6 +936,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 style={styles.modalScrollView} 
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="always"
+                keyboardDismissMode="none"
               >
             <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
             <View style={{ position: 'relative', zIndex: 1000 }}>
@@ -972,7 +973,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                         isDark && styles.suggestionItemDark,
                         index < nameSuggestions.length - 1 && styles.suggestionBorder
                       ]}
-                      onPress={() => selectNameSuggestion(suggestion)}
+                      onPressIn={() => selectNameSuggestion(suggestion)}
                     >
                       <Ionicons name="time-outline" size={16} color={isDark ? '#888' : '#666'} style={{ marginRight: 8 }} />
                       <Text style={[styles.suggestionText, isDark && styles.textDark]}>{suggestion}</Text>

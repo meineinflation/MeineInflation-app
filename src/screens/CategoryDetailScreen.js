@@ -940,9 +940,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 placeholderTextColor={isDark ? '#666' : '#999'}
                 value={newProduct.name}
                 onChangeText={handleNameChange}
-                onBlur={() => setTimeout(() => setShowNameSuggestions(false), 200)}
                 returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
+                onSubmitEditing={() => {
+                  setShowNameSuggestions(false);
+                  Keyboard.dismiss();
+                }}
               />
               {showNameSuggestions && nameSuggestions.length > 0 && (
                 <View style={[

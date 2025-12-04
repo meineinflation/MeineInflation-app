@@ -935,8 +935,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               <ScrollView 
                 style={styles.modalScrollView} 
                 showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="always"
-                keyboardDismissMode="none"
+                keyboardShouldPersistTaps="handled"
               >
             <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
             <View style={{ position: 'relative', zIndex: 1000 }}>
@@ -961,23 +960,23 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 }}
               />
               {showNameSuggestions && nameSuggestions.length > 0 && (
-                <View 
-                  style={[
-                    styles.suggestionsContainer,
-                    isDark && styles.suggestionsContainerDark
-                  ]}
-                  pointerEvents="box-none"
-                  onStartShouldSetResponderCapture={() => true}
-                >
+                <View style={[
+                  styles.suggestionsContainer,
+                  isDark && styles.suggestionsContainerDark
+                ]}>
                   {nameSuggestions.map((suggestion, index) => (
                     <TouchableOpacity
                       key={index}
+                      activeOpacity={0.7}
                       style={[
                         styles.suggestionItem,
                         isDark && styles.suggestionItemDark,
                         index < nameSuggestions.length - 1 && styles.suggestionBorder
                       ]}
-                      onPressIn={() => selectNameSuggestion(suggestion)}
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        selectNameSuggestion(suggestion);
+                      }}
                     >
                       <Ionicons name="time-outline" size={16} color={isDark ? '#888' : '#666'} style={{ marginRight: 8 }} />
                       <Text style={[styles.suggestionText, isDark && styles.textDark]}>{suggestion}</Text>

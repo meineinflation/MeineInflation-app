@@ -10,12 +10,12 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Keine Emojis**: In professionellen Texten keine Emojis verwenden
 - **Keine Preise**: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.3) - OTA Update 04.12.2025
+## Recent Changes (v1.0.4) - OTA Update 04.12.2025
+- **Namensfeld Autocomplete**: Zeigt Vorschläge basierend auf bereits angelegten Ausgaben (ab 2 Zeichen)
+
+## Previous Changes (v1.0.3) - OTA Update 04.12.2025
 - **Datumsfeld UX**: Feld leert sich automatisch beim Antippen (kein manuelles Löschen mehr nötig)
 - **CSV Import**: Deutsche Frequenzbegriffe akzeptiert (monatlich, vierteljährlich, jährlich)
-
-## Pending Changes (nächstes Update)
-- **Namensfeld Autocomplete**: Zeigt Vorschläge basierend auf bereits angelegten Ausgaben (ab 2 Zeichen)
 
 ## Previous Changes (v1.0.2)
 - **iOS App Store APPROVED** - 02.12.2025

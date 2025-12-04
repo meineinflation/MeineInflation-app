@@ -15,6 +15,10 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **PremiumScreen Fix**: Zeigt jetzt immer Abo-Optionen (ignoriert Free Premium Period für Apple Review)
 - **Neue Funktion**: `checkRevenueCatPremiumOnly()` für echte Abo-Prüfung ohne Free Period
 
+## Pending Changes (nächstes Update)
+- **CSV Import**: Deutsche Frequenzbegriffe akzeptiert (monatlich, vierteljährlich, jährlich)
+- **CSV Vorlage**: Auf Website verfügbar unter meineinflation.at für Premium-Promotion
+
 ## Previous Changes (v1.0.8 Beta)
 - **Energie-Kategorie entfernt**: In Wohnen integriert (9 → 8 Kategorien)
 - **Neues Ausgabentyp-System**: Strom, Gas, Wasser, Heizöl, Pellets, Fernwärme, Brennholz (Wohnen) + Benzin, Diesel (Mobilität)

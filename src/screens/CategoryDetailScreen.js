@@ -39,6 +39,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [allProductNames, setAllProductNames] = useState([]);
   const [nameSuggestions, setNameSuggestions] = useState([]);
   const [showNameSuggestions, setShowNameSuggestions] = useState(false);
+  const [pendingSuggestion, setPendingSuggestion] = useState(null);
   // Helper to format date as DD.MM.YYYY
   const formatDateForDisplay = (isoDate) => {
     if (!isoDate) return '';
@@ -959,31 +960,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   Keyboard.dismiss();
                 }}
               />
-              {showNameSuggestions && nameSuggestions.length > 0 && (
-                <View style={[
-                  styles.suggestionsContainer,
-                  isDark && styles.suggestionsContainerDark
-                ]}>
-                  {nameSuggestions.map((suggestion, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      activeOpacity={0.7}
-                      style={[
-                        styles.suggestionItem,
-                        isDark && styles.suggestionItemDark,
-                        index < nameSuggestions.length - 1 && styles.suggestionBorder
-                      ]}
-                      onPress={() => {
-                        Keyboard.dismiss();
-                        selectNameSuggestion(suggestion);
-                      }}
-                    >
-                      <Ionicons name="time-outline" size={16} color={isDark ? '#888' : '#666'} style={{ marginRight: 8 }} />
-                      <Text style={[styles.suggestionText, isDark && styles.textDark]}>{suggestion}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
+{/* Suggestions moved to separate modal below */}
             </View>
             
             {(categoryInfo.id === 'wohnen' || categoryInfo.id === 'mobilitaet') && (
@@ -1408,6 +1385,49 @@ export default function CategoryDetailScreen({ route, navigation }) {
           </View>
         </View>
         </KeyboardAvoidingView>
+      </Modal>
+
+      {/* Separate Modal for Name Suggestions - fixes iOS keyboard issue */}
+      <Modal 
+        visible={showNameSuggestions && nameSuggestions.length > 0} 
+        transparent={true}
+        animationType="fade"
+      >
+        <TouchableOpacity 
+          style={styles.suggestionsModalBackdrop}
+          activeOpacity={1}
+          onPress={() => setShowNameSuggestions(false)}
+        >
+          <View style={[
+            styles.suggestionsModalContent,
+            isDark && styles.suggestionsModalContentDark
+          ]}>
+            <Text style={[styles.suggestionsModalTitle, isDark && styles.textDark]}>
+              Vorhandene Ausgaben
+            </Text>
+            {nameSuggestions.map((suggestion, index) => (
+              <TouchableOpacity
+                key={index}
+                style={[
+                  styles.suggestionModalItem,
+                  isDark && styles.suggestionModalItemDark,
+                  index < nameSuggestions.length - 1 && styles.suggestionBorder
+                ]}
+                onPress={() => selectNameSuggestion(suggestion)}
+              >
+                <Ionicons name="document-text-outline" size={18} color={isDark ? '#888' : '#666'} style={{ marginRight: 10 }} />
+                <Text style={[styles.suggestionModalText, isDark && styles.textDark]}>{suggestion}</Text>
+                <Ionicons name="chevron-forward" size={18} color={isDark ? '#666' : '#999'} />
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity
+              style={[styles.suggestionModalCancel, isDark && styles.suggestionModalCancelDark]}
+              onPress={() => setShowNameSuggestions(false)}
+            >
+              <Text style={styles.suggestionModalCancelText}>Abbrechen</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
       </Modal>
 
       <Modal visible={showAssignModal} animationType="slide" transparent={true}>
@@ -2617,5 +2637,63 @@ const styles = StyleSheet.create({
   suggestionText: {
     fontSize: 14,
     color: '#333',
+  },
+  suggestionsModalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  suggestionsModalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    width: '100%',
+    maxWidth: 350,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  suggestionsModalContentDark: {
+    backgroundColor: '#2a2a2a',
+  },
+  suggestionsModalTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  suggestionModalItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 8,
+  },
+  suggestionModalItemDark: {
+    backgroundColor: '#2a2a2a',
+  },
+  suggestionModalText: {
+    fontSize: 16,
+    color: '#333',
+    flex: 1,
+  },
+  suggestionModalCancel: {
+    marginTop: 12,
+    paddingVertical: 14,
+    borderRadius: 8,
+    backgroundColor: '#f0f0f0',
+    alignItems: 'center',
+  },
+  suggestionModalCancelDark: {
+    backgroundColor: '#3a3a3a',
+  },
+  suggestionModalCancelText: {
+    fontSize: 16,
+    color: '#666',
+    fontWeight: '500',
   },
 });

@@ -935,7 +935,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               <ScrollView 
                 style={styles.modalScrollView} 
                 showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
+                keyboardShouldPersistTaps="always"
               >
             <Text style={[styles.label, isDark && styles.textDark]}>Name</Text>
             <View style={{ position: 'relative', zIndex: 1000 }}>

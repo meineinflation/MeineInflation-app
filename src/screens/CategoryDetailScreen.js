@@ -961,10 +961,14 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 }}
               />
               {showNameSuggestions && nameSuggestions.length > 0 && (
-                <View style={[
-                  styles.suggestionsContainer,
-                  isDark && styles.suggestionsContainerDark
-                ]}>
+                <View 
+                  style={[
+                    styles.suggestionsContainer,
+                    isDark && styles.suggestionsContainerDark
+                  ]}
+                  pointerEvents="box-none"
+                  onStartShouldSetResponderCapture={() => true}
+                >
                   {nameSuggestions.map((suggestion, index) => (
                     <TouchableOpacity
                       key={index}

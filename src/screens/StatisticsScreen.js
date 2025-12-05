@@ -440,7 +440,6 @@ export default function StatisticsScreen({ navigation }) {
                 iconColor="#FF6B6B"
                 defaultExpanded={false}
                 badge={{ text: 'Premium', color: '#9C27B0' }}
-      
               >
                 <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 12 }]}>
                   Diese Ausgaben treiben deine Inflation am meisten
@@ -494,12 +493,11 @@ export default function StatisticsScreen({ navigation }) {
             {/* 5-Year Projection */}
             {projections.length > 0 && (
               <CollapsibleSection 
-                title="5-Jahres-Budgetprognose" 
+                title="5-Jahres-Prognose" 
                 icon="calendar" 
                 iconColor="#2196F3"
                 defaultExpanded={false}
                 badge={{ text: 'Premium', color: '#9C27B0' }}
-      
               >
                 <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 12 }]}>
                   Wenn die Preise so weitersteigen...
@@ -562,7 +560,6 @@ export default function StatisticsScreen({ navigation }) {
                 iconColor="#4CAF50"
                 defaultExpanded={false}
                 badge={{ text: 'Premium', color: '#9C27B0' }}
-      
               >
                 <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 12 }]}>
                   Wie unterscheidet sich deine Ausgabenstruktur?

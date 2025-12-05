@@ -418,7 +418,7 @@ export default function HelpScreen() {
             style={styles.sectionIcon}
           />
           <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-            Was bedeutet "pp" bei Top-Preistreibern?
+            Was bedeutet "pp" bei Preissteigerungen?
           </Text>
         </View>
         <Ionicons 
@@ -464,10 +464,10 @@ export default function HelpScreen() {
 
           <View style={styles.subsection}>
             <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
-              Wie funktioniert's bei Top-Preistreibern?
+              Wie funktioniert's bei Preissteigerungen?
             </Text>
             <Text style={[styles.text, isDark && styles.textDark]}>
-              Die erweiterte Statistik zeigt dir, <Text style={styles.highlight}>welche Produkte am meisten zu deiner Gesamt-Inflation beitragen</Text>. Der "Einfluss" wird in Prozentpunkten (pp) gemessen.
+              Die erweiterte Statistik zeigt dir bei jeder Preissteigerung, <Text style={styles.highlight}>wie stark sie zu deiner Gesamt-Inflation beiträgt</Text>. Der "Einfluss" wird in Prozentpunkten (pp) gemessen.
             </Text>
           </View>
 
@@ -657,7 +657,7 @@ export default function HelpScreen() {
               <View style={styles.exampleItem}>
                 <Ionicons name="star" size={20} color="#FFD700" style={styles.bullet} />
                 <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Erweiterte Statistiken:</Text> Top-Preistreiber, detaillierte Reports
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Erweiterte Statistiken:</Text> Detaillierte Preisanalysen, 5-Jahres-Prognose
                 </Text>
               </View>
               <View style={styles.exampleItem}>

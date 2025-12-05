@@ -165,7 +165,7 @@ export default function PremiumScreen({ navigation }) {
     {
       icon: 'stats-chart-outline',
       title: 'Erweiterte Statistiken',
-      description: 'Detaillierte Analysen, Preistreiber und 5-Jahres-Projektionen.'
+      description: 'Detaillierte Preisanalysen mit Einfluss-Berechnung und 5-Jahres-Prognose.'
     },
     {
       icon: 'cloud-download-outline',

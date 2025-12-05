@@ -146,12 +146,18 @@ export default function StatisticsScreen({ navigation }) {
     const startPrice = p.startPrice || p.currentPrice;
     const currentPrice = p.currentPrice;
     const change = ((currentPrice - startPrice) / startPrice) * 100;
+    const absoluteChange = currentPrice - startPrice;
+    const weight = parseFloat(p.weight) || 0;
+    const impact = (weight / 100) * change;
     return {
       name: p.name,
       category: p.category,
       change: change,
       startPrice,
-      currentPrice
+      currentPrice,
+      absoluteChange,
+      weight,
+      impact
     };
   }).filter(p => Math.abs(p.change) > 0).sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
 
@@ -347,12 +353,25 @@ export default function StatisticsScreen({ navigation }) {
                   {topIncreasesFree.map((item, index) => {
                     const cat = CATEGORIES.find(c => c.id === item.category);
                     return (
-                      <View key={`inc-${index}`} style={[styles.trendItem, isDark && styles.trendItemDark]}>
+                      <View key={`inc-${index}`} style={[styles.trendItem, isDark && styles.trendItemDark, isPremium && styles.trendItemExpanded]}>
                         <View style={styles.trendLeft}>
                           <Ionicons name={cat?.iconName || 'pricetag'} size={20} color={cat?.color || '#999'} />
-                          <Text style={[styles.trendName, isDark && styles.textDark]} numberOfLines={1}>
-                            {item.name}
-                          </Text>
+                          {isPremium ? (
+                            <View style={styles.trendTextContainer}>
+                              <Text style={[styles.trendNamePremium, isDark && styles.textDark]} numberOfLines={1}>
+                                {item.name}
+                              </Text>
+                              <View style={styles.trendDetails}>
+                                <Text style={[styles.trendDetailText, isDark && styles.textDarkMuted]}>
+                                  {formatPrice(item.absoluteChange, true)} | Einfluss: {item.impact.toFixed(2)}pp
+                                </Text>
+                              </View>
+                            </View>
+                          ) : (
+                            <Text style={[styles.trendName, isDark && styles.textDark]} numberOfLines={1}>
+                              {item.name}
+                            </Text>
+                          )}
                         </View>
                         <Text style={[styles.trendChange, { color: getInflationColor(item.change) }]}>
                           +{item.change.toFixed(1)}%
@@ -372,12 +391,25 @@ export default function StatisticsScreen({ navigation }) {
                   {topDecreasesFree.map((item, index) => {
                     const cat = CATEGORIES.find(c => c.id === item.category);
                     return (
-                      <View key={`dec-${index}`} style={[styles.trendItem, isDark && styles.trendItemDark]}>
+                      <View key={`dec-${index}`} style={[styles.trendItem, isDark && styles.trendItemDark, isPremium && styles.trendItemExpanded]}>
                         <View style={styles.trendLeft}>
                           <Ionicons name={cat?.iconName || 'pricetag'} size={20} color={cat?.color || '#999'} />
-                          <Text style={[styles.trendName, isDark && styles.textDark]} numberOfLines={1}>
-                            {item.name}
-                          </Text>
+                          {isPremium ? (
+                            <View style={styles.trendTextContainer}>
+                              <Text style={[styles.trendNamePremium, isDark && styles.textDark]} numberOfLines={1}>
+                                {item.name}
+                              </Text>
+                              <View style={styles.trendDetails}>
+                                <Text style={[styles.trendDetailText, isDark && styles.textDarkMuted]}>
+                                  {formatPrice(item.absoluteChange, true)} | Einfluss: {item.impact.toFixed(2)}pp
+                                </Text>
+                              </View>
+                            </View>
+                          ) : (
+                            <Text style={[styles.trendName, isDark && styles.textDark]} numberOfLines={1}>
+                              {item.name}
+                            </Text>
+                          )}
                         </View>
                         <Text style={[styles.trendChange, { color: getInflationColor(item.change) }]}>
                           {item.change.toFixed(1)}%
@@ -431,64 +463,6 @@ export default function StatisticsScreen({ navigation }) {
         {isPremium ? (
           // Premium is enabled - Show advanced statistics
           <>
-
-            {/* Top Price Drivers */}
-            {topDrivers.length > 0 && (
-              <CollapsibleSection 
-                title="Top Preistreiber" 
-                icon="flame" 
-                iconColor="#FF6B6B"
-                defaultExpanded={false}
-                badge={{ text: 'Premium', color: '#9C27B0' }}
-              >
-                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 12 }]}>
-                  Diese Ausgaben treiben deine Inflation am meisten
-                </Text>
-                
-                {topDrivers.map((driver, index) => (
-                  <View key={index} style={styles.driverCard}>
-                    <View style={styles.driverHeader}>
-                      <Text style={[styles.driverRank, { color: driver.categoryColor }]}>
-                        #{index + 1}
-                      </Text>
-                      <Text style={[styles.driverName, isDark && styles.textDark]}>
-                        {driver.productName}
-                      </Text>
-                    </View>
-                    <Text style={[styles.driverCategory, isDark && styles.textDarkMuted]}>
-                      {driver.category}
-                    </Text>
-                    <View style={styles.driverStats}>
-                      <View style={styles.driverStatItem}>
-                        <Text style={[styles.driverStatLabel, isDark && styles.textDarkMuted]}>
-                          Preisanstieg:
-                        </Text>
-                        <Text style={[styles.driverStatValue, { color: getInflationColor(driver.priceIncrease) }]}>
-                          {driver.priceIncrease > 0 ? '+' : ''}{driver.priceIncrease.toFixed(1)}%
-                        </Text>
-                      </View>
-                      <View style={styles.driverStatItem}>
-                        <Text style={[styles.driverStatLabel, isDark && styles.textDarkMuted]}>
-                          Absolut:
-                        </Text>
-                        <Text style={[styles.driverStatValue, isDark && styles.textDark]}>
-                          {formatPrice(driver.absoluteIncrease, true)}
-                        </Text>
-                      </View>
-                      <View style={styles.driverStatItem}>
-                        <Text style={[styles.driverStatLabel, isDark && styles.textDarkMuted]}>
-                          Einfluss:
-                        </Text>
-                        <Text style={[styles.driverStatValue, { color: getInflationColor(driver.impact) }]}>
-                          {driver.impact.toFixed(2)}pp
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                ))}
-              </CollapsibleSection>
-            )}
-
 
             {/* 5-Year Projection */}
             {projections.length > 0 && (
@@ -1077,6 +1051,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 8,
   },
+  trendItemExpanded: {
+    paddingVertical: 12,
+  },
   trendItemDark: {
     backgroundColor: '#2a2a2a',
   },
@@ -1086,11 +1063,28 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 10,
   },
+  trendTextContainer: {
+    flex: 1,
+    marginLeft: 8,
+  },
+  trendDetails: {
+    marginTop: 2,
+  },
+  trendDetailText: {
+    fontSize: 12,
+    color: '#666',
+  },
   trendName: {
     fontSize: 14,
     fontWeight: '500',
     color: '#333',
     marginLeft: 10,
+    flex: 1,
+  },
+  trendNamePremium: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#333',
     flex: 1,
   },
   trendChange: {

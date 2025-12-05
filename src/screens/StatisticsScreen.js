@@ -125,6 +125,11 @@ export default function StatisticsScreen({ navigation }) {
   const comparison = isPremium && products.length > 0 && settings?.country ? compareWithAverage(products, settings.country) : [];
   const inflationCostYTD = isPremium && products.length > 0 ? calculateInflationCostYTD(products) : null;
   
+  // Debug logging for inflation cost feature
+  if (isPremium && products.length > 0) {
+    console.log('📊 InflationCostYTD result:', inflationCostYTD);
+  }
+  
   const categoryStats = visibleCategories.map(cat => {
     const categoryProducts = products.filter(p => p.category === cat.id);
     const totalWeight = categoryProducts.reduce((sum, p) => sum + (parseFloat(p.weight) || 0), 0);
@@ -216,7 +221,7 @@ export default function StatisticsScreen({ navigation }) {
         </View>
 
         {/* Inflation Cost YTD - PREMIUM ONLY */}
-        {isPremium && inflationCostYTD && inflationCostYTD.dataQuality !== 'insufficient' && (
+        {isPremium && inflationCostYTD && inflationCostYTD.totalCost > 0 && (
           <View style={[styles.inflationCostCard, isDark && styles.inflationCostCardDark]}>
             <View style={styles.inflationCostHeader}>
               <Ionicons name="flame" size={24} color="#FF6B6B" />
@@ -236,9 +241,11 @@ export default function StatisticsScreen({ navigation }) {
             <View style={styles.inflationCostFooter}>
               <Ionicons name="information-circle-outline" size={14} color="#999" />
               <Text style={[styles.inflationCostHint, isDark && styles.textDarkMuted]}>
-                {inflationCostYTD.dataQuality === 'limited' 
+                {inflationCostYTD.dataQuality === 'insufficient' 
                   ? 'Wird mit mehr Daten genauer'
-                  : 'Kosten seit du trackst'}
+                  : inflationCostYTD.dataQuality === 'limited' 
+                    ? 'Wird mit mehr Daten genauer'
+                    : 'Kosten seit du trackst'}
               </Text>
             </View>
           </View>

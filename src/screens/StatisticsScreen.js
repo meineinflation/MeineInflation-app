@@ -9,6 +9,7 @@ import {
   getCategoryBreakdown,
   getInflationProjection,
   compareWithAverage,
+  calculateInflationCostYTD,
 } from '../utils/advancedStats';
 import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
 import { isFreePremiumPeriod, checkPremiumStatus } from '../services/premiumService';
@@ -122,6 +123,7 @@ export default function StatisticsScreen({ navigation }) {
   const totalMonthlyExpenses = products.reduce((sum, p) => sum + p.currentPrice, 0);
   const projections = isPremium && products.length > 0 ? getInflationProjection(totalMonthlyExpenses, currentInflation, 5) : [];
   const comparison = isPremium && products.length > 0 && settings?.country ? compareWithAverage(products, settings.country) : [];
+  const inflationCostYTD = isPremium && products.length > 0 ? calculateInflationCostYTD(products) : null;
   
   const categoryStats = visibleCategories.map(cat => {
     const categoryProducts = products.filter(p => p.category === cat.id);
@@ -212,6 +214,35 @@ export default function StatisticsScreen({ navigation }) {
             basierend auf {totalProducts} {totalProducts === 1 ? 'Ausgabe' : 'Ausgaben'}
           </Text>
         </View>
+
+        {/* Inflation Cost YTD - PREMIUM ONLY */}
+        {isPremium && inflationCostYTD && inflationCostYTD.dataQuality !== 'insufficient' && (
+          <View style={[styles.inflationCostCard, isDark && styles.inflationCostCardDark]}>
+            <View style={styles.inflationCostHeader}>
+              <Ionicons name="flame" size={24} color="#FF6B6B" />
+              <Text style={[styles.inflationCostTitle, isDark && styles.textDark]}>
+                Inflation {inflationCostYTD.currentYear} bisher
+              </Text>
+            </View>
+            <Text style={styles.inflationCostAmount}>
+              {inflationCostYTD.totalCost.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
+            </Text>
+            <Text style={[styles.inflationCostSubtitle, isDark && styles.textDarkMuted]}>
+              Das hat dich die Teuerung dieses Jahr schon gekostet
+            </Text>
+            <Text style={[styles.inflationCostDetails, isDark && styles.textDarkMuted]}>
+              {inflationCostYTD.perMonth.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € pro Monat · {inflationCostYTD.perDay.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € pro Tag
+            </Text>
+            <View style={styles.inflationCostFooter}>
+              <Ionicons name="information-circle-outline" size={14} color="#999" />
+              <Text style={[styles.inflationCostHint, isDark && styles.textDarkMuted]}>
+                {inflationCostYTD.dataQuality === 'limited' 
+                  ? 'Wird mit mehr Daten genauer'
+                  : 'Kosten seit du trackst'}
+              </Text>
+            </View>
+          </View>
+        )}
 
         {/* Overview Cards */}
         <View style={styles.overviewRow}>
@@ -603,6 +634,62 @@ const styles = StyleSheet.create({
   },
   inflationCardDark: {
     backgroundColor: '#1e1e1e',
+  },
+  inflationCostCard: {
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 24,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 5,
+    borderLeftWidth: 4,
+    borderLeftColor: '#FF6B6B',
+  },
+  inflationCostCardDark: {
+    backgroundColor: '#1e1e1e',
+  },
+  inflationCostHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  inflationCostTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginLeft: 8,
+  },
+  inflationCostAmount: {
+    fontSize: 42,
+    fontWeight: '700',
+    color: '#FF6B6B',
+    marginBottom: 8,
+  },
+  inflationCostSubtitle: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 12,
+  },
+  inflationCostDetails: {
+    fontSize: 15,
+    color: '#888',
+    marginBottom: 16,
+  },
+  inflationCostFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+  },
+  inflationCostHint: {
+    fontSize: 12,
+    color: '#999',
+    marginLeft: 6,
+    fontStyle: 'italic',
   },
   inflationLabel: {
     fontSize: 14,

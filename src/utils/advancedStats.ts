@@ -236,3 +236,198 @@ export function compareWithAverage(
   
   return comparison;
 }
+
+/**
+ * Result interface for YTD inflation cost calculation
+ */
+export interface InflationCostYTD {
+  totalCost: number;           // Total extra cost due to inflation this year
+  perMonth: number;            // Average per month
+  perDay: number;              // Average per day
+  monthsTracked: number;       // Number of months with data
+  dataQuality: 'insufficient' | 'limited' | 'good';  // Data quality indicator
+  baseDate: string;            // First date in current year used as basis
+  currentYear: number;         // The year being calculated
+}
+
+/**
+ * Calculate how much inflation has cost the user in the current year (YTD)
+ * 
+ * Logic:
+ * 1. Find the earliest date in the current year with price data (= basis)
+ * 2. For each month: calculate weighted price index relative to basis
+ * 3. Extra cost per month = monthly expenses × (index - 100) / 100
+ * 4. Sum all months
+ */
+export function calculateInflationCostYTD(products: Product[]): InflationCostYTD | null {
+  const currentYear = new Date().getFullYear();
+  const today = new Date();
+  const currentMonth = today.getMonth(); // 0-11
+  const currentDayOfMonth = today.getDate();
+  const daysInCurrentMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  
+  // Find the earliest date in the current year for each product
+  // This will be our "basis" - the price level at the start of tracking this year
+  const productBasePrices: Map<string, { price: number; date: string }> = new Map();
+  
+  products.forEach(product => {
+    let earliestDateThisYear: string | null = null;
+    let priceAtEarliestDate: number = product.startPrice;
+    
+    // Check createdAt
+    const createdDate = new Date(product.createdAt);
+    if (createdDate.getFullYear() === currentYear) {
+      earliestDateThisYear = product.createdAt;
+      priceAtEarliestDate = product.startPrice;
+    }
+    
+    // Check history for earlier dates this year
+    product.history.forEach(h => {
+      const histDate = new Date(h.date);
+      if (histDate.getFullYear() === currentYear) {
+        if (!earliestDateThisYear || histDate < new Date(earliestDateThisYear)) {
+          earliestDateThisYear = h.date;
+          priceAtEarliestDate = h.price;
+        }
+      }
+    });
+    
+    // If product was created before this year, use Jan 1 as conceptual start
+    // and use the last known price from before this year (or startPrice)
+    if (!earliestDateThisYear && new Date(product.createdAt).getFullYear() < currentYear) {
+      // Find the most recent price before this year
+      let lastPriceBeforeYear = product.startPrice;
+      let lastDateBeforeYear = product.createdAt;
+      
+      product.history.forEach(h => {
+        const histDate = new Date(h.date);
+        if (histDate.getFullYear() < currentYear && histDate > new Date(lastDateBeforeYear)) {
+          lastPriceBeforeYear = h.price;
+          lastDateBeforeYear = h.date;
+        }
+      });
+      
+      earliestDateThisYear = `${currentYear}-01-01`;
+      priceAtEarliestDate = lastPriceBeforeYear;
+    }
+    
+    if (earliestDateThisYear) {
+      productBasePrices.set(product.id, { 
+        price: priceAtEarliestDate, 
+        date: earliestDateThisYear 
+      });
+    }
+  });
+  
+  // If no products have data for this year, return null
+  if (productBasePrices.size === 0) {
+    return null;
+  }
+  
+  // Find the overall earliest base date
+  let overallBaseDate = `${currentYear}-12-31`;
+  productBasePrices.forEach(({ date }) => {
+    if (date < overallBaseDate) {
+      overallBaseDate = date;
+    }
+  });
+  
+  // Calculate days since base date
+  const baseDateObj = new Date(overallBaseDate);
+  const daysSinceBase = Math.floor((today.getTime() - baseDateObj.getTime()) / (1000 * 60 * 60 * 24));
+  
+  // Determine data quality
+  let dataQuality: 'insufficient' | 'limited' | 'good' = 'good';
+  if (daysSinceBase < 30) {
+    dataQuality = 'insufficient';
+  } else if (products.length < 5 || daysSinceBase < 90) {
+    dataQuality = 'limited';
+  }
+  
+  // Calculate total monthly expenses (using current prices, already monthly-normalized)
+  const totalMonthlyExpenses = products.reduce((sum, p) => sum + p.currentPrice, 0);
+  
+  // Calculate weighted price index for each product relative to base
+  // and then compute extra cost
+  let totalExtraCost = 0;
+  
+  // For each month from base to now, calculate the extra cost
+  const baseMonth = baseDateObj.getMonth();
+  const baseYear = baseDateObj.getFullYear();
+  
+  // We need to iterate through each completed month plus the current partial month
+  for (let month = baseMonth; month <= currentMonth; month++) {
+    // Get the price index for this month relative to base
+    // For each product: find the price at this month vs base price
+    let totalWeightedInflation = 0;
+    let totalWeight = 0;
+    
+    products.forEach(product => {
+      const baseInfo = productBasePrices.get(product.id);
+      if (!baseInfo) return;
+      
+      const basePrice = baseInfo.price;
+      const weight = product.weight;
+      
+      // Find the price for this specific month
+      // Use the most recent price at or before the end of this month
+      let priceForMonth = basePrice;
+      const monthEnd = new Date(currentYear, month + 1, 0); // Last day of month
+      
+      // Check history for the most recent price <= monthEnd
+      product.history.forEach(h => {
+        const histDate = new Date(h.date);
+        if (histDate <= monthEnd && histDate >= baseDateObj) {
+          if (!priceForMonth || histDate > new Date(product.createdAt)) {
+            priceForMonth = h.price;
+          }
+        }
+      });
+      
+      // If this is the current month or after last history entry, use currentPrice
+      if (month === currentMonth) {
+        priceForMonth = product.currentPrice;
+      }
+      
+      // Calculate inflation for this product this month
+      const inflationPercent = ((priceForMonth - basePrice) / basePrice) * 100;
+      totalWeightedInflation += weight * inflationPercent;
+      totalWeight += weight;
+    });
+    
+    // Weighted price index for this month
+    const monthlyInflationPercent = totalWeight > 0 ? totalWeightedInflation / totalWeight : 0;
+    
+    // Extra cost this month = monthly expenses × (inflation%) / 100
+    let extraCostThisMonth = totalMonthlyExpenses * (monthlyInflationPercent / 100);
+    
+    // For the current (partial) month, pro-rate based on days elapsed
+    if (month === currentMonth) {
+      extraCostThisMonth = extraCostThisMonth * (currentDayOfMonth / daysInCurrentMonth);
+    }
+    
+    // For the base month, pro-rate if base date wasn't the 1st
+    if (month === baseMonth && baseDateObj.getDate() > 1) {
+      const daysInBaseMonth = new Date(currentYear, baseMonth + 1, 0).getDate();
+      const daysRemainingInBaseMonth = daysInBaseMonth - baseDateObj.getDate() + 1;
+      extraCostThisMonth = extraCostThisMonth * (daysRemainingInBaseMonth / daysInBaseMonth);
+    }
+    
+    totalExtraCost += extraCostThisMonth;
+  }
+  
+  // Calculate per-month and per-day averages
+  const monthsTracked = currentMonth - baseMonth + 1;
+  const perMonth = monthsTracked > 0 ? totalExtraCost / monthsTracked : 0;
+  const perDay = daysSinceBase > 0 ? totalExtraCost / daysSinceBase : 0;
+  
+  return {
+    totalCost: Math.round(totalExtraCost * 100) / 100,
+    perMonth: Math.round(perMonth * 100) / 100,
+    perDay: Math.round(perDay * 100) / 100,
+    monthsTracked,
+    dataQuality,
+    baseDate: overallBaseDate,
+    currentYear,
+  };
+}

@@ -10,7 +10,10 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Keine Emojis**: In professionellen Texten keine Emojis verwenden
 - **Keine Preise**: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.5) - OTA Update 05.12.2025
+## Recent Changes (v1.0.6) - OTA Update 05.12.2025
+- **Barcode Scanner Fix**: Alert-Modal bei "Produkt nicht gefunden" funktioniert jetzt (eigenes Modal statt iOS Alert)
+
+## Previous Changes (v1.0.5) - OTA Update 05.12.2025
 - **Autocomplete Fix**: Ursprüngliche Dropdown-Lösung wiederhergestellt (2x Tippen auf iOS, funktioniert zuverlässig)
 
 ## Previous Changes (v1.0.4) - OTA Update 04.12.2025

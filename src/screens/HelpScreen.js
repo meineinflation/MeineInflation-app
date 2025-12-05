@@ -660,12 +660,6 @@ export default function HelpScreen() {
                   <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Erweiterte Statistiken:</Text> Detaillierte Preisanalysen, 5-Jahres-Prognose
                 </Text>
               </View>
-              <View style={styles.exampleItem}>
-                <Ionicons name="star" size={20} color="#FFD700" style={styles.bullet} />
-                <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Prioritäts-Support:</Text> Schnellere Antworten auf Fragen
-                </Text>
-              </View>
             </View>
           </View>
 

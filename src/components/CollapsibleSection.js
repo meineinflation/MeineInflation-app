@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, useColorScheme, findNodeHandle } from 'react-native';
+import { useState, useRef, useCallback } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, useColorScheme } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { 
   useAnimatedStyle, 
@@ -16,33 +16,39 @@ export default function CollapsibleSection({
   defaultExpanded = false,
   badge = null,
   scrollViewRef = null,
-  scrollOffset = 80,
+  scrollOffset = 20,
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
-  const containerRef = useRef(null);
+  const viewRef = useRef(null);
+  const layoutY = useRef(0);
   
   const rotation = useSharedValue(defaultExpanded ? 1 : 0);
+  
+  const handleLayout = useCallback((event) => {
+    layoutY.current = event.nativeEvent.layout.y;
+  }, []);
   
   const toggleExpanded = () => {
     const willExpand = !expanded;
     rotation.value = withTiming(expanded ? 0 : 1, { duration: 200 });
     setExpanded(willExpand);
     
-    if (willExpand && scrollViewRef?.current && containerRef.current) {
+    if (willExpand && scrollViewRef?.current && viewRef.current) {
       setTimeout(() => {
-        containerRef.current.measureLayout(
-          findNodeHandle(scrollViewRef.current),
-          (x, y) => {
-            scrollViewRef.current.scrollTo({ 
-              y: Math.max(0, y - scrollOffset), 
-              animated: true 
-            });
-          },
-          () => {}
-        );
-      }, 50);
+        viewRef.current.measureInWindow((x, y, width, height) => {
+          if (y !== undefined && y !== null && scrollViewRef.current) {
+            const scrollAmount = y - scrollOffset;
+            if (scrollAmount > 0) {
+              scrollViewRef.current.scrollResponderScrollTo({ 
+                y: scrollAmount, 
+                animated: true 
+              });
+            }
+          }
+        });
+      }, 100);
     }
   };
   
@@ -54,7 +60,9 @@ export default function CollapsibleSection({
 
   return (
     <View 
-      ref={containerRef}
+      ref={viewRef}
+      onLayout={handleLayout}
+      collapsable={false}
       style={[styles.container, isDark && styles.containerDark]}
     >
       <TouchableOpacity 

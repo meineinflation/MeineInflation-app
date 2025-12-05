@@ -10,7 +10,10 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Keine Emojis**: In professionellen Texten keine Emojis verwenden
 - **Keine Preise**: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.4) - OTA Update 04.12.2025
+## Recent Changes (v1.0.5) - OTA Update 05.12.2025
+- **Autocomplete Fix**: Ursprüngliche Dropdown-Lösung wiederhergestellt (2x Tippen auf iOS, funktioniert zuverlässig)
+
+## Previous Changes (v1.0.4) - OTA Update 04.12.2025
 - **Namensfeld Autocomplete**: Zeigt Vorschläge basierend auf bereits angelegten Ausgaben (ab 2 Zeichen)
 
 ## Previous Changes (v1.0.3) - OTA Update 04.12.2025
@@ -37,7 +40,10 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - **Git Lock Problem**: `eas build` kann NICHT von Replit aus gestartet werden (git index.lock Fehler)
 - **Build-Workflow**: User muss Build lokal starten oder über EAS Dashboard
 - **App Store Upload**: KEIN automatischer Upload! User lädt IPA manuell über Apple Transporter hoch
-- **OTA Updates**: `eas update` funktioniert meistens, aber manchmal auch git lock Probleme
+- **OTA Updates Workaround**: Bei git lock Problem diesen Befehl verwenden:
+  ```bash
+  CI=1 EAS_NO_VCS=1 EAS_SKIP_AUTO_FINGERPRINT=1 npx eas update --branch production --message "Update message"
+  ```
 
 ## System Architecture
 

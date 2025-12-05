@@ -56,3 +56,49 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 - **RevenueCat**: In-App Subscriptions.
 - **react-native-draggable-flatlist**: For category reordering.
 - **react-native-view-shot**: For capturing screen content for sharing.
+
+## Future Plans: Family Sync
+
+### Sync-Lösungen (Recherche Dezember 2025)
+
+**Option 1: PowerSync (Schnellste Umsetzung)**
+- Multi-Device Sync out-of-the-box, kein eigener Sync-Code
+- Arbeitet mit PostgreSQL/Supabase
+- Real-time Updates, Offline-First, automatische Konfliktauflösung
+- Kosten: ~$99-499/Monat (oder Self-Hosted)
+- Aufwand: ~1-2 Wochen
+
+**Option 2: WatermelonDB + Supabase (Battle-tested, kostenlos)**
+- Open-Source, sehr performant (lazy loading, native SQLite)
+- Volle Kontrolle über Sync-Logik
+- Supabase Auth für Family-Gruppen
+- Sync-Logik muss selbst implementiert werden
+- Aufwand: ~3-4 Wochen
+
+**Option 3: Turso (Neueste Expo-Empfehlung)**
+- SQLite-basiert mit Cloud-Sync
+- Einfaches Setup, kostenloser Tier verfügbar
+- Relativ neu (weniger Dokumentation)
+- Aufwand: ~2 Wochen
+
+**Empfohlene Architektur:**
+```
+Familie A:
+├── User 1 (Admin) ──┐
+├── User 2 ──────────┼── sync ──→ Supabase ──→ Family Group A
+└── User 3 ──────────┘
+
+Lokale SQLite ←→ Sync Layer ←→ PostgreSQL (Supabase)
+```
+
+**Sync-Flow:**
+1. User loggt sich ein → wird Family Group zugewiesen
+2. Produkte/Preise werden lokal gespeichert
+3. Bei Verbindung: Push lokale Änderungen, Pull anderer Familienmitglieder
+4. Konflikt: Last-Write-Wins oder "neuester Preis gewinnt"
+
+**Ressourcen:**
+- Expo Local-First Guide: https://docs.expo.dev/guides/local-first/
+- WatermelonDB + Supabase: https://supabase.com/blog/react-native-offline-first-watermelon-db
+- PowerSync Docs: https://docs.powersync.com/client-sdk-references/react-native-and-expo
+- Turso + Expo: https://expo.dev/blog/build-offline-first-mobile-apps

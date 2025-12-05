@@ -1,0 +1,48 @@
+# Premium-Feature: „Inflation hat dich 2025 bisher X € gekostet“ – lokale Berechnung
+
+
+### Ziel
+Der User sieht im Statistik Dashboard gleich als 2. Punkt unter der persönlichen Inflation eine große, emotionale Zahl:
+„Inflation hat dich 2025 bisher 2.416 € gekostet“  
++ „302 € pro Monat“  
++ „Ohne Inflation wären heute 2.416 € mehr auf deinem Konto.“
+
+### Datenbasis (alles schon lokal vorhanden)
+- Jeder eingetragene Artikel hat eine Preis-Historie: [{ date: "2025-01-15", price: 1.89 }, { date: "2025-03-20", price: 2.19 }, …]
+- Jeder Artikel hat ein Gewicht (z. B. 8 % für Miete, 0.3 % für Butter)
+- Bereits vorhandene Funktion: monatliche gewichtete Inflationsrate (Timeline)
+
+### Exakte Berechnung (robust auch bei dünnen Daten)
+
+1. Bestimme den **Basis-Zeitpunkt** automatisch:
+   - Nimm das früheste Datum im Jahr 2025, an dem mindestens ein Artikel einen Preis hat → das wird „Preisstand 01.01.2025“ (auch wenn es erst 15.02. ist)
+   - Falls kein einziger Preis vor dem aktuellen Monat existiert → zeige stattdessen „Noch nicht genug Daten für 2025“
+
+2. Berechne für jeden bereits vollständig abgeschlossenen Monat im Jahr 2025 (Jan–Nov, wenn wir Dezember sind):
+   a) Preisindex dieses Monats relativ zum Basis-Zeitpunkt (z. B. 107,32 %)
+   b) Hypothetische Ausgaben dieses Monat bei 100 % Preisindex = reale monatliche Ausgaben ÷ (Preisindex / 100)
+   c) Mehrkosten dieses Monat = reale Ausgaben – hypothetische Ausgaben bei 0 % Inflation
+
+3. Für den **laufenden Monat** (z. B. jetzt 5. Dezember):
+   - Berechne den aktuellen Preisindex relativ zum Basis-Zeitpunkt
+   - Schätze die monatlichen Ausgaben des laufenden Monats = (bisherige Tage im Monat / Gesamttage) × prognostizierte Monatsausgaben  
+     (prognostizierte Monatsausgaben = Durchschnitt der letzten 3 abgeschlossenen Monate oder, falls nicht vorhanden, der bisherigen Tage hochgerechnet)
+   - Mehrkosten laufender Monat = geschätzte reale Ausgaben × (aktueller Preisindex – 100) / 100
+
+4. Summiere alle Mehrkosten (abgeschlossene Monate + geschätzter laufender Monat) → das ist die große Zahl
+
+### Edge-Cases & Robustheit (sehr wichtig!)
+- Wenn der erste Preis erst im März 2025 eingetragen wurde → Basis = März-Preise, es wird trotzdem korrekt gerechnet („seit du trackst“)
+- Wenn ein Artikel erst ab Juni Preise hat → wird erst ab Juni in die Berechnung einbezogen (automatisch korrekt)
+- Wenn weniger als 30 Tage Daten im Jahr 2025 → zeige „Noch nicht genug Daten für eine verlässliche Euro-Berechnung“ + kleinen Hinweis „Je mehr du einträgst, desto genauer wird’s“
+- Wenn der User nur 3 Artikel hat → Berechnung läuft trotzdem, wird halt entsprechend kleiner und mit Hinweis „wird genauer mit mehr Daten“
+
+### UI-Vorschlag
+```text
+🔥 Inflation 2025 bisher
+2.416 €
+Das hat dich die Teuerung dieses Jahr schon gekostet
+
+302 € pro Monat · 10 € pro Tag
+
+Kosten seit du trackst – wird mit jedem Einkauf genauer)

@@ -700,8 +700,15 @@ export default function CategoryDetailScreen({ route, navigation }) {
   };
 
   const handleProductScanned = (data) => {
-    setScannedData(data);
     setShowScanner(false);
+    
+    // If product was found in local database by barcode, open it for editing directly
+    if (data.existingProduct) {
+      handleEditProduct(data.existingProduct);
+      return;
+    }
+    
+    setScannedData(data);
     
     // Set first product as default selection
     if (products.length > 0) {

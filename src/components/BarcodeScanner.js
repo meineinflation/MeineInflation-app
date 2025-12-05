@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, useColorScheme, ActivityIndicator, Modal } from 'react-native';
 import { Camera, CameraView } from 'expo-camera';
-import { getProductByBarcode } from '../services/openfoodfacts';
+import { getProductByBarcode as getProductFromOpenFoodFacts } from '../services/openfoodfacts';
+import { getProductByBarcode as getLocalProductByBarcode } from '../services/database';
 
 export default function BarcodeScanner({ onClose, onProductScanned }) {
   const [hasPermission, setHasPermission] = useState(null);
@@ -31,11 +32,26 @@ export default function BarcodeScanner({ onClose, onProductScanned }) {
     setLoading(true);
     
     try {
-      // Fetch product info from OpenFoodFacts
-      const productInfo = await getProductByBarcode(data);
+      // First check local database for previously scanned products
+      const localProduct = await getLocalProductByBarcode(data);
+      
+      if (localProduct) {
+        // Product found in local database - return it for price update
+        onProductScanned({
+          barcode: data,
+          name: localProduct.name,
+          unit: localProduct.unit,
+          existingProduct: localProduct, // Pass the full product for editing
+        });
+        onClose();
+        return;
+      }
+      
+      // Not found locally, try OpenFoodFacts
+      const productInfo = await getProductFromOpenFoodFacts(data);
       
       if (productInfo.found) {
-        // Product found!
+        // Product found in OpenFoodFacts!
         onProductScanned({
           barcode: data,
           name: productInfo.name,
@@ -51,7 +67,7 @@ export default function BarcodeScanner({ onClose, onProductScanned }) {
           barcode: data,
         });
       } else {
-        // Product not found in database, let user enter manually
+        // Product not found anywhere, let user enter manually
         setLoading(false);
         setAlertData({
           title: 'Produkt nicht gefunden',

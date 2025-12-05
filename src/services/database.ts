@@ -152,6 +152,40 @@ export const getProducts = async (): Promise<Product[]> => {
   }
 };
 
+export const getProductByBarcode = async (barcode: string): Promise<Product | null> => {
+  if (Platform.OS === 'web') return null;
+  if (!db) await initDatabase();
+  
+  try {
+    const result = await db!.getFirstAsync(
+      'SELECT * FROM products WHERE barcode = ?',
+      [barcode]
+    );
+    if (!result) return null;
+    
+    const row = result as any;
+    return {
+      ...row,
+      history: JSON.parse(row.history),
+      frequency: row.frequency || 'monthly',
+      frequencyVerified: row.frequencyVerified || 0,
+      updateCount: row.updateCount || 0,
+      expenseType: row.expenseType || undefined,
+      btcRateAtStart: row.btcRateAtStart || undefined,
+      btcRateAtCurrent: row.btcRateAtCurrent || undefined,
+      quantityValue: row.quantityValue || undefined,
+      quantityUnit: row.quantityUnit || undefined,
+      pricePerUnit: row.pricePerUnit || undefined,
+      consumptionValue: row.consumptionValue || undefined,
+      consumptionUnit: row.consumptionUnit || undefined,
+      pricePerConsumption: row.pricePerConsumption || undefined,
+    };
+  } catch (error) {
+    console.error('Error getting product by barcode:', error);
+    return null;
+  }
+};
+
 export const addProduct = async (product: Product): Promise<void> => {
   if (Platform.OS === 'web') return;
   if (!db) await initDatabase();

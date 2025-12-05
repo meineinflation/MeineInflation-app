@@ -165,10 +165,35 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 - [ ] CSV Import Funktion
 
 ### v1.2.0+ (Zukunft)
+- [ ] **Rechnungsscan / Beleg-OCR** - Automatische Preiserfassung per Foto
 - [ ] **Haushalts-/Familien-Sync** - Gemeinsame Nutzung für Ehepartner/Familie
   - Cloud-Sync mit Supabase (Echtzeit-Synchronisation zwischen Geräten)
   - Ein Account, mehrere Geräte
   - Potentielles Premium-Feature für Haushalte
+
+### Rechnungsscan-Anbieter (Recherche 05.12.2025)
+**Mit kostenlosem Tier:**
+| Anbieter | Besonderheit | Link |
+|----------|--------------|------|
+| **Tabscanner** | Free Tier, gute Accuracy, Python/JS SDKs | tabscanner.com |
+| **OCR.space** | Free Tier, einfache REST API | ocr.space |
+| **Google ML Kit** | Komplett kostenlos, nur Android | developers.google.com |
+
+**Enterprise/Premium:**
+| Anbieter | Besonderheit | Link |
+|----------|--------------|------|
+| **Veryfi** | Sehr hohe Accuracy, Fraud Detection, iOS/Android SDKs | veryfi.com |
+| **Taggun** | Spezialisiert auf Belege, 50+ Länder, Fraud Detection | taggun.io |
+| **DocuClipper** | 97% Accuracy, schnelle Batch-Verarbeitung | docuclipper.com |
+| **Genius Scan SDK** | Native iOS/Android SDKs, 10-Min-Integration | geniusscansdk.com |
+| **Xtracta** | White-Label Option, on-device SDK | xtracta.com |
+
+**Empfehlung für MeineInflation:**
+1. **Tabscanner** - Gutes Preis-Leistungs-Verhältnis, Free Tier zum Testen
+2. **Genius Scan SDK** - Native Integration, gute UX
+3. **Veryfi** - Falls Enterprise-Level Accuracy benötigt
+
+Alle liefern strukturierte JSON-Daten (Händler, Datum, Betrag, Einzelposten, Währung).
 
 ### Setup-Notizen für v1.1.0:
 - Firebase: Anmeldung mit Google-Konto, kein separater Account nötig

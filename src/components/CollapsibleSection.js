@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, useColorScheme } from 'react-native';
+import { useState, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, useColorScheme, findNodeHandle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { 
   useAnimatedStyle, 
@@ -15,16 +15,35 @@ export default function CollapsibleSection({
   children, 
   defaultExpanded = false,
   badge = null,
+  scrollViewRef = null,
+  scrollOffset = 80,
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const containerRef = useRef(null);
   
   const rotation = useSharedValue(defaultExpanded ? 1 : 0);
   
   const toggleExpanded = () => {
+    const willExpand = !expanded;
     rotation.value = withTiming(expanded ? 0 : 1, { duration: 200 });
-    setExpanded(!expanded);
+    setExpanded(willExpand);
+    
+    if (willExpand && scrollViewRef?.current && containerRef.current) {
+      setTimeout(() => {
+        containerRef.current.measureLayout(
+          findNodeHandle(scrollViewRef.current),
+          (x, y) => {
+            scrollViewRef.current.scrollTo({ 
+              y: Math.max(0, y - scrollOffset), 
+              animated: true 
+            });
+          },
+          () => {}
+        );
+      }, 50);
+    }
   };
   
   const chevronStyle = useAnimatedStyle(() => {
@@ -34,7 +53,10 @@ export default function CollapsibleSection({
   });
 
   return (
-    <View style={[styles.container, isDark && styles.containerDark]}>
+    <View 
+      ref={containerRef}
+      style={[styles.container, isDark && styles.containerDark]}
+    >
       <TouchableOpacity 
         style={styles.header} 
         onPress={toggleExpanded}

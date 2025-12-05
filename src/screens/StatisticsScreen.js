@@ -13,6 +13,7 @@ import {
 } from '../utils/advancedStats';
 import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
 import { isFreePremiumPeriod, checkPremiumStatus } from '../services/premiumService';
+import CollapsibleSection from '../components/CollapsibleSection';
 
 export default function StatisticsScreen({ navigation }) {
   const [products, setProducts] = useState([]);
@@ -310,11 +311,12 @@ export default function StatisticsScreen({ navigation }) {
         </Modal>
 
         {/* Price Trends - FOR ALL USERS (Free: Top 3, Premium: Top 5) */}
-        <View style={[styles.section, isDark && styles.sectionDark]}>
-          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-            Preisentwicklung
-          </Text>
-          
+        <CollapsibleSection 
+          title="Preisentwicklung" 
+          icon="trending-up" 
+          iconColor="#FF9800"
+          defaultExpanded={false}
+        >
           {priceChanges.length > 0 ? (
             <>
               <View style={styles.statsOverview}>
@@ -391,15 +393,16 @@ export default function StatisticsScreen({ navigation }) {
               Noch keine Preisänderungen erfasst. Aktualisiere deine Ausgaben, um Trends zu sehen!
             </Text>
           )}
-        </View>
+        </CollapsibleSection>
 
         {/* Category Inflation - FOR ALL USERS */}
         {categoryInflationStats.length > 0 && (
-          <View style={[styles.section, isDark && styles.sectionDark]}>
-            <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-              Inflation pro Kategorie
-            </Text>
-            
+          <CollapsibleSection 
+            title="Inflation pro Kategorie" 
+            icon="pie-chart" 
+            iconColor="#9C27B0"
+            defaultExpanded={false}
+          >
             {categoryInflationStats.map((stat, index) => (
               <View key={index} style={[styles.categoryInflationRow, isDark && styles.categoryInflationRowDark]}>
                 <View style={styles.categoryInflationLeft}>
@@ -420,7 +423,7 @@ export default function StatisticsScreen({ navigation }) {
                 </Text>
               </View>
             ))}
-          </View>
+          </CollapsibleSection>
         )}
 
         {/* PREMIUM FEATURES SECTION */}
@@ -430,11 +433,14 @@ export default function StatisticsScreen({ navigation }) {
 
             {/* Top Price Drivers */}
             {topDrivers.length > 0 && (
-              <View style={[styles.section, isDark && styles.sectionDark, { marginTop: 20 }]}>
-                <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-                  Top Preistreiber
-                </Text>
-                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
+              <CollapsibleSection 
+                title="Top Preistreiber" 
+                icon="flame" 
+                iconColor="#FF6B6B"
+                defaultExpanded={false}
+                badge={{ text: 'Premium', color: '#9C27B0' }}
+              >
+                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 12 }]}>
                   Diese Ausgaben treiben deine Inflation am meisten
                 </Text>
                 
@@ -479,17 +485,20 @@ export default function StatisticsScreen({ navigation }) {
                     </View>
                   </View>
                 ))}
-              </View>
+              </CollapsibleSection>
             )}
 
 
             {/* 5-Year Projection */}
             {projections.length > 0 && (
-              <View style={[styles.section, isDark && styles.sectionDark]}>
-                <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-                  5-Jahres-Budgetprognose
-                </Text>
-                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
+              <CollapsibleSection 
+                title="5-Jahres-Budgetprognose" 
+                icon="calendar" 
+                iconColor="#2196F3"
+                defaultExpanded={false}
+                badge={{ text: 'Premium', color: '#9C27B0' }}
+              >
+                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 12 }]}>
                   Wenn die Preise so weitersteigen...
                 </Text>
                 
@@ -539,16 +548,19 @@ export default function StatisticsScreen({ navigation }) {
                     </Text>
                   </View>
                 </View>
-              </View>
+              </CollapsibleSection>
             )}
 
             {/* Comparison with Average */}
             {comparison.length > 0 && (
-              <View style={[styles.section, isDark && styles.sectionDark]}>
-                <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
-                  Vergleich mit Durchschnitt ({settings?.country || 'AT'})
-                </Text>
-                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted]}>
+              <CollapsibleSection 
+                title={`Vergleich mit Durchschnitt (${settings?.country || 'AT'})`}
+                icon="bar-chart" 
+                iconColor="#4CAF50"
+                defaultExpanded={false}
+                badge={{ text: 'Premium', color: '#9C27B0' }}
+              >
+                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 12 }]}>
                   Wie unterscheidet sich deine Ausgabenstruktur?
                 </Text>
                 
@@ -575,7 +587,7 @@ export default function StatisticsScreen({ navigation }) {
                     </View>
                   </View>
                 ))}
-              </View>
+              </CollapsibleSection>
             )}
 
           </>

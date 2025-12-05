@@ -363,7 +363,7 @@ export default function StatisticsScreen({ navigation }) {
                               </Text>
                               <View style={styles.trendDetails}>
                                 <Text style={[styles.trendDetailText, isDark && styles.textDarkMuted]}>
-                                  {formatPrice(item.absoluteChange, true)} | Einfluss: {item.impact.toFixed(2)}pp
+                                  {formatPrice(item.absoluteChange, true)} ({item.impact.toFixed(1)}pp)
                                 </Text>
                               </View>
                             </View>
@@ -401,7 +401,7 @@ export default function StatisticsScreen({ navigation }) {
                               </Text>
                               <View style={styles.trendDetails}>
                                 <Text style={[styles.trendDetailText, isDark && styles.textDarkMuted]}>
-                                  {formatPrice(item.absoluteChange, true)} | Einfluss: {item.impact.toFixed(2)}pp
+                                  {formatPrice(item.absoluteChange, true)} ({item.impact.toFixed(1)}pp)
                                 </Text>
                               </View>
                             </View>

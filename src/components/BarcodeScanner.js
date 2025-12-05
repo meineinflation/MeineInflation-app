@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, useColorScheme, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, useColorScheme, ActivityIndicator, Modal } from 'react-native';
 import { Camera, CameraView } from 'expo-camera';
 import { getProductByBarcode } from '../services/openfoodfacts';
 
@@ -7,6 +7,7 @@ export default function BarcodeScanner({ onClose, onProductScanned }) {
   const [hasPermission, setHasPermission] = useState(null);
   const [scanned, setScanned] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [alertData, setAlertData] = useState(null);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -44,86 +45,28 @@ export default function BarcodeScanner({ onClose, onProductScanned }) {
       } else if (productInfo.error) {
         // API error - offer retry or manual entry
         setLoading(false);
-        Alert.alert(
-          'Fehler beim Laden',
-          productInfo.errorMessage || 'Produkt konnte nicht geladen werden.',
-          [
-            { 
-              text: 'Manuell eingeben', 
-              onPress: () => {
-                onProductScanned({
-                  barcode: data,
-                  name: '',
-                  unit: '',
-                });
-                onClose();
-              }
-            },
-            { 
-              text: 'Erneut scannen', 
-              onPress: () => {
-                setScanned(false);
-              }
-            },
-            { 
-              text: 'Abbrechen', 
-              style: 'cancel',
-              onPress: () => onClose()
-            },
-          ]
-        );
+        setAlertData({
+          title: 'Fehler beim Laden',
+          message: productInfo.errorMessage || 'Produkt konnte nicht geladen werden.',
+          barcode: data,
+        });
       } else {
         // Product not found in database, let user enter manually
         setLoading(false);
-        Alert.alert(
-          'Produkt nicht gefunden',
-          `Barcode: ${data}\n\nDieses Produkt ist nicht in der Datenbank. Bitte gib die Produktinformationen manuell ein.`,
-          [
-            { 
-              text: 'Manuell eingeben', 
-              onPress: () => {
-                onProductScanned({
-                  barcode: data,
-                  name: '',
-                  unit: '',
-                });
-                onClose();
-              }
-            },
-            { 
-              text: 'Erneut scannen', 
-              onPress: () => {
-                setScanned(false);
-              }
-            },
-            { 
-              text: 'Abbrechen', 
-              style: 'cancel',
-              onPress: () => onClose()
-            },
-          ]
-        );
+        setAlertData({
+          title: 'Produkt nicht gefunden',
+          message: `Barcode: ${data}\n\nDieses Produkt ist nicht in der Datenbank. Bitte gib die Produktinformationen manuell ein.`,
+          barcode: data,
+        });
       }
     } catch (error) {
       console.error('Error processing barcode:', error);
       setLoading(false);
-      Alert.alert(
-        'Fehler',
-        'Barcode konnte nicht verarbeitet werden. Bitte versuche es erneut.',
-        [
-          { 
-            text: 'Erneut versuchen', 
-            onPress: () => {
-              setScanned(false);
-            }
-          },
-          { 
-            text: 'Abbrechen', 
-            style: 'cancel',
-            onPress: () => onClose()
-          },
-        ]
-      );
+      setAlertData({
+        title: 'Fehler',
+        message: 'Barcode konnte nicht verarbeitet werden. Bitte versuche es erneut.',
+        barcode: data,
+      });
     }
   };
 
@@ -153,6 +96,28 @@ export default function BarcodeScanner({ onClose, onProductScanned }) {
       </View>
     );
   }
+
+  const handleManualEntry = () => {
+    if (alertData) {
+      onProductScanned({
+        barcode: alertData.barcode,
+        name: '',
+        unit: '',
+      });
+      setAlertData(null);
+      onClose();
+    }
+  };
+
+  const handleRetry = () => {
+    setAlertData(null);
+    setScanned(false);
+  };
+
+  const handleCancel = () => {
+    setAlertData(null);
+    onClose();
+  };
 
   return (
     <View style={styles.scannerContainer}>
@@ -194,6 +159,44 @@ export default function BarcodeScanner({ onClose, onProductScanned }) {
           </View>
         </View>
       </CameraView>
+
+      {/* Custom Alert Modal - replaces Alert.alert which doesn't work well with Camera */}
+      <Modal
+        visible={alertData !== null}
+        transparent={true}
+        animationType="fade"
+      >
+        <View style={styles.alertOverlay}>
+          <View style={[styles.alertBox, isDark && styles.alertBoxDark]}>
+            <Text style={[styles.alertTitle, isDark && styles.alertTitleDark]}>
+              {alertData?.title}
+            </Text>
+            <Text style={[styles.alertMessage, isDark && styles.alertMessageDark]}>
+              {alertData?.message}
+            </Text>
+            <View style={styles.alertButtons}>
+              <TouchableOpacity 
+                style={[styles.alertButton, styles.alertButtonPrimary]} 
+                onPress={handleManualEntry}
+              >
+                <Text style={styles.alertButtonTextPrimary}>Manuell eingeben</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.alertButton, styles.alertButtonSecondary, isDark && styles.alertButtonSecondaryDark]} 
+                onPress={handleRetry}
+              >
+                <Text style={[styles.alertButtonTextSecondary, isDark && styles.alertButtonTextSecondaryDark]}>Erneut scannen</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.alertButton, styles.alertButtonCancel]} 
+                onPress={handleCancel}
+              >
+                <Text style={styles.alertButtonTextCancel}>Abbrechen</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -298,5 +301,84 @@ const styles = StyleSheet.create({
     color: '#666',
     textAlign: 'center',
     marginTop: 10,
+  },
+  alertOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  alertBox: {
+    backgroundColor: '#fff',
+    borderRadius: 14,
+    padding: 20,
+    width: '100%',
+    maxWidth: 320,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 10,
+  },
+  alertBoxDark: {
+    backgroundColor: '#2c2c2e',
+  },
+  alertTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#000',
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  alertTitleDark: {
+    color: '#fff',
+  },
+  alertMessage: {
+    fontSize: 14,
+    color: '#666',
+    textAlign: 'center',
+    marginBottom: 20,
+    lineHeight: 20,
+  },
+  alertMessageDark: {
+    color: '#aaa',
+  },
+  alertButtons: {
+    gap: 10,
+  },
+  alertButton: {
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  alertButtonPrimary: {
+    backgroundColor: '#FF6B6B',
+  },
+  alertButtonTextPrimary: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  alertButtonSecondary: {
+    backgroundColor: '#f0f0f0',
+  },
+  alertButtonSecondaryDark: {
+    backgroundColor: '#3a3a3c',
+  },
+  alertButtonTextSecondary: {
+    color: '#333',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  alertButtonTextSecondaryDark: {
+    color: '#fff',
+  },
+  alertButtonCancel: {
+    backgroundColor: 'transparent',
+  },
+  alertButtonTextCancel: {
+    color: '#999',
+    fontSize: 16,
   },
 });

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, useColorScheme } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { 
@@ -15,41 +15,16 @@ export default function CollapsibleSection({
   children, 
   defaultExpanded = false,
   badge = null,
-  scrollViewRef = null,
-  scrollOffset = 20,
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
-  const viewRef = useRef(null);
-  const layoutY = useRef(0);
   
   const rotation = useSharedValue(defaultExpanded ? 1 : 0);
   
-  const handleLayout = useCallback((event) => {
-    layoutY.current = event.nativeEvent.layout.y;
-  }, []);
-  
   const toggleExpanded = () => {
-    const willExpand = !expanded;
     rotation.value = withTiming(expanded ? 0 : 1, { duration: 200 });
-    setExpanded(willExpand);
-    
-    if (willExpand && scrollViewRef?.current && viewRef.current) {
-      setTimeout(() => {
-        viewRef.current.measureInWindow((x, y, width, height) => {
-          if (y !== undefined && y !== null && scrollViewRef.current) {
-            const scrollAmount = y - scrollOffset;
-            if (scrollAmount > 0) {
-              scrollViewRef.current.scrollResponderScrollTo({ 
-                y: scrollAmount, 
-                animated: true 
-              });
-            }
-          }
-        });
-      }, 100);
-    }
+    setExpanded(!expanded);
   };
   
   const chevronStyle = useAnimatedStyle(() => {
@@ -59,12 +34,7 @@ export default function CollapsibleSection({
   });
 
   return (
-    <View 
-      ref={viewRef}
-      onLayout={handleLayout}
-      collapsable={false}
-      style={[styles.container, isDark && styles.containerDark]}
-    >
+    <View style={[styles.container, isDark && styles.containerDark]}>
       <TouchableOpacity 
         style={styles.header} 
         onPress={toggleExpanded}

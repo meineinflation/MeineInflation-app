@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, useColorScheme, TouchableOpacity, Modal } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,7 +23,6 @@ export default function StatisticsScreen({ navigation }) {
   const [btcRate, setBtcRate] = useState(null);
   const [showWeightInfo, setShowWeightInfo] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
-  const scrollViewRef = useRef(null);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -207,10 +206,7 @@ export default function StatisticsScreen({ navigation }) {
   const topDecreasesFree = priceChanges.filter(p => p.change < 0).slice(0, topDecreasesLimit);
 
   return (
-    <ScrollView 
-      ref={scrollViewRef}
-      style={[styles.container, isDark && styles.containerDark]}
-    >
+    <ScrollView style={[styles.container, isDark && styles.containerDark]}>
       <View style={styles.content}>
         {/* Personal Inflation Card - FOR ALL USERS */}
         <View style={[styles.inflationCard, isDark && styles.inflationCardDark]}>
@@ -320,7 +316,6 @@ export default function StatisticsScreen({ navigation }) {
           icon="trending-up" 
           iconColor="#FF9800"
           defaultExpanded={false}
-          scrollViewRef={scrollViewRef}
         >
           {priceChanges.length > 0 ? (
             <>
@@ -407,7 +402,7 @@ export default function StatisticsScreen({ navigation }) {
             icon="pie-chart" 
             iconColor="#9C27B0"
             defaultExpanded={false}
-            scrollViewRef={scrollViewRef}
+  
           >
             {categoryInflationStats.map((stat, index) => (
               <View key={index} style={[styles.categoryInflationRow, isDark && styles.categoryInflationRowDark]}>
@@ -445,7 +440,7 @@ export default function StatisticsScreen({ navigation }) {
                 iconColor="#FF6B6B"
                 defaultExpanded={false}
                 badge={{ text: 'Premium', color: '#9C27B0' }}
-                scrollViewRef={scrollViewRef}
+      
               >
                 <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 12 }]}>
                   Diese Ausgaben treiben deine Inflation am meisten
@@ -504,7 +499,7 @@ export default function StatisticsScreen({ navigation }) {
                 iconColor="#2196F3"
                 defaultExpanded={false}
                 badge={{ text: 'Premium', color: '#9C27B0' }}
-                scrollViewRef={scrollViewRef}
+      
               >
                 <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 12 }]}>
                   Wenn die Preise so weitersteigen...
@@ -567,7 +562,7 @@ export default function StatisticsScreen({ navigation }) {
                 iconColor="#4CAF50"
                 defaultExpanded={false}
                 badge={{ text: 'Premium', color: '#9C27B0' }}
-                scrollViewRef={scrollViewRef}
+      
               >
                 <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 12 }]}>
                   Wie unterscheidet sich deine Ausgabenstruktur?

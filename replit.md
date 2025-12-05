@@ -165,7 +165,14 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 - [ ] CSV Import Funktion
 
 ### v1.2.0+ (Zukunft)
-- [ ] **Rechnungsscan / Beleg-OCR** - Automatische Preiserfassung per Foto
+- [ ] **Rechnungsscan / Beleg-OCR** - Automatische Preiserfassung per Foto (12-16h Aufwand)
+  - Tabscanner API für Belegerkennung
+  - Workflow: Beleg scannen → Händler + Artikel erkennen → Matching mit existierenden Ausgaben
+  - Namensformat: "Händler Produkt" (z.B. "Lidl ESL Vollmilch 1L")
+  - Wenn Ausgabe existiert: Preisupdate mit Belegdatum
+  - Wenn neu: Ausgabe anlegen mit erkanntem Namen
+  - Kategorie-Erkennung nach Händler (Supermärkte → Lebensmittel, Tankstellen → Mobilität)
+  - **Neuer Build nötig** (kein OTA)
 - [ ] **Haushalts-/Familien-Sync** - Gemeinsame Nutzung für Ehepartner/Familie
   - Cloud-Sync mit Supabase (Echtzeit-Synchronisation zwischen Geräten)
   - Ein Account, mehrere Geräte

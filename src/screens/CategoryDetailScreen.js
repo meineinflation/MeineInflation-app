@@ -15,7 +15,7 @@ import { isFreePremiumPeriod, checkPremiumStatus } from '../services/premiumServ
 
 export default function CategoryDetailScreen({ route, navigation }) {
   const { category, editProductId, viewProductId } = route.params;
-  const categoryInfo = CATEGORIES.find(c => c.id === category.id) || category;
+  const categoryInfo = CATEGORIES.find(c => c.id === category?.id) || category || { color: '#666', iconName: 'cube', name: 'Kategorie' };
   
   const [products, setProducts] = useState([]);
   const [country, setCountry] = useState('AT');
@@ -1391,7 +1391,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                       return historySortNewestFirst ? dateB - dateA : dateA - dateB;
                     });
                     return sortedHistory.map((entry, idx) => {
-                      const originalIdx = editingProduct.history.indexOf(entry);
+                      const originalIdx = editingProduct.history.findIndex(h => h.date === entry.date && h.price === entry.price);
                       const hasQuantity = entry.quantityValue && entry.quantityUnit;
                       const displayPricePerUnit = entry.pricePerUnit || 
                         (hasQuantity ? calculatePricePerUnit(entry.price, entry.quantityValue, entry.quantityUnit) : null);
@@ -1889,7 +1889,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                           const sortedHistory = [...detailProduct.history]
                             .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
                           return sortedHistory.slice(0, 10).map((entry, sortedIdx) => {
-                            const originalIdx = detailProduct.history.indexOf(entry);
+                            const originalIdx = detailProduct.history.findIndex(h => h.date === entry.date && h.price === entry.price);
                             const hasQuantity = entry.quantityValue && entry.quantityUnit;
                             return (
                               <View key={sortedIdx} style={[styles.detailHistoryEntry, isDark && styles.detailHistoryEntryDark, { justifyContent: 'space-between' }]}>

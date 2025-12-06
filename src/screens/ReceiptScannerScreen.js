@@ -41,8 +41,9 @@ export default function ReceiptScannerScreen({ navigation }) {
     setIsCapturing(true);
     try {
       const photo = await cameraRef.current.takePictureAsync({
-        quality: 0.8,
+        quality: 1,
         base64: false,
+        skipProcessing: false,
       });
       setCapturedImage(photo.uri);
     } catch (error) {

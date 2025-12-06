@@ -514,21 +514,35 @@ export default function CategoryDetailScreen({ route, navigation }) {
     // Use the user-selected date for history entry, not today
     const historyDate = `${parseFormattedDate(updateDateFormatted)}T12:00:00.000Z`;
     
+    // Create new history entry
+    const newHistoryEntry = { 
+      price: monthlyPrice,  // Store monthly-normalized price in history
+      date: historyDate,    // Use user-selected date
+      ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
+      ...(btcRate && { btcRateAtCurrent: btcRate })
+    };
+    
+    // Add to history and sort by date (oldest first)
+    const updatedHistory = [...product.history, newHistoryEntry]
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    
+    // Determine actual start and current prices based on chronological order
+    const oldestEntry = updatedHistory[0];
+    const newestEntry = updatedHistory[updatedHistory.length - 1];
+    
     const updated = {
       ...product,
-      currentPrice: monthlyPrice,  // Use monthly-normalized price
-      history: [
-        ...product.history, 
-        { 
-          price: monthlyPrice,  // Store monthly-normalized price in history
-          date: historyDate,    // Use user-selected date
-          ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit })
-        }
-      ],
+      startPrice: oldestEntry.price,  // Earliest price is startPrice
+      currentPrice: newestEntry.price,  // Latest price is currentPrice
+      history: updatedHistory,
       updatedAt: new Date().toISOString(),
       updateCount: newUpdateCount,
-      ...(btcRate && { btcRateAtCurrent: btcRate }),
-      ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit })
+      ...(newestEntry.btcRateAtCurrent && { btcRateAtCurrent: newestEntry.btcRateAtCurrent }),
+      ...(newestEntry.quantityValue && { 
+        quantityValue: newestEntry.quantityValue, 
+        quantityUnit: newestEntry.quantityUnit, 
+        pricePerUnit: newestEntry.pricePerUnit 
+      })
     };
 
     try {
@@ -1748,7 +1762,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     })()}
                     <Text style={[styles.detailSubtext, isDark && styles.textDark]}>
                       seit {detailProduct.history && detailProduct.history.length > 0 
-                        ? new Date(detailProduct.history[0].date).toLocaleDateString('de-DE')
+                        ? new Date([...detailProduct.history].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0].date).toLocaleDateString('de-DE')
                         : new Date(detailProduct.createdAt).toLocaleDateString('de-DE')}
                     </Text>
                   </View>

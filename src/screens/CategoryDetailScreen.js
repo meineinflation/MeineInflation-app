@@ -939,7 +939,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   Start: {formatPrice(product.startPrice, { btcRateAtCurrent: product.btcRateAtStart })}
                 </Text>
                 <Text style={[styles.priceLabel, isDark && styles.textDark]}>
-                  Aktuell: {formatPrice(product.currentPrice, product)}
+                  Letzter: {formatPrice(product.currentPrice, product)}
                 </Text>
               </View>
             ) : (
@@ -948,14 +948,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   Start: {formatPrice(product.startPrice, { btcRateAtCurrent: product.btcRateAtStart })}
                 </Text>
                 <Text style={[styles.priceLabel, isDark && styles.textDark]}>
-                  Aktuell: {formatPrice(product.currentPrice, product)}
+                  Letzter: {formatPrice(product.currentPrice, product)}
                 </Text>
               </View>
             )}
             <View style={styles.priceUpdateContainer}>
-              <Text style={[styles.priceUpdateHint, isDark && styles.textDark]}>
-                z.B. 55 oder +10 / -5
-              </Text>
               <View style={styles.priceInputRow}>
                 <TextInput
                   style={[styles.priceInput, isDark && styles.inputDark]}

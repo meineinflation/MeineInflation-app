@@ -36,6 +36,10 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [historySortNewestFirst, setHistorySortNewestFirst] = useState(true);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [detailProduct, setDetailProduct] = useState(null);
+  const [editingHistoryIndex, setEditingHistoryIndex] = useState(null);
+  const [editHistoryQuantityValue, setEditHistoryQuantityValue] = useState('');
+  const [editHistoryQuantityUnit, setEditHistoryQuantityUnit] = useState('g');
+  const [showEditHistoryModal, setShowEditHistoryModal] = useState(false);
   const [allProductNames, setAllProductNames] = useState([]);
   const [nameSuggestions, setNameSuggestions] = useState([]);
   const [showNameSuggestions, setShowNameSuggestions] = useState(false);
@@ -1400,28 +1404,41 @@ export default function CategoryDetailScreen({ route, navigation }) {
                               {new Date(entry.date).toLocaleDateString('de-DE')}
                             </Text>
                           </View>
-                          <TouchableOpacity
-                            style={styles.historyDeleteButton}
-                            onPress={() => {
-                              Alert.alert(
-                                'Löschen?',
-                                `Preis €${parseFloat(entry.price).toFixed(2)} vom ${new Date(entry.date).toLocaleDateString('de-DE')} löschen?`,
-                                [
-                                  { text: 'Abbrechen', style: 'cancel' },
-                                  {
-                                    text: 'Löschen',
-                                    style: 'destructive',
-                                    onPress: () => {
-                                      const newHistory = editingProduct.history.filter((_, i) => i !== originalIdx);
-                                      setEditingProduct({ ...editingProduct, history: newHistory });
+                          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            <TouchableOpacity
+                              style={[styles.historyDeleteButton, { marginRight: 8 }]}
+                              onPress={() => {
+                                setEditingHistoryIndex(originalIdx);
+                                setEditHistoryQuantityValue(entry.quantityValue?.toString() || '');
+                                setEditHistoryQuantityUnit(entry.quantityUnit || 'g');
+                                setShowEditHistoryModal(true);
+                              }}
+                            >
+                              <Ionicons name="pencil-outline" size={18} color={categoryInfo.color} />
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              style={styles.historyDeleteButton}
+                              onPress={() => {
+                                Alert.alert(
+                                  'Löschen?',
+                                  `Preis €${parseFloat(entry.price).toFixed(2)} vom ${new Date(entry.date).toLocaleDateString('de-DE')} löschen?`,
+                                  [
+                                    { text: 'Abbrechen', style: 'cancel' },
+                                    {
+                                      text: 'Löschen',
+                                      style: 'destructive',
+                                      onPress: () => {
+                                        const newHistory = editingProduct.history.filter((_, i) => i !== originalIdx);
+                                        setEditingProduct({ ...editingProduct, history: newHistory });
+                                      }
                                     }
-                                  }
-                                ]
-                              );
-                            }}
-                          >
-                            <Ionicons name="trash-outline" size={18} color="#ff4444" />
-                          </TouchableOpacity>
+                                  ]
+                                );
+                              }}
+                            >
+                              <Ionicons name="trash-outline" size={18} color="#ff4444" />
+                            </TouchableOpacity>
+                          </View>
                         </View>
                       );
                     });
@@ -1900,6 +1917,121 @@ export default function CategoryDetailScreen({ route, navigation }) {
                 </TouchableOpacity>
               </>
             )}
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={showEditHistoryModal} animationType="slide" transparent={true}>
+        <View style={styles.modalContainer}>
+          <View style={[styles.modalContent, isDark && styles.modalContentDark, { maxHeight: '60%' }]}>
+            <Text style={[styles.modalTitle, isDark && styles.textDark]}>
+              Mengenangabe bearbeiten
+            </Text>
+            
+            {editingProduct && editingHistoryIndex !== null && editingProduct.history[editingHistoryIndex] && (
+              <>
+                <Text style={[styles.label, isDark && styles.textDark, { marginBottom: 8 }]}>
+                  Preis: €{parseFloat(editingProduct.history[editingHistoryIndex].price).toFixed(2)} 
+                  {' '}({new Date(editingProduct.history[editingHistoryIndex].date).toLocaleDateString('de-DE')})
+                </Text>
+                
+                <Text style={[styles.label, isDark && styles.textDark]}>
+                  Menge eingeben
+                </Text>
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <TextInput
+                    style={[styles.input, isDark && styles.inputDark, { flex: 2 }]}
+                    placeholder="z.B. 500"
+                    placeholderTextColor={isDark ? '#666' : '#999'}
+                    keyboardType="decimal-pad"
+                    value={editHistoryQuantityValue}
+                    onChangeText={(text) => setEditHistoryQuantityValue(text.replace(',', '.'))}
+                    returnKeyType="done"
+                    onSubmitEditing={() => Keyboard.dismiss()}
+                  />
+                  <View style={[styles.input, isDark && styles.inputDark, { flex: 1, padding: 0 }]}>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, padding: 10 }}>
+                        {QUANTITY_UNITS.map((unit) => (
+                          <TouchableOpacity
+                            key={unit}
+                            style={{
+                              paddingHorizontal: 12,
+                              paddingVertical: 6,
+                              borderRadius: 6,
+                              backgroundColor: editHistoryQuantityUnit === unit ? categoryInfo.color : (isDark ? '#333' : '#e0e0e0'),
+                            }}
+                            onPress={() => setEditHistoryQuantityUnit(unit)}
+                          >
+                            <Text style={{
+                              color: editHistoryQuantityUnit === unit ? '#fff' : (isDark ? '#e0e0e0' : '#333'),
+                              fontWeight: editHistoryQuantityUnit === unit ? 'bold' : 'normal',
+                            }}>
+                              {unit}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </ScrollView>
+                  </View>
+                </View>
+                
+                {editHistoryQuantityValue && !isNaN(parseFloat(editHistoryQuantityValue)) && parseFloat(editHistoryQuantityValue) > 0 && (
+                  <Text style={[styles.hintText, isDark && styles.textDark, { marginTop: 12 }]}>
+                    Einheitspreis: {(() => {
+                      const qty = parseFloat(editHistoryQuantityValue);
+                      const price = editingProduct.history[editingHistoryIndex].price;
+                      const ppu = calculatePricePerUnit(price, qty, editHistoryQuantityUnit);
+                      const { baseUnit } = normalizeQuantity(qty, editHistoryQuantityUnit);
+                      return formatPricePerUnit(ppu, baseUnit);
+                    })()}
+                  </Text>
+                )}
+              </>
+            )}
+            
+            <View style={[styles.modalButtons, { marginTop: 20 }]}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.cancelButton]}
+                onPress={() => {
+                  setShowEditHistoryModal(false);
+                  setEditingHistoryIndex(null);
+                  setEditHistoryQuantityValue('');
+                  setEditHistoryQuantityUnit('g');
+                }}
+              >
+                <Text style={styles.cancelButtonText}>Abbrechen</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={[styles.modalButton, styles.saveButton, { backgroundColor: categoryInfo.color }]}
+                onPress={() => {
+                  if (editingProduct && editingHistoryIndex !== null) {
+                    const qty = parseFloat(editHistoryQuantityValue);
+                    if (!isNaN(qty) && qty > 0) {
+                      const newHistory = [...editingProduct.history];
+                      const entry = newHistory[editingHistoryIndex];
+                      const pricePerUnit = calculatePricePerUnit(entry.price, qty, editHistoryQuantityUnit);
+                      
+                      newHistory[editingHistoryIndex] = {
+                        ...entry,
+                        quantityValue: qty,
+                        quantityUnit: editHistoryQuantityUnit,
+                        pricePerUnit: pricePerUnit,
+                      };
+                      
+                      setEditingProduct({ ...editingProduct, history: newHistory });
+                    }
+                    setShowEditHistoryModal(false);
+                    setEditingHistoryIndex(null);
+                    setEditHistoryQuantityValue('');
+                    setEditHistoryQuantityUnit('g');
+                  }
+                }}
+              >
+                <Text style={styles.saveButtonText}>Speichern</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>

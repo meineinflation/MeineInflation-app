@@ -642,25 +642,30 @@ export default function CategoryDetailScreen({ route, navigation }) {
       // Use the user-selected date for history entry
       const historyDate = `${parseFormattedDate(addDateFormatted)}T12:00:00.000Z`;
       
+      // IMPORTANT: Always preserve the edited history (user may have added quantity data to old entries)
+      let updatedHistory = editingProduct.history || [];
+      
+      // If price changed, add a new history entry
+      if (priceChanged) {
+        updatedHistory = [
+          ...updatedHistory,
+          {
+            date: historyDate,
+            price: monthlyPrice,
+          }
+        ];
+      }
+      
       const updated = {
         ...editingProduct,
         name: newProduct.name,
         unit: newProduct.unit,
         weight,
         barcode: newProduct.barcode,
-        frequency: newProduct.frequency,  // Persist frequency changes
-        startPrice: monthlyPrice,  // Store as monthly
-        // If price changed, update currentPrice and add to history
-        ...(priceChanged && {
-          currentPrice: monthlyPrice,
-          history: [
-            ...(editingProduct.history || []),
-            {
-              date: historyDate,        // Use user-selected date
-              price: monthlyPrice,      // Store monthly price in history
-            }
-          ]
-        }),
+        frequency: newProduct.frequency,
+        startPrice: monthlyPrice,
+        history: updatedHistory,
+        ...(priceChanged && { currentPrice: monthlyPrice }),
         ...(categoryInfo.id === 'lebensmittel' && newProduct.quantityValue && {
           quantityValue: parseFloat(newProduct.quantityValue.replace(',', '.')),
           quantityUnit: newProduct.quantityUnit,

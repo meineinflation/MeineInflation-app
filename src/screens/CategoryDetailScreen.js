@@ -1758,19 +1758,46 @@ export default function CategoryDetailScreen({ route, navigation }) {
                       }
                       const isPositive = inflation > 0;
                       const isNegative = inflation < 0;
+                      
+                      // Calculate annual rate (CAGR)
+                      let annualRate = null;
+                      if (detailProduct.history && detailProduct.history.length >= 1) {
+                        const sortedHistory = [...detailProduct.history].sort((a, b) => 
+                          new Date(a.date).getTime() - new Date(b.date).getTime()
+                        );
+                        const oldestDate = new Date(sortedHistory[0].date);
+                        const newestDate = new Date(sortedHistory[sortedHistory.length - 1].date);
+                        const years = (newestDate.getTime() - oldestDate.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
+                        
+                        if (years >= 0.5) { // Only show if at least 6 months of data
+                          const startPrice = sortedHistory[0].price;
+                          const endPrice = sortedHistory[sortedHistory.length - 1].price;
+                          if (startPrice > 0) {
+                            annualRate = (Math.pow(endPrice / startPrice, 1 / years) - 1) * 100;
+                          }
+                        }
+                      }
+                      
                       return (
-                        <View style={styles.inflationRow}>
-                          <Ionicons 
-                            name={isPositive ? "trending-up" : isNegative ? "trending-down" : "remove"} 
-                            size={24} 
-                            color={isPositive ? '#FF6B6B' : isNegative ? '#4CAF50' : '#666'} 
-                          />
-                          <Text style={[
-                            styles.detailValue, 
-                            { color: isPositive ? '#FF6B6B' : isNegative ? '#4CAF50' : (isDark ? '#e0e0e0' : '#333') }
-                          ]}>
-                            {isPositive ? '+' : ''}{inflation.toFixed(1)}%
-                          </Text>
+                        <View>
+                          <View style={styles.inflationRow}>
+                            <Ionicons 
+                              name={isPositive ? "trending-up" : isNegative ? "trending-down" : "remove"} 
+                              size={24} 
+                              color={isPositive ? '#FF6B6B' : isNegative ? '#4CAF50' : '#666'} 
+                            />
+                            <Text style={[
+                              styles.detailValue, 
+                              { color: isPositive ? '#FF6B6B' : isNegative ? '#4CAF50' : (isDark ? '#e0e0e0' : '#333') }
+                            ]}>
+                              {isPositive ? '+' : ''}{inflation.toFixed(1)}%
+                            </Text>
+                          </View>
+                          {annualRate !== null && (
+                            <Text style={[styles.detailSubtext, { marginTop: 4, color: annualRate > 0 ? '#FF6B6B' : annualRate < 0 ? '#4CAF50' : (isDark ? '#888' : '#666') }]}>
+                              {annualRate > 0 ? '+' : ''}{annualRate.toFixed(1)}% pro Jahr
+                            </Text>
+                          )}
                         </View>
                       );
                     })()}

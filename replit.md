@@ -10,6 +10,12 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - Keine Emojis: In professionellen Texten keine Emojis verwenden
 - Keine Preise: Während Beta keine Preisangaben in der App
 
+## Recent Changes (v1.0.12) - OTA Update 06.12.2025
+- **Kritischer Bugfix**: Inflation wird jetzt IMMER aus der chronologisch sortierten History berechnet
+- **Neue Hilfsfunktion**: `getChronologicalPrices()` in `src/utils/priceHelpers.ts` für konsistente Preisberechnung
+- **Jährliche Inflationsrate**: Produktdetails zeigen jetzt "X% pro Jahr" (CAGR) bei mindestens 6 Monaten Daten
+- **Collapsible Sections**: Statistik-Screen mit auf-/zuklappbaren Bereichen
+
 ## System Architecture
 
 ### UI/UX Decisions

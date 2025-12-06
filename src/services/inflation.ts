@@ -1,6 +1,7 @@
 import { Product, InflationData, Country } from '../types';
 import { fetchGermanInflation } from './genesis';
 import { saveOfficialInflation, getCachedInflation } from './inflationCache';
+import { getChronologicalPrices } from '../utils/priceHelpers';
 
 const STATISTIK_AUSTRIA_API = 'https://www.statistik.at/json-cgi/JSONP.fcgi?service=STATISTIK&levels=1&reg_domaingroup=1000&node_id=1000';
 
@@ -13,19 +14,26 @@ export const calculatePersonalInflation = (products: Product[]): number => {
   products.forEach(product => {
     let inflation = 0;
     
+    // Get chronologically sorted prices (oldest = start, newest = current)
+    const prices = getChronologicalPrices(product);
+    if (!prices || prices.startPrice === 0) return;
+    
     // For Lebensmittel with pricePerUnit tracking, use that instead of absolute price
     // This captures shrinkflation (same price, less quantity = higher price per unit)
     if (product.category === 'lebensmittel' && product.pricePerUnit && product.history.length > 0) {
-      const startHistory = product.history[0];
+      const sortedHistory = [...product.history].sort((a, b) => 
+        new Date(a.date).getTime() - new Date(b.date).getTime()
+      );
+      const startHistory = sortedHistory[0];
       if (startHistory.pricePerUnit) {
-        inflation = ((product.pricePerUnit / startHistory.pricePerUnit) - 1) * 100;
+        const newestHistory = sortedHistory[sortedHistory.length - 1];
+        const currentPPU = newestHistory.pricePerUnit || product.pricePerUnit;
+        inflation = ((currentPPU / startHistory.pricePerUnit) - 1) * 100;
       } else {
-        // Fallback: if start history doesn't have pricePerUnit, use absolute price
-        inflation = ((product.currentPrice / product.startPrice) - 1) * 100;
+        inflation = ((prices.currentPrice / prices.startPrice) - 1) * 100;
       }
     } else {
-      // All other products: use absolute price
-      inflation = ((product.currentPrice / product.startPrice) - 1) * 100;
+      inflation = ((prices.currentPrice / prices.startPrice) - 1) * 100;
     }
     
     weightedSum += inflation * product.weight;

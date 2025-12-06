@@ -707,10 +707,24 @@ export default function CategoryDetailScreen({ route, navigation }) {
   };
 
   const calculateInflation = (product) => {
-    if (!product || !product.startPrice || !product.currentPrice) return null;
+    if (!product) return null;
+    
+    // Always calculate from history to ensure correct values regardless of storage order
+    if (product.history && product.history.length >= 1) {
+      const sortedHistory = [...product.history].sort((a, b) => 
+        new Date(a.date).getTime() - new Date(b.date).getTime()
+      );
+      const oldestPrice = sortedHistory[0].price;
+      const newestPrice = sortedHistory[sortedHistory.length - 1].price;
+      
+      if (oldestPrice === 0) return null;
+      return ((newestPrice - oldestPrice) / oldestPrice) * 100;
+    }
+    
+    // Fallback to stored values if no history
+    if (!product.startPrice || !product.currentPrice) return null;
     if (product.startPrice === 0) return null;
-    const inflation = ((product.currentPrice - product.startPrice) / product.startPrice) * 100;
-    return inflation;
+    return ((product.currentPrice - product.startPrice) / product.startPrice) * 100;
   };
 
   const handleProductScanned = (data) => {

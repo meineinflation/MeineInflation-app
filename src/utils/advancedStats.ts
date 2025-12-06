@@ -1,5 +1,6 @@
 import { Product } from '../types';
 import { CATEGORIES } from '../types';
+import { getChronologicalPrices } from './priceHelpers';
 
 export interface PriceDriver {
   productName: string;
@@ -32,8 +33,11 @@ export interface TimePoint {
  */
 export function getTopPriceDrivers(products: Product[], limit: number = 5): PriceDriver[] {
   const drivers: PriceDriver[] = products.map(product => {
-    const priceIncrease = ((product.currentPrice - product.startPrice) / product.startPrice) * 100;
-    const absoluteIncrease = product.currentPrice - product.startPrice;
+    const prices = getChronologicalPrices(product);
+    const startPrice = prices?.startPrice || product.startPrice;
+    const currentPrice = prices?.currentPrice || product.currentPrice;
+    const priceIncrease = startPrice > 0 ? ((currentPrice - startPrice) / startPrice) * 100 : 0;
+    const absoluteIncrease = currentPrice - startPrice;
     
     // Impact = how much this product contributes to total inflation
     // (weight/100) * price_increase
@@ -82,7 +86,10 @@ export function getCategoryBreakdown(products: Product[]): CategoryStats[] {
     let totalPriceIncrease = 0;
     
     categoryProducts.forEach(product => {
-      const priceIncrease = ((product.currentPrice - product.startPrice) / product.startPrice) * 100;
+      const prices = getChronologicalPrices(product);
+      const startPrice = prices?.startPrice || product.startPrice;
+      const currentPrice = prices?.currentPrice || product.currentPrice;
+      const priceIncrease = startPrice > 0 ? ((currentPrice - startPrice) / startPrice) * 100 : 0;
       totalWeightedInflation += product.weight * priceIncrease;
       totalWeight += product.weight;
       totalPriceIncrease += priceIncrease;

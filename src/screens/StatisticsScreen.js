@@ -11,6 +11,7 @@ import {
   compareWithAverage,
   calculateInflationCostYTD,
 } from '../utils/advancedStats';
+import { getChronologicalPrices } from '../utils/priceHelpers';
 import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
 import { isFreePremiumPeriod, checkPremiumStatus } from '../services/premiumService';
 import CollapsibleSection from '../components/CollapsibleSection';
@@ -52,8 +53,9 @@ export default function StatisticsScreen({ navigation }) {
         let totalWeight = 0;
         
         prods.forEach(product => {
-          const startPrice = parseFloat(product.startPrice) || parseFloat(product.currentPrice) || 0;
-          const currentPrice = parseFloat(product.currentPrice) || 0;
+          const prices = getChronologicalPrices(product);
+          const startPrice = prices?.startPrice || parseFloat(product.startPrice) || parseFloat(product.currentPrice) || 0;
+          const currentPrice = prices?.currentPrice || parseFloat(product.currentPrice) || 0;
           const weight = parseFloat(product.weight) || 0;
           
           if (startPrice <= 0 || weight <= 0) return;
@@ -143,9 +145,10 @@ export default function StatisticsScreen({ navigation }) {
 
   // Premium Statistics: Price Trends
   const priceChanges = products.map(p => {
-    const startPrice = p.startPrice || p.currentPrice;
-    const currentPrice = p.currentPrice;
-    const change = ((currentPrice - startPrice) / startPrice) * 100;
+    const prices = getChronologicalPrices(p);
+    const startPrice = prices?.startPrice || p.startPrice || p.currentPrice;
+    const currentPrice = prices?.currentPrice || p.currentPrice;
+    const change = startPrice > 0 ? ((currentPrice - startPrice) / startPrice) * 100 : 0;
     const absoluteChange = currentPrice - startPrice;
     const weight = parseFloat(p.weight) || 0;
     const impact = (weight / 100) * change;
@@ -163,8 +166,10 @@ export default function StatisticsScreen({ navigation }) {
 
   const averagePriceIncrease = products.length > 0
     ? (products.reduce((sum, p) => {
-        const start = p.startPrice || p.currentPrice;
-        const change = ((p.currentPrice - start) / start) * 100;
+        const prices = getChronologicalPrices(p);
+        const start = prices?.startPrice || p.startPrice || p.currentPrice;
+        const current = prices?.currentPrice || p.currentPrice;
+        const change = start > 0 ? ((current - start) / start) * 100 : 0;
         return sum + change;
       }, 0) / products.length)
     : 0;
@@ -182,8 +187,9 @@ export default function StatisticsScreen({ navigation }) {
     let totalWeight = 0;
     
     categoryProducts.forEach(product => {
-      const startPrice = parseFloat(product.startPrice) || parseFloat(product.currentPrice) || 0;
-      const currentPrice = parseFloat(product.currentPrice) || 0;
+      const prices = getChronologicalPrices(product);
+      const startPrice = prices?.startPrice || parseFloat(product.startPrice) || parseFloat(product.currentPrice) || 0;
+      const currentPrice = prices?.currentPrice || parseFloat(product.currentPrice) || 0;
       const weight = parseFloat(product.weight) || 0;
       
       if (startPrice <= 0 || weight <= 0) return;

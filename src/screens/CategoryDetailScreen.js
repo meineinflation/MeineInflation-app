@@ -40,6 +40,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [editHistoryQuantityValue, setEditHistoryQuantityValue] = useState('');
   const [editHistoryQuantityUnit, setEditHistoryQuantityUnit] = useState('g');
   const [showEditHistoryModal, setShowEditHistoryModal] = useState(false);
+  const [historyEditProduct, setHistoryEditProduct] = useState(null); // Track which product we're editing history for
   const [allProductNames, setAllProductNames] = useState([]);
   const [nameSuggestions, setNameSuggestions] = useState([]);
   const [showNameSuggestions, setShowNameSuggestions] = useState(false);
@@ -1421,6 +1422,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                             <TouchableOpacity
                               style={[styles.historyDeleteButton, { marginRight: 8 }]}
                               onPress={() => {
+                                setHistoryEditProduct(editingProduct);
                                 setEditingHistoryIndex(originalIdx);
                                 setEditHistoryQuantityValue(entry.quantityValue?.toString() || '');
                                 setEditHistoryQuantityUnit(entry.quantityUnit || 'g');
@@ -1881,20 +1883,42 @@ export default function CategoryDetailScreen({ route, navigation }) {
                         </Text>
                       </View>
                       <View style={styles.detailHistoryList}>
-                        {[...detailProduct.history]
-                          .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-                          .slice(0, 10)
-                          .map((entry, idx) => (
-                            <View key={idx} style={[styles.detailHistoryEntry, isDark && styles.detailHistoryEntryDark]}>
-                              <Text style={[styles.detailHistoryPrice, isDark && styles.textDark]}>
-                                {formatPrice(entry.price, detailProduct)}
-                              </Text>
-                              <Text style={[styles.detailHistoryDate, isDark && styles.textDark]}>
-                                {new Date(entry.date).toLocaleDateString('de-DE')}
-                              </Text>
-                            </View>
-                          ))
-                        }
+                        {(() => {
+                          const sortedHistory = [...detailProduct.history]
+                            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                          return sortedHistory.slice(0, 10).map((entry, sortedIdx) => {
+                            const originalIdx = detailProduct.history.indexOf(entry);
+                            const hasQuantity = entry.quantityValue && entry.quantityUnit;
+                            return (
+                              <View key={sortedIdx} style={[styles.detailHistoryEntry, isDark && styles.detailHistoryEntryDark, { justifyContent: 'space-between' }]}>
+                                <View style={{ flex: 1 }}>
+                                  <Text style={[styles.detailHistoryPrice, isDark && styles.textDark]}>
+                                    {hasQuantity ? (
+                                      `${entry.quantityValue} ${entry.quantityUnit} - €${parseFloat(entry.price).toFixed(2)}`
+                                    ) : (
+                                      formatPrice(entry.price, detailProduct)
+                                    )}
+                                  </Text>
+                                  <Text style={[styles.detailHistoryDate, isDark && styles.textDark]}>
+                                    {new Date(entry.date).toLocaleDateString('de-DE')}
+                                  </Text>
+                                </View>
+                                <TouchableOpacity
+                                  style={{ padding: 8, marginLeft: 8 }}
+                                  onPress={() => {
+                                    setHistoryEditProduct(detailProduct);
+                                    setEditingHistoryIndex(originalIdx);
+                                    setEditHistoryQuantityValue(entry.quantityValue?.toString() || '');
+                                    setEditHistoryQuantityUnit(entry.quantityUnit || 'g');
+                                    setShowEditHistoryModal(true);
+                                  }}
+                                >
+                                  <Ionicons name="pencil-outline" size={18} color={categoryInfo.color} />
+                                </TouchableOpacity>
+                              </View>
+                            );
+                          });
+                        })()}
                         {detailProduct.history.length > 10 && (
                           <Text style={[styles.detailSubtext, { textAlign: 'center', marginTop: 8 }]}>
                             +{detailProduct.history.length - 10} weitere Einträge
@@ -1941,11 +1965,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
               Mengenangabe bearbeiten
             </Text>
             
-            {editingProduct && editingHistoryIndex !== null && editingProduct.history[editingHistoryIndex] && (
+            {historyEditProduct && editingHistoryIndex !== null && historyEditProduct.history && historyEditProduct.history[editingHistoryIndex] && (
               <>
                 <Text style={[styles.label, isDark && styles.textDark, { marginBottom: 8 }]}>
-                  Preis: €{parseFloat(editingProduct.history[editingHistoryIndex].price).toFixed(2)} 
-                  {' '}({new Date(editingProduct.history[editingHistoryIndex].date).toLocaleDateString('de-DE')})
+                  Preis: €{parseFloat(historyEditProduct.history[editingHistoryIndex].price).toFixed(2)} 
+                  {' '}({new Date(historyEditProduct.history[editingHistoryIndex].date).toLocaleDateString('de-DE')})
                 </Text>
                 
                 <Text style={[styles.label, isDark && styles.textDark]}>
@@ -1993,7 +2017,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   <Text style={[styles.hintText, isDark && styles.textDark, { marginTop: 12 }]}>
                     Einheitspreis: {(() => {
                       const qty = parseFloat(editHistoryQuantityValue);
-                      const price = editingProduct.history[editingHistoryIndex].price;
+                      const price = historyEditProduct.history[editingHistoryIndex].price;
                       const ppu = calculatePricePerUnit(price, qty, editHistoryQuantityUnit);
                       const { baseUnit } = normalizeQuantity(qty, editHistoryQuantityUnit);
                       return formatPricePerUnit(ppu, baseUnit);
@@ -2011,6 +2035,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   setEditingHistoryIndex(null);
                   setEditHistoryQuantityValue('');
                   setEditHistoryQuantityUnit('g');
+                  setHistoryEditProduct(null);
                 }}
               >
                 <Text style={styles.cancelButtonText}>Abbrechen</Text>
@@ -2018,11 +2043,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
               
               <TouchableOpacity
                 style={[styles.modalButton, styles.saveButton, { backgroundColor: categoryInfo.color }]}
-                onPress={() => {
-                  if (editingProduct && editingHistoryIndex !== null) {
+                onPress={async () => {
+                  if (historyEditProduct && editingHistoryIndex !== null) {
                     const qty = parseFloat(editHistoryQuantityValue);
                     if (!isNaN(qty) && qty > 0) {
-                      const newHistory = [...editingProduct.history];
+                      const newHistory = [...historyEditProduct.history];
                       const entry = newHistory[editingHistoryIndex];
                       const pricePerUnit = calculatePricePerUnit(entry.price, qty, editHistoryQuantityUnit);
                       
@@ -2033,12 +2058,29 @@ export default function CategoryDetailScreen({ route, navigation }) {
                         pricePerUnit: pricePerUnit,
                       };
                       
-                      setEditingProduct({ ...editingProduct, history: newHistory });
+                      // If we're in edit mode (editingProduct exists), update editingProduct state
+                      if (editingProduct && editingProduct.id === historyEditProduct.id) {
+                        setEditingProduct({ ...editingProduct, history: newHistory });
+                      } else {
+                        // If we're in detail mode, save directly to database
+                        try {
+                          const updatedProduct = { ...historyEditProduct, history: newHistory };
+                          await updateProduct(updatedProduct);
+                          // Update detailProduct to show changes
+                          setDetailProduct(updatedProduct);
+                          // Reload products list
+                          loadProducts();
+                        } catch (error) {
+                          console.error('Error saving history edit:', error);
+                          Alert.alert('Fehler', 'Änderung konnte nicht gespeichert werden.');
+                        }
+                      }
                     }
                     setShowEditHistoryModal(false);
                     setEditingHistoryIndex(null);
                     setEditHistoryQuantityValue('');
                     setEditHistoryQuantityUnit('g');
+                    setHistoryEditProduct(null);
                   }
                 }}
               >

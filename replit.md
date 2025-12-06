@@ -10,7 +10,15 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - Keine Emojis: In professionellen Texten keine Emojis verwenden
 - Keine Preise: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.23) - OTA Update 06.12.2025
+## Recent Changes (v1.0.24) - Receipt Scanner Feature 06.12.2025
+- **Beleg-Scanner (Premium)**: Neues Feature zum automatischen Scannen von Kassenbons
+- **Tabscanner API Integration**: Cloud-basierte OCR für hohe Genauigkeit (200 Scans/Monat gratis)
+- **ReceiptScannerScreen**: Kamera-Aufnahme mit Scan-Rahmen und Foto-Preview
+- **ReceiptReviewScreen**: Erkannte Produkte prüfen, bearbeiten, Kategorie zuweisen und speichern
+- **API-Key Eingabe**: Beim ersten Start wird API-Key abgefragt (in AsyncStorage gespeichert)
+- **Expo Go kompatibel**: Funktioniert ohne Development Build
+
+## Previous Changes (v1.0.23) - OTA Update 06.12.2025
 - **Korrektes Startdatum**: Statistik-Screen verwendet jetzt ältesten History-Eintrag statt createdAt
 - **Zeitraum-Labels**: "Preisentwicklung seit [Datum]", "Preisänderung pro Kategorie seit [Datum]" für Transparenz
 - **5-Jahres-Prognose (CAGR)**: Zeigt annualisierte Rate (z.B. "Basierend auf X% jährlicher Preissteigerung") statt kumulative Rate

@@ -232,10 +232,15 @@ export default function SearchScreen({ navigation }) {
                       isDark && styles.productCardDark,
                       pressed && { opacity: 0.7 }
                     ]}
-                    onPress={() => navigation.navigate('CategoryDetail', { 
-                      categoryId: product.category, 
-                      productId: product.id 
-                    })}
+                    onPress={() => {
+                      const category = CATEGORIES.find(c => c.id === product.category);
+                      if (category) {
+                        navigation.navigate('CategoryDetail', { 
+                          category, 
+                          viewProductId: product.id 
+                        });
+                      }
+                    }}
                   >
                     <View style={styles.productHeader}>
                       <View style={styles.productNameRow}>

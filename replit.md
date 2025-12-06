@@ -10,7 +10,14 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - Keine Emojis: In professionellen Texten keine Emojis verwenden
 - Keine Preise: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.16) - OTA Update 06.12.2025
+## Recent Changes (v1.0.20) - OTA Update 06.12.2025
+- **Methodische Klarheit**: Info-Popup erklärt Berechnungsmethode (tippe auf "MeineInflation")
+- **Transparente Benennung**: "Preisänderung seit [Datum]" statt irreführendem Inflationsvergleich
+- **Offizielle Rate**: Jetzt als "VPI-Rate" mit Hinweis "(Jahresvergleich)"
+- **Hinweis im Info-Popup**: "Die Werte werden vergleichbar, sobald du mindestens 12 Monate Daten gesammelt hast"
+- **Ersparnis-Karte**: Zeigt jetzt auch bei negativer Inflation (grün statt rot)
+
+## Previous Changes (v1.0.16) - OTA Update 06.12.2025
 - **Kritischer Bugfix**: Inflationsberechnung verwendet jetzt korrekt Einheitspreise für alle Lebensmittel (nicht nur neu eingetragene)
 - **Alle Screens korrigiert**: CategoryDetailScreen, StatisticsScreen und CAGR-Berechnung verwenden jetzt zentrale `calculateProductInflation` Funktion
 - **Rückwirkend**: Nachträglich eingetragene Mengenangaben werden sofort in der Inflation berücksichtigt

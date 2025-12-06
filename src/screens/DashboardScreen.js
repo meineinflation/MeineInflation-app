@@ -378,7 +378,7 @@ export default function DashboardScreen({ navigation }) {
           <View style={[styles.methodInfoNote, isDark && { backgroundColor: '#333' }]}>
             <Ionicons name="bulb-outline" size={18} color="#FF9800" />
             <Text style={[styles.methodInfoNoteText, isDark && styles.promoTextDark]}>
-              Die Werte sind nicht direkt vergleichbar, da sie unterschiedliche Zeiträume abbilden.
+              Die Werte werden vergleichbar, sobald du mindestens 12 Monate Daten gesammelt hast.
             </Text>
           </View>
           

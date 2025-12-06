@@ -36,6 +36,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
   const [historySortNewestFirst, setHistorySortNewestFirst] = useState(true);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [detailProduct, setDetailProduct] = useState(null);
+  const [viewOnlyMode, setViewOnlyMode] = useState(false); // Track if opened just for viewing
   const [editingHistoryIndex, setEditingHistoryIndex] = useState(null);
   const [editHistoryQuantityValue, setEditHistoryQuantityValue] = useState('');
   const [editHistoryQuantityUnit, setEditHistoryQuantityUnit] = useState('g');
@@ -215,13 +216,14 @@ export default function CategoryDetailScreen({ route, navigation }) {
     }
   }, [editProductId, products]);
 
-  // Auto-open detail modal when navigating from StatisticsScreen
+  // Auto-open detail modal when navigating from StatisticsScreen/SearchScreen
   useEffect(() => {
     if (viewProductId && products.length > 0) {
       const productToView = products.find(p => p.id === viewProductId);
       if (productToView) {
         setDetailProduct(productToView);
         setShowDetailModal(true);
+        setViewOnlyMode(true); // Mark that we opened just for viewing
         navigation.setParams({ viewProductId: undefined });
       }
     }
@@ -1935,6 +1937,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     onPress={() => {
                       setShowDetailModal(false);
                       setDetailProduct(null);
+                      // If we came here just for viewing, go back to previous screen
+                      if (viewOnlyMode) {
+                        setViewOnlyMode(false);
+                        navigation.goBack();
+                      }
                     }}
                   >
                     <Text style={styles.detailCloseButtonText}>Schließen</Text>
@@ -1947,6 +1954,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     setShowDetailModal(false);
                     handleDeleteProduct(detailProduct);
                     setDetailProduct(null);
+                    // If we came here just for viewing, go back after delete
+                    if (viewOnlyMode) {
+                      setViewOnlyMode(false);
+                      navigation.goBack();
+                    }
                   }}
                 >
                   <Ionicons name="trash-outline" size={18} color="#ff4444" />

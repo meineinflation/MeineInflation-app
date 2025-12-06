@@ -14,7 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { CATEGORIES } from '../types';
 import { addProduct, updateProduct, getProductByName } from '../services/database';
-import { emitProductsRefresh } from '../utils/eventEmitter';
+import { emitProductsRefresh } from '../services/eventBus';
 
 export default function ReceiptReviewScreen({ route, navigation }) {
   const { receiptData, imageUri } = route.params;

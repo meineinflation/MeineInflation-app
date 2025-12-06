@@ -1,101 +1,52 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Device from 'expo-device';
+import Constants from 'expo-constants';
 
-const TABSCANNER_API_URL = 'https://api.tabscanner.com/api/2';
-const API_KEY_STORAGE_KEY = 'tabscanner_api_key';
-const SCAN_USAGE_KEY = 'tabscanner_scan_usage';
+const BACKEND_URL = __DEV__ 
+  ? 'https://4386f93a-c3e4-4d4c-be47-2736a177bf82-00-bvsbs3d7r3kc.riker.replit.dev'
+  : 'https://meineinflation-api.replit.app';
 
-const MONTHLY_SCAN_LIMIT = 50;
+const USER_ID_KEY = 'scanner_user_id';
 
-let API_KEY = null;
-
-export async function loadTabscannerApiKey() {
+async function getOrCreateUserId() {
   try {
-    const storedKey = await AsyncStorage.getItem(API_KEY_STORAGE_KEY);
-    if (storedKey) {
-      API_KEY = storedKey;
+    let userId = await AsyncStorage.getItem(USER_ID_KEY);
+    if (!userId) {
+      userId = `${Device.modelName || 'device'}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      await AsyncStorage.setItem(USER_ID_KEY, userId);
     }
-    return API_KEY;
+    return userId;
   } catch (error) {
-    console.error('Error loading Tabscanner API key:', error);
-    return null;
+    console.error('Error getting user ID:', error);
+    return `anonymous_${Date.now()}`;
   }
-}
-
-export async function setTabscannerApiKey(key) {
-  try {
-    API_KEY = key;
-    if (key) {
-      await AsyncStorage.setItem(API_KEY_STORAGE_KEY, key);
-    } else {
-      await AsyncStorage.removeItem(API_KEY_STORAGE_KEY);
-    }
-    return true;
-  } catch (error) {
-    console.error('Error saving Tabscanner API key:', error);
-    return false;
-  }
-}
-
-export function getTabscannerApiKey() {
-  return API_KEY;
-}
-
-function getCurrentMonthKey() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
 
 export async function getScanUsage() {
   try {
-    const usageData = await AsyncStorage.getItem(SCAN_USAGE_KEY);
-    if (!usageData) {
-      return { month: getCurrentMonthKey(), count: 0 };
-    }
-    
-    const parsed = JSON.parse(usageData);
-    const currentMonth = getCurrentMonthKey();
-    
-    if (parsed.month !== currentMonth) {
-      return { month: currentMonth, count: 0 };
-    }
-    
-    return parsed;
+    const userId = await getOrCreateUserId();
+    const response = await fetch(`${BACKEND_URL}/api/scan/quota/${userId}`);
+    const data = await response.json();
+    return data;
   } catch (error) {
-    console.error('Error loading scan usage:', error);
-    return { month: getCurrentMonthKey(), count: 0 };
-  }
-}
-
-export async function incrementScanUsage() {
-  try {
-    const usage = await getScanUsage();
-    const newUsage = {
-      month: getCurrentMonthKey(),
-      count: usage.count + 1,
-    };
-    await AsyncStorage.setItem(SCAN_USAGE_KEY, JSON.stringify(newUsage));
-    return newUsage;
-  } catch (error) {
-    console.error('Error saving scan usage:', error);
-    return null;
+    console.error('Error fetching scan usage:', error);
+    return { used: 0, remaining: 25, limit: 25, allowed: true };
   }
 }
 
 export async function canScan() {
   const usage = await getScanUsage();
   return {
-    allowed: usage.count < MONTHLY_SCAN_LIMIT,
-    remaining: Math.max(0, MONTHLY_SCAN_LIMIT - usage.count),
-    used: usage.count,
-    limit: MONTHLY_SCAN_LIMIT,
+    allowed: usage.allowed !== false && usage.remaining > 0,
+    remaining: usage.remaining || 0,
+    used: usage.used || 0,
+    limit: usage.limit || 25,
   };
 }
 
 export async function uploadReceipt(imageUri) {
-  if (!API_KEY) {
-    throw new Error('Tabscanner API key not set');
-  }
-
+  const userId = await getOrCreateUserId();
+  
   const formData = new FormData();
   
   const filename = imageUri.split('/').pop();
@@ -107,19 +58,28 @@ export async function uploadReceipt(imageUri) {
     name: filename || 'receipt.jpg',
     type: type,
   });
+  formData.append('userId', userId);
 
   try {
-    const response = await fetch(`${TABSCANNER_API_URL}/process`, {
+    const response = await fetch(`${BACKEND_URL}/api/scan/upload`, {
       method: 'POST',
       headers: {
-        'apikey': API_KEY,
+        'X-User-Id': userId,
       },
       body: formData,
     });
 
     const data = await response.json();
     
-    if (data.status === 'pending' && data.token) {
+    if (response.status === 429) {
+      return {
+        success: false,
+        error: data.error || 'Monatliches Limit erreicht',
+        limitReached: true,
+      };
+    }
+    
+    if (data.success && data.token) {
       return {
         success: true,
         token: data.token,
@@ -128,11 +88,11 @@ export async function uploadReceipt(imageUri) {
     } else {
       return {
         success: false,
-        error: data.message || 'Upload fehlgeschlagen',
+        error: data.error || 'Upload fehlgeschlagen',
       };
     }
   } catch (error) {
-    console.error('Tabscanner upload error:', error);
+    console.error('Upload error:', error);
     return {
       success: false,
       error: error.message || 'Netzwerkfehler beim Upload',
@@ -140,17 +100,15 @@ export async function uploadReceipt(imageUri) {
   }
 }
 
-export async function getResult(token, maxRetries = 10, delayMs = 1500) {
-  if (!API_KEY) {
-    throw new Error('Tabscanner API key not set');
-  }
+export async function getResult(token, maxRetries = 15, delayMs = 2000) {
+  const userId = await getOrCreateUserId();
 
   for (let i = 0; i < maxRetries; i++) {
     try {
-      const response = await fetch(`${TABSCANNER_API_URL}/result/${token}`, {
+      const response = await fetch(`${BACKEND_URL}/api/scan/result/${token}?userId=${userId}`, {
         method: 'GET',
         headers: {
-          'apikey': API_KEY,
+          'X-User-Id': userId,
         },
       });
 
@@ -159,20 +117,19 @@ export async function getResult(token, maxRetries = 10, delayMs = 1500) {
       if (data.status === 'done') {
         return {
           success: true,
-          result: parseReceiptData(data.result),
-          raw: data.result,
+          result: data.result,
         };
       } else if (data.status === 'pending') {
         await new Promise(resolve => setTimeout(resolve, delayMs));
         continue;
-      } else if (data.status === 'failed') {
+      } else {
         return {
           success: false,
-          error: data.message || 'Verarbeitung fehlgeschlagen',
+          error: data.error || 'Verarbeitung fehlgeschlagen',
         };
       }
     } catch (error) {
-      console.error('Tabscanner result error:', error);
+      console.error('Result fetch error:', error);
       if (i === maxRetries - 1) {
         return {
           success: false,
@@ -189,104 +146,6 @@ export async function getResult(token, maxRetries = 10, delayMs = 1500) {
   };
 }
 
-function parseReceiptData(result) {
-  const parsed = {
-    establishment: result.establishment || null,
-    date: parseGermanDate(result.date),
-    total: parseGermanNumber(result.total),
-    subtotal: parseGermanNumber(result.subTotal),
-    tax: parseGermanNumber(result.tax),
-    lineItems: [],
-  };
-
-  if (result.lineItems && Array.isArray(result.lineItems)) {
-    parsed.lineItems = result.lineItems.map(item => ({
-      description: cleanDescription(item.descClean || item.desc || ''),
-      quantity: parseQuantity(item.qty),
-      unitPrice: parseGermanNumber(item.price) || parseGermanNumber(item.lineTotal),
-      lineTotal: parseGermanNumber(item.lineTotal),
-      unit: detectUnit(item.descClean || item.desc || '', item.qty),
-    })).filter(item => item.description && item.description.trim().length > 0);
-  }
-
-  return parsed;
-}
-
-function parseGermanDate(dateStr) {
-  if (!dateStr) return null;
-  
-  const patterns = [
-    /(\d{2})\.(\d{2})\.(\d{4})/,
-    /(\d{2})\.(\d{2})\.(\d{2})/,
-    /(\d{4})-(\d{2})-(\d{2})/,
-  ];
-
-  for (const pattern of patterns) {
-    const match = dateStr.match(pattern);
-    if (match) {
-      if (pattern === patterns[0]) {
-        return `${match[3]}-${match[2]}-${match[1]}`;
-      } else if (pattern === patterns[1]) {
-        const year = parseInt(match[3]) > 50 ? `19${match[3]}` : `20${match[3]}`;
-        return `${year}-${match[2]}-${match[1]}`;
-      } else {
-        return `${match[1]}-${match[2]}-${match[3]}`;
-      }
-    }
-  }
-  
-  return null;
-}
-
-function parseGermanNumber(str) {
-  if (!str) return null;
-  
-  const cleaned = str.toString()
-    .replace(/[€$]/g, '')
-    .replace(/\s/g, '')
-    .trim();
-  
-  if (cleaned.includes(',') && cleaned.includes('.')) {
-    if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
-      return parseFloat(cleaned.replace(/\./g, '').replace(',', '.'));
-    } else {
-      return parseFloat(cleaned.replace(/,/g, ''));
-    }
-  } else if (cleaned.includes(',')) {
-    return parseFloat(cleaned.replace(',', '.'));
-  } else {
-    return parseFloat(cleaned);
-  }
-}
-
-function parseQuantity(qty) {
-  if (!qty) return 1;
-  const parsed = parseFloat(qty.toString().replace(',', '.'));
-  return isNaN(parsed) ? 1 : parsed;
-}
-
-function cleanDescription(desc) {
-  return desc
-    .replace(/\s+/g, ' ')
-    .replace(/^\d+\s*[xX*]\s*/, '')
-    .trim();
-}
-
-function detectUnit(description, qty) {
-  const desc = description.toLowerCase();
-  
-  if (desc.includes('kg') || desc.includes('kilo')) return 'kg';
-  if (desc.includes(' g ') || desc.match(/\d+g\b/)) return 'g';
-  if (desc.includes('liter') || desc.includes(' l ') || desc.match(/\d+l\b/)) return 'l';
-  if (desc.includes('ml') || desc.match(/\d+ml\b/)) return 'ml';
-  if (desc.includes('stk') || desc.includes('stück')) return 'Stk';
-  if (desc.includes('packung') || desc.includes('pkg')) return 'Pkg';
-  
-  if (qty && qty !== 1) return 'Stk';
-  
-  return null;
-}
-
 export async function scanReceipt(imageUri) {
   const uploadResult = await uploadReceipt(imageUri);
   
@@ -295,4 +154,20 @@ export async function scanReceipt(imageUri) {
   }
   
   return await getResult(uploadResult.token);
+}
+
+export async function loadTabscannerApiKey() {
+  return true;
+}
+
+export async function setTabscannerApiKey(key) {
+  return true;
+}
+
+export function getTabscannerApiKey() {
+  return 'backend-managed';
+}
+
+export async function incrementScanUsage() {
+  return true;
 }

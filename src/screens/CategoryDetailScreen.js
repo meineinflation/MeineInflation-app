@@ -2001,22 +2001,22 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   <View style={[styles.input, isDark && styles.inputDark, { flex: 1, padding: 0 }]}>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, padding: 10 }}>
-                        {QUANTITY_UNITS.map((unit) => (
+                        {QUANTITY_UNITS.map((unitObj) => (
                           <TouchableOpacity
-                            key={unit}
+                            key={unitObj.value}
                             style={{
                               paddingHorizontal: 12,
                               paddingVertical: 6,
                               borderRadius: 6,
-                              backgroundColor: editHistoryQuantityUnit === unit ? categoryInfo.color : (isDark ? '#333' : '#e0e0e0'),
+                              backgroundColor: editHistoryQuantityUnit === unitObj.value ? categoryInfo.color : (isDark ? '#333' : '#e0e0e0'),
                             }}
-                            onPress={() => setEditHistoryQuantityUnit(unit)}
+                            onPress={() => setEditHistoryQuantityUnit(unitObj.value)}
                           >
                             <Text style={{
-                              color: editHistoryQuantityUnit === unit ? '#fff' : (isDark ? '#e0e0e0' : '#333'),
-                              fontWeight: editHistoryQuantityUnit === unit ? 'bold' : 'normal',
+                              color: editHistoryQuantityUnit === unitObj.value ? '#fff' : (isDark ? '#e0e0e0' : '#333'),
+                              fontWeight: editHistoryQuantityUnit === unitObj.value ? 'bold' : 'normal',
                             }}>
-                              {unit}
+                              {unitObj.value}
                             </Text>
                           </TouchableOpacity>
                         ))}

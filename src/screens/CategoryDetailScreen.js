@@ -1402,17 +1402,13 @@ export default function CategoryDetailScreen({ route, navigation }) {
                       return (
                         <View key={originalIdx} style={[styles.historyEntry, isDark && styles.historyEntryDark]}>
                           <View style={styles.historyEntryContent}>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                               <Text style={[styles.historyPrice, isDark && styles.textDark]}>
-                                {hasQuantity ? (
-                                  `${entry.quantityValue} ${entry.quantityUnit} x ${displayPricePerUnit?.toFixed(2) || '?'}€/${baseUnit}`
-                                ) : (
-                                  `€${parseFloat(entry.price).toFixed(2)}`
-                                )}
+                                €{parseFloat(entry.price).toFixed(2)}
                               </Text>
                               {hasQuantity && (
-                                <Text style={[styles.historyDate, isDark && styles.textDark, { marginLeft: 8 }]}>
-                                  = €{parseFloat(entry.price).toFixed(2)}
+                                <Text style={{ fontSize: 11, color: isDark ? '#888' : '#999', marginLeft: 6 }}>
+                                  ({entry.quantityValue}{entry.quantityUnit})
                                 </Text>
                               )}
                             </View>

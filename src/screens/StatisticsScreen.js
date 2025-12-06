@@ -120,11 +120,30 @@ export default function StatisticsScreen({ navigation }) {
   const totalProducts = products.length;
   const totalWeight = products.reduce((sum, p) => sum + (parseFloat(p.weight) || 0), 0);
   
+  // Calculate tracking start date and duration for labels and projections
+  const trackingInfo = products.length > 0 
+    ? (() => {
+        const allStartDates = products.map(p => {
+          const prices = getChronologicalPrices(p);
+          return prices?.startDate ? new Date(prices.startDate).getTime() : new Date(p.createdAt).getTime();
+        });
+        const earliestDate = new Date(Math.min(...allStartDates));
+        const now = new Date();
+        const monthsDiff = (now.getFullYear() - earliestDate.getFullYear()) * 12 + (now.getMonth() - earliestDate.getMonth());
+        return {
+          formattedDate: earliestDate.toLocaleDateString('de-DE', { month: 'short', year: 'numeric' }),
+          months: Math.max(1, monthsDiff),
+        };
+      })()
+    : null;
+  const trackingStartDate = trackingInfo?.formattedDate || null;
+  const trackingMonths = trackingInfo?.months || 0;
+  
   // Advanced statistics (Premium)
   const topDrivers = isPremium && products.length > 0 ? getTopPriceDrivers(products, 5) : [];
   const advancedCategoryStats = isPremium && products.length > 0 ? getCategoryBreakdown(products) : [];
   const totalMonthlyExpenses = products.reduce((sum, p) => sum + p.currentPrice, 0);
-  const projections = isPremium && products.length > 0 ? getInflationProjection(totalMonthlyExpenses, currentInflation, 5) : [];
+  const projections = isPremium && products.length > 0 ? getInflationProjection(totalMonthlyExpenses, currentInflation, 5, trackingMonths) : [];
   const comparison = isPremium && products.length > 0 && settings?.country ? compareWithAverage(products, settings.country) : [];
   const inflationCostYTD = isPremium && products.length > 0 ? calculateInflationCostYTD(products) : null;
   
@@ -226,7 +245,7 @@ export default function StatisticsScreen({ navigation }) {
           </Text>
           <Text style={[styles.inflationSubtext, isDark && styles.textDarkMuted]}>
             basierend auf {totalProducts} {totalProducts === 1 ? 'Ausgabe' : 'Ausgaben'}
-            {products.length > 0 && ` seit ${new Date(Math.min(...products.map(p => new Date(p.createdAt).getTime()))).toLocaleDateString('de-DE', { month: 'short', year: 'numeric' })}`}
+            {trackingStartDate && ` seit ${trackingStartDate}`}
           </Text>
         </View>
 
@@ -352,7 +371,7 @@ export default function StatisticsScreen({ navigation }) {
 
         {/* Price Trends - FOR ALL USERS (Free: Top 3, Premium: Top 5) */}
         <CollapsibleSection 
-          title="Preisentwicklung" 
+          title={trackingStartDate ? `Preisentwicklung seit ${trackingStartDate}` : "Preisentwicklung"}
           icon="trending-up" 
           iconColor="#FF9800"
           defaultExpanded={false}
@@ -496,11 +515,10 @@ export default function StatisticsScreen({ navigation }) {
         {/* Category Inflation - FOR ALL USERS */}
         {categoryInflationStats.length > 0 && (
           <CollapsibleSection 
-            title="Inflation pro Kategorie" 
+            title={trackingStartDate ? `Preisänderung pro Kategorie seit ${trackingStartDate}` : "Preisänderung pro Kategorie"}
             icon="pie-chart" 
             iconColor="#9C27B0"
             defaultExpanded={false}
-  
           >
             {categoryInflationStats.map((stat, index) => (
               <View key={index} style={[styles.categoryInflationRow, isDark && styles.categoryInflationRowDark]}>
@@ -539,9 +557,17 @@ export default function StatisticsScreen({ navigation }) {
                 defaultExpanded={false}
                 badge={{ text: 'Premium', color: '#9C27B0' }}
               >
-                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 12 }]}>
-                  Wenn die Preise so weitersteigen...
+                <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 8 }]}>
+                  Basierend auf {projections[0]?.annualRate?.toFixed(1)}% jährlicher Preissteigerung
                 </Text>
+                {trackingMonths < 12 && (
+                  <View style={[styles.projectionWarning, { marginBottom: 12 }]}>
+                    <Ionicons name="information-circle" size={16} color="#FF9800" />
+                    <Text style={styles.projectionWarningText}>
+                      Prognose basiert auf {trackingMonths} Monat{trackingMonths !== 1 ? 'en' : ''} Daten - wird mit mehr Daten genauer
+                    </Text>
+                  </View>
+                )}
                 
                 <View style={styles.projectionCard}>
                   <Text style={[styles.projectionLabel, isDark && styles.textDarkMuted]}>
@@ -1309,6 +1335,21 @@ const styles = StyleSheet.create({
   advancedCategoryDetailText: {
     fontSize: 13,
     color: '#666',
+  },
+  projectionWarning: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF3E0',
+    padding: 10,
+    borderRadius: 8,
+    borderLeftWidth: 3,
+    borderLeftColor: '#FF9800',
+  },
+  projectionWarningText: {
+    flex: 1,
+    fontSize: 12,
+    color: '#E65100',
+    marginLeft: 8,
   },
   projectionCard: {
     backgroundColor: '#f9f9f9',

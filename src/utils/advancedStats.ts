@@ -160,18 +160,51 @@ export function getInflationTimeline(products: Product[]): TimePoint[] {
 }
 
 /**
+ * Calculate annualized inflation rate (CAGR) from cumulative rate and tracking duration
+ * @param cumulativeRate - Total price change as percentage (e.g., 15 for +15%)
+ * @param trackingMonths - Number of months the data spans
+ * @returns Annualized rate as percentage
+ */
+export function calculateAnnualizedRate(cumulativeRate: number, trackingMonths: number): number {
+  if (trackingMonths <= 0 || !isFinite(cumulativeRate)) return 0;
+  
+  // Convert percentage to multiplier (e.g., 15% -> 1.15)
+  const multiplier = 1 + (cumulativeRate / 100);
+  
+  // Calculate years (fractional)
+  const years = trackingMonths / 12;
+  
+  // CAGR formula: (endValue/startValue)^(1/years) - 1
+  // Since multiplier = endValue/startValue, we use: multiplier^(1/years) - 1
+  const annualizedMultiplier = Math.pow(multiplier, 1 / years);
+  const annualizedRate = (annualizedMultiplier - 1) * 100;
+  
+  return isFinite(annualizedRate) ? annualizedRate : 0;
+}
+
+/**
  * Calculate projected inflation for future periods
+ * @param currentMonthlyExpenses - Total monthly expenses
+ * @param currentInflationRate - Current cumulative rate (will be annualized if trackingMonths provided)
+ * @param years - Number of years to project
+ * @param trackingMonths - Optional: Number of months of tracking data (for annualization)
  */
 export function getInflationProjection(
   currentMonthlyExpenses: number,
   currentInflationRate: number,
-  years: number = 5
-): { year: number; monthlyExpenses: number; yearlyIncrease: number }[] {
+  years: number = 5,
+  trackingMonths?: number
+): { year: number; monthlyExpenses: number; yearlyIncrease: number; annualRate: number }[] {
   const projections = [];
   let expenses = currentMonthlyExpenses;
   
+  // Annualize the rate if tracking duration is provided
+  const annualRate = trackingMonths && trackingMonths > 0 
+    ? calculateAnnualizedRate(currentInflationRate, trackingMonths)
+    : currentInflationRate;
+  
   for (let year = 1; year <= years; year++) {
-    const inflationMultiplier = 1 + (currentInflationRate / 100);
+    const inflationMultiplier = 1 + (annualRate / 100);
     expenses = expenses * inflationMultiplier;
     const yearlyIncrease = expenses - currentMonthlyExpenses;
     
@@ -179,6 +212,7 @@ export function getInflationProjection(
       year,
       monthlyExpenses: Math.round(expenses * 100) / 100,
       yearlyIncrease: Math.round(yearlyIncrease * 100) / 100,
+      annualRate: Math.round(annualRate * 10) / 10,
     });
   }
   

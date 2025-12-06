@@ -75,12 +75,26 @@ export function calculateProductInflation(product: Product): number | null {
   const prices = getChronologicalPrices(product);
   if (!prices || prices.startPrice === 0) return null;
   
+  // Debug logging
+  console.log('[calculateProductInflation]', product.name, {
+    category: product.category,
+    hasCompleteUnitPricing: prices.hasCompleteUnitPricing,
+    startPrice: prices.startPrice,
+    currentPrice: prices.currentPrice,
+    startPricePerUnit: prices.startPricePerUnit,
+    currentPricePerUnit: prices.currentPricePerUnit,
+  });
+  
   // For Lebensmittel with complete unit pricing, use pricePerUnit
   if (product.category === 'lebensmittel' && 
       prices.hasCompleteUnitPricing && 
       prices.startPricePerUnit && prices.startPricePerUnit > 0) {
-    return ((prices.currentPricePerUnit! - prices.startPricePerUnit) / prices.startPricePerUnit) * 100;
+    const inflation = ((prices.currentPricePerUnit! - prices.startPricePerUnit) / prices.startPricePerUnit) * 100;
+    console.log('[calculateProductInflation] Using UNIT PRICE for', product.name, '→', inflation.toFixed(1) + '%');
+    return inflation;
   }
   
-  return ((prices.currentPrice - prices.startPrice) / prices.startPrice) * 100;
+  const inflation = ((prices.currentPrice - prices.startPrice) / prices.startPrice) * 100;
+  console.log('[calculateProductInflation] Using RAW PRICE for', product.name, '→', inflation.toFixed(1) + '%');
+  return inflation;
 }

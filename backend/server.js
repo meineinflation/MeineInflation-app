@@ -128,6 +128,8 @@ app.post('/api/scan/upload', upload.single('file'), async (req, res) => {
   }
   
   try {
+    console.log(`[Upload] Processing file: ${req.file.originalname}, size: ${req.file.size} bytes`);
+    
     const formData = new FormData();
     formData.append('file', req.file.buffer, {
       filename: req.file.originalname || 'receipt.jpg',
@@ -143,21 +145,24 @@ app.post('/api/scan/upload', upload.single('file'), async (req, res) => {
     });
     
     const data = await response.json();
+    console.log('[Upload] Tabscanner response:', JSON.stringify(data));
     
-    if (data.status === 'pending' && data.token) {
+    if (data.token) {
       res.json({
         success: true,
         token: data.token,
-        message: data.message
+        message: data.message,
+        warning: data.message && data.message.includes('dimension') ? data.message : null
       });
     } else {
+      console.error('[Upload] No token received:', data);
       res.status(400).json({
         success: false,
         error: data.message || 'Upload failed'
       });
     }
   } catch (error) {
-    console.error('Upload error:', error);
+    console.error('[Upload] Error:', error);
     res.status(500).json({ 
       success: false, 
       error: 'Server error during upload' 
@@ -178,6 +183,8 @@ app.get('/api/scan/result/:token', async (req, res) => {
   }
   
   try {
+    console.log(`[Result] Fetching result for token: ${token}`);
+    
     const response = await fetch(`${TABSCANNER_API_URL}/result/${token}`, {
       method: 'GET',
       headers: {
@@ -186,16 +193,22 @@ app.get('/api/scan/result/:token', async (req, res) => {
     });
     
     const data = await response.json();
+    console.log('[Result] Tabscanner response status:', data.status);
     
     if (data.status === 'done') {
+      console.log('[Result] Line items found:', data.result?.lineItems?.length || 0);
+      
       if (userId) {
         incrementUserUsage(userId);
       }
       
+      const parsed = parseReceiptData(data.result);
+      console.log('[Result] Parsed items:', parsed.lineItems?.length || 0);
+      
       res.json({
         success: true,
         status: 'done',
-        result: parseReceiptData(data.result)
+        result: parsed
       });
     } else if (data.status === 'pending') {
       res.json({

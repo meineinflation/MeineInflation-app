@@ -247,10 +247,8 @@ export default function SearchScreen({ navigation }) {
                       </View>
                       <TouchableOpacity 
                         style={styles.editButton}
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          handleEditProduct(product);
-                        }}
+                        onPress={() => handleEditProduct(product)}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                       >
                         <Ionicons name="pencil" size={18} color={isDark ? '#fff' : '#333'} />
                       </TouchableOpacity>

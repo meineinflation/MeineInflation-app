@@ -153,6 +153,7 @@ export default function StatisticsScreen({ navigation }) {
     const weight = parseFloat(p.weight) || 0;
     const impact = (weight / 100) * change;
     return {
+      id: p.id,
       name: p.name,
       category: p.category,
       change: change,
@@ -359,7 +360,20 @@ export default function StatisticsScreen({ navigation }) {
                   {topIncreasesFree.map((item, index) => {
                     const cat = CATEGORIES.find(c => c.id === item.category);
                     return (
-                      <View key={`inc-${index}`} style={[styles.trendItem, isDark && styles.trendItemDark, isPremium && styles.trendItemExpanded]}>
+                      <TouchableOpacity 
+                        key={`inc-${index}`} 
+                        style={[styles.trendItem, isDark && styles.trendItemDark, isPremium && styles.trendItemExpanded]}
+                        onPress={() => {
+                          const category = CATEGORIES.find(c => c.id === item.category);
+                          if (category) {
+                            navigation.navigate('CategoryDetail', { 
+                              category, 
+                              editProductId: item.id 
+                            });
+                          }
+                        }}
+                        activeOpacity={0.7}
+                      >
                         <View style={styles.trendLeft}>
                           <Ionicons name={cat?.iconName || 'pricetag'} size={20} color={cat?.color || '#999'} />
                           {isPremium ? (
@@ -379,10 +393,13 @@ export default function StatisticsScreen({ navigation }) {
                             </Text>
                           )}
                         </View>
-                        <Text style={[styles.trendChange, { color: getInflationColor(item.change) }]}>
-                          +{item.change.toFixed(1)}%
-                        </Text>
-                      </View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                          <Text style={[styles.trendChange, { color: getInflationColor(item.change) }]}>
+                            +{item.change.toFixed(1)}%
+                          </Text>
+                          <Ionicons name="chevron-forward" size={16} color={isDark ? '#666' : '#999'} style={{ marginLeft: 4 }} />
+                        </View>
+                      </TouchableOpacity>
                     );
                   })}
                 </>
@@ -397,7 +414,20 @@ export default function StatisticsScreen({ navigation }) {
                   {topDecreasesFree.map((item, index) => {
                     const cat = CATEGORIES.find(c => c.id === item.category);
                     return (
-                      <View key={`dec-${index}`} style={[styles.trendItem, isDark && styles.trendItemDark, isPremium && styles.trendItemExpanded]}>
+                      <TouchableOpacity 
+                        key={`dec-${index}`} 
+                        style={[styles.trendItem, isDark && styles.trendItemDark, isPremium && styles.trendItemExpanded]}
+                        onPress={() => {
+                          const category = CATEGORIES.find(c => c.id === item.category);
+                          if (category) {
+                            navigation.navigate('CategoryDetail', { 
+                              category, 
+                              editProductId: item.id 
+                            });
+                          }
+                        }}
+                        activeOpacity={0.7}
+                      >
                         <View style={styles.trendLeft}>
                           <Ionicons name={cat?.iconName || 'pricetag'} size={20} color={cat?.color || '#999'} />
                           {isPremium ? (
@@ -417,10 +447,13 @@ export default function StatisticsScreen({ navigation }) {
                             </Text>
                           )}
                         </View>
-                        <Text style={[styles.trendChange, { color: getInflationColor(item.change) }]}>
-                          {item.change.toFixed(1)}%
-                        </Text>
-                      </View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                          <Text style={[styles.trendChange, { color: getInflationColor(item.change) }]}>
+                            {item.change.toFixed(1)}%
+                          </Text>
+                          <Ionicons name="chevron-forward" size={16} color={isDark ? '#666' : '#999'} style={{ marginLeft: 4 }} />
+                        </View>
+                      </TouchableOpacity>
                     );
                   })}
                 </>

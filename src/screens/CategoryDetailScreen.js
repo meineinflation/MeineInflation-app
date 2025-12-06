@@ -1372,12 +1372,30 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     });
                     return sortedHistory.map((entry, idx) => {
                       const originalIdx = editingProduct.history.indexOf(entry);
+                      const hasQuantity = entry.quantityValue && entry.quantityUnit;
+                      const displayPricePerUnit = entry.pricePerUnit || 
+                        (hasQuantity ? calculatePricePerUnit(entry.price, entry.quantityValue, entry.quantityUnit) : null);
+                      const baseUnit = hasQuantity ? 
+                        (entry.quantityUnit === 'g' || entry.quantityUnit === 'kg' ? 'kg' : 
+                         entry.quantityUnit === 'ml' || entry.quantityUnit === 'L' ? 'L' : 'Stk') : null;
+                      
                       return (
                         <View key={originalIdx} style={[styles.historyEntry, isDark && styles.historyEntryDark]}>
                           <View style={styles.historyEntryContent}>
-                            <Text style={[styles.historyPrice, isDark && styles.textDark]}>
-                              €{parseFloat(entry.price).toFixed(2)}
-                            </Text>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                              <Text style={[styles.historyPrice, isDark && styles.textDark]}>
+                                {hasQuantity ? (
+                                  `${entry.quantityValue} ${entry.quantityUnit} x ${displayPricePerUnit?.toFixed(2) || '?'}€/${baseUnit}`
+                                ) : (
+                                  `€${parseFloat(entry.price).toFixed(2)}`
+                                )}
+                              </Text>
+                              {hasQuantity && (
+                                <Text style={[styles.historyDate, isDark && styles.textDark, { marginLeft: 8 }]}>
+                                  = €{parseFloat(entry.price).toFixed(2)}
+                                </Text>
+                              )}
+                            </View>
                             <Text style={[styles.historyDate, isDark && styles.textDark]}>
                               {new Date(entry.date).toLocaleDateString('de-DE')}
                             </Text>

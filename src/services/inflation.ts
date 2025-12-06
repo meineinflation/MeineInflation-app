@@ -1,7 +1,8 @@
-import { Product, InflationData, Country } from '../types';
+import { Product, InflationData, Country, PriceHistory } from '../types';
 import { fetchGermanInflation } from './genesis';
 import { saveOfficialInflation, getCachedInflation } from './inflationCache';
-import { getChronologicalPrices } from '../utils/priceHelpers';
+import { getChronologicalPrices, getHistoryPricePerUnit } from '../utils/priceHelpers';
+import { calculatePricePerUnit } from '../utils/pricePerUnit';
 
 const STATISTIK_AUSTRIA_API = 'https://www.statistik.at/json-cgi/JSONP.fcgi?service=STATISTIK&levels=1&reg_domaingroup=1000&node_id=1000';
 
@@ -14,25 +15,18 @@ export const calculatePersonalInflation = (products: Product[]): number => {
   products.forEach(product => {
     let inflation = 0;
     
-    // Get chronologically sorted prices (oldest = start, newest = current)
+    // Get chronologically sorted prices with pricePerUnit data
     const prices = getChronologicalPrices(product);
     if (!prices || prices.startPrice === 0) return;
     
-    // For Lebensmittel with pricePerUnit tracking, use that instead of absolute price
+    // For Lebensmittel with complete unit pricing, use pricePerUnit for accurate inflation
     // This captures shrinkflation (same price, less quantity = higher price per unit)
-    if (product.category === 'lebensmittel' && product.pricePerUnit && product.history.length > 0) {
-      const sortedHistory = [...product.history].sort((a, b) => 
-        new Date(a.date).getTime() - new Date(b.date).getTime()
-      );
-      const startHistory = sortedHistory[0];
-      if (startHistory.pricePerUnit) {
-        const newestHistory = sortedHistory[sortedHistory.length - 1];
-        const currentPPU = newestHistory.pricePerUnit || product.pricePerUnit;
-        inflation = ((currentPPU / startHistory.pricePerUnit) - 1) * 100;
-      } else {
-        inflation = ((prices.currentPrice / prices.startPrice) - 1) * 100;
-      }
+    if (product.category === 'lebensmittel' && 
+        prices.hasCompleteUnitPricing && 
+        prices.startPricePerUnit && prices.startPricePerUnit > 0) {
+      inflation = ((prices.currentPricePerUnit! / prices.startPricePerUnit) - 1) * 100;
     } else {
+      // Fallback to absolute price for non-Lebensmittel or incomplete unit data
       inflation = ((prices.currentPrice / prices.startPrice) - 1) * 100;
     }
     
@@ -66,26 +60,24 @@ export const calculateBitcoinDeflation = async (products: Product[]): Promise<nu
     const btcRateStart = product.btcRateAtStart || currentBtcRate;
     const btcRateCurrent = product.btcRateAtCurrent || currentBtcRate;
     
+    // Get chronologically sorted prices with pricePerUnit data
+    const prices = getChronologicalPrices(product);
+    if (!prices || prices.startPrice === 0) return;
+    
     let deflation = 0;
     
-    // For Lebensmittel with pricePerUnit tracking, use that instead of absolute price
-    if (product.category === 'lebensmittel' && product.pricePerUnit && product.history.length > 0) {
-      const startHistory = product.history[0];
-      if (startHistory.pricePerUnit) {
-        // Convert price-per-unit EUR to Satoshis
-        const startPPUInSats = (startHistory.pricePerUnit / btcRateStart) * 100000000;
-        const currentPPUInSats = (product.pricePerUnit / btcRateCurrent) * 100000000;
-        deflation = ((currentPPUInSats / startPPUInSats) - 1) * 100;
-      } else {
-        // Fallback: use absolute price
-        const startPriceInSats = (product.startPrice / btcRateStart) * 100000000;
-        const currentPriceInSats = (product.currentPrice / btcRateCurrent) * 100000000;
-        deflation = ((currentPriceInSats / startPriceInSats) - 1) * 100;
-      }
+    // For Lebensmittel with complete unit pricing, use pricePerUnit
+    if (product.category === 'lebensmittel' && 
+        prices.hasCompleteUnitPricing && 
+        prices.startPricePerUnit && prices.startPricePerUnit > 0) {
+      // Convert price-per-unit EUR to Satoshis
+      const startPPUInSats = (prices.startPricePerUnit / btcRateStart) * 100000000;
+      const currentPPUInSats = (prices.currentPricePerUnit! / btcRateCurrent) * 100000000;
+      deflation = ((currentPPUInSats / startPPUInSats) - 1) * 100;
     } else {
-      // All other products: use absolute price
-      const startPriceInSats = (product.startPrice / btcRateStart) * 100000000;
-      const currentPriceInSats = (product.currentPrice / btcRateCurrent) * 100000000;
+      // Fallback: use absolute price
+      const startPriceInSats = (prices.startPrice / btcRateStart) * 100000000;
+      const currentPriceInSats = (prices.currentPrice / btcRateCurrent) * 100000000;
       deflation = ((currentPriceInSats / startPriceInSats) - 1) * 100;
     }
     

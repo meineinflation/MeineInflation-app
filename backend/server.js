@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 5000;
 
 const TABSCANNER_API_KEY = process.env.TABSCANNER_API_KEY;
 const TABSCANNER_API_URL = 'https://api.tabscanner.com/api/2';
-const MONTHLY_SCAN_LIMIT = 25;
+const MONTHLY_SCAN_LIMIT = 5;
 
 const db = new Database(path.join(__dirname, 'scan_usage.db'));
 

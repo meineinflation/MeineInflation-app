@@ -229,23 +229,29 @@ export default function StatisticsScreen({ navigation }) {
           </Text>
         </View>
 
-        {/* Inflation Cost YTD - PREMIUM ONLY */}
-        {isPremium && inflationCostYTD && inflationCostYTD.totalCost > 0 && (
+        {/* Inflation Cost YTD - PREMIUM ONLY - shows both costs and savings */}
+        {isPremium && inflationCostYTD && inflationCostYTD.totalCost !== 0 && (
           <View style={[styles.inflationCostCard, isDark && styles.inflationCostCardDark]}>
             <View style={styles.inflationCostHeader}>
-              <Ionicons name="flame" size={24} color="#FF6B6B" />
+              <Ionicons 
+                name={inflationCostYTD.totalCost > 0 ? "flame" : "trending-down"} 
+                size={24} 
+                color={inflationCostYTD.totalCost > 0 ? "#FF6B6B" : "#4CAF50"} 
+              />
               <Text style={[styles.inflationCostTitle, isDark && styles.textDark]}>
-                Inflation {inflationCostYTD.currentYear} bisher
+                {inflationCostYTD.totalCost > 0 ? 'Teuerung' : 'Ersparnis'} {inflationCostYTD.currentYear} bisher
               </Text>
             </View>
-            <Text style={styles.inflationCostAmount}>
-              {inflationCostYTD.totalCost.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
+            <Text style={[styles.inflationCostAmount, { color: inflationCostYTD.totalCost > 0 ? '#FF6B6B' : '#4CAF50' }]}>
+              {inflationCostYTD.totalCost > 0 ? '+' : ''}{inflationCostYTD.totalCost.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
             </Text>
             <Text style={[styles.inflationCostSubtitle, isDark && styles.textDarkMuted]}>
-              Das hat dich die Teuerung dieses Jahr schon gekostet
+              {inflationCostYTD.totalCost > 0 
+                ? 'Das hat dich die Teuerung dieses Jahr gekostet'
+                : 'Das hast du durch niedrigere Preise gespart'}
             </Text>
             <Text style={[styles.inflationCostDetails, isDark && styles.textDarkMuted]}>
-              {inflationCostYTD.perMonth.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € pro Monat · {inflationCostYTD.perDay.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € pro Tag
+              {Math.abs(inflationCostYTD.perMonth).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € pro Monat · {Math.abs(inflationCostYTD.perDay).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € pro Tag
             </Text>
             <View style={styles.inflationCostFooter}>
               <Ionicons name="information-circle-outline" size={14} color="#999" />
@@ -254,7 +260,7 @@ export default function StatisticsScreen({ navigation }) {
                   ? 'Wird mit mehr Daten genauer'
                   : inflationCostYTD.dataQuality === 'limited' 
                     ? 'Wird mit mehr Daten genauer'
-                    : 'Kosten seit du trackst'}
+                    : 'Basierend auf deinen Daten'}
               </Text>
             </View>
           </View>

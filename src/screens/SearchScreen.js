@@ -225,7 +225,15 @@ export default function SearchScreen({ navigation }) {
                 const categoryInfo = CATEGORIES.find(c => c.id === product.category) || { iconName: 'cube', name: 'Sonstiges', color: '#607D8B' };
                 
                 return (
-                  <View key={product.id} style={[styles.productCard, isDark && styles.productCardDark]}>
+                  <TouchableOpacity 
+                    key={product.id} 
+                    style={[styles.productCard, isDark && styles.productCardDark]}
+                    onPress={() => navigation.navigate('CategoryDetail', { 
+                      categoryId: product.category, 
+                      productId: product.id 
+                    })}
+                    activeOpacity={0.7}
+                  >
                     <View style={styles.productHeader}>
                       <View style={styles.productNameRow}>
                         <View style={[styles.categoryIconWrapper, { backgroundColor: categoryInfo.color + '20' }]}>
@@ -239,7 +247,10 @@ export default function SearchScreen({ navigation }) {
                       </View>
                       <TouchableOpacity 
                         style={styles.editButton}
-                        onPress={() => handleEditProduct(product)}
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          handleEditProduct(product);
+                        }}
                       >
                         <Ionicons name="pencil" size={18} color={isDark ? '#fff' : '#333'} />
                       </TouchableOpacity>
@@ -291,7 +302,7 @@ export default function SearchScreen({ navigation }) {
                       <Text style={styles.confirmButtonText}>✓</Text>
                     </TouchableOpacity>
                     </View>
-                  </View>
+                  </TouchableOpacity>
                 );
               })
             )}

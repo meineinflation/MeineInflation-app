@@ -1908,12 +1908,14 @@ export default function CategoryDetailScreen({ route, navigation }) {
                                 <TouchableOpacity
                                   style={{ padding: 8, marginLeft: 8 }}
                                   onPress={() => {
+                                    console.log('History edit button pressed', { originalIdx, entry, detailProduct: detailProduct?.name });
                                     setHistoryEditProduct(detailProduct);
                                     setEditingHistoryIndex(originalIdx);
                                     setEditHistoryQuantityValue(entry.quantityValue?.toString() || '');
                                     setEditHistoryQuantityUnit(entry.quantityUnit || 'g');
                                     setShowEditHistoryModal(true);
                                   }}
+                                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                                 >
                                   <Ionicons name="pencil-outline" size={18} color={categoryInfo.color} />
                                 </TouchableOpacity>

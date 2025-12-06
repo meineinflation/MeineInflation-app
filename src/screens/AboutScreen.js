@@ -75,7 +75,7 @@ export default function AboutScreen({ navigation }) {
           Version {Constants.expoConfig?.version || '1.0.0'}
         </Text>
         <Text style={[styles.tagline, isDark && styles.textDarkMuted]}>
-          Deine persönliche Inflationsrate
+          Tracke deine Preisänderungen
         </Text>
       </View>
 

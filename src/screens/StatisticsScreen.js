@@ -216,16 +216,17 @@ export default function StatisticsScreen({ navigation }) {
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
       <View style={styles.content}>
-        {/* Personal Inflation Card - FOR ALL USERS */}
+        {/* Personal Price Change Card - FOR ALL USERS */}
         <View style={[styles.inflationCard, isDark && styles.inflationCardDark]}>
           <Text style={[styles.inflationLabel, isDark && styles.textDarkMuted]}>
-            Deine persönliche Inflation
+            Deine Preisänderung
           </Text>
           <Text style={[styles.inflationValue, { color: getInflationColor(currentInflation) }]}>
             {currentInflation >= 0 ? '+' : ''}{currentInflation.toFixed(1)}%
           </Text>
           <Text style={[styles.inflationSubtext, isDark && styles.textDarkMuted]}>
             basierend auf {totalProducts} {totalProducts === 1 ? 'Ausgabe' : 'Ausgaben'}
+            {products.length > 0 && ` seit ${new Date(Math.min(...products.map(p => new Date(p.createdAt).getTime()))).toLocaleDateString('de-DE', { month: 'short', year: 'numeric' })}`}
           </Text>
         </View>
 

@@ -27,7 +27,7 @@ export default function ShareCard({ personalRate, officialRate, country, chartDa
 
       {/* Main Content */}
       <View style={styles.mainContent}>
-        <Text style={styles.label}>MEINE INFLATION</Text>
+        <Text style={styles.label}>MEINE PREISÄNDERUNG</Text>
         <Text style={styles.mainRate}>{formatRate(personalRate)}%</Text>
 
         {/* Mini Chart */}
@@ -63,7 +63,7 @@ export default function ShareCard({ personalRate, officialRate, country, chartDa
 
       {/* Footer */}
       <View style={styles.footer}>
-        <Text style={styles.footerText}>Tracke deine persönliche Inflation!</Text>
+        <Text style={styles.footerText}>Tracke deine Preisänderungen mit MeineInflation!</Text>
       </View>
     </View>
   );

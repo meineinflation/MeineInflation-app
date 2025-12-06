@@ -162,7 +162,7 @@ export default function DashboardScreen({ navigation }) {
       <View style={styles.scoreContainer}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
           <Text style={[styles.scoreLabel, isDark && styles.textDark]}>
-            Meine Inflation
+            Meine Preisänderung
           </Text>
           {bitcoinMode && (
             <Text style={[styles.scoreLabel, { color: '#F7931A', marginLeft: 8 }]}>
@@ -183,23 +183,21 @@ export default function DashboardScreen({ navigation }) {
             ? `${formatRate(inflationData.personalRate)}%`
             : '—'}
         </Text>
-        <Text style={[styles.officialRate, isDark && styles.textDark]}>
-          {bitcoinMode ? 'Euro-Inflation' : `Offiziell ${country}`}: {inflationData ? `${formatRate(inflationData.officialRate)}%` : '—'}
-        </Text>
-        {inflationData && inflationData.dataDate && (
-          <Text style={[styles.dataDate, isDark && styles.textDark]}>
-            Stand: {new Date(inflationData.dataDate).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+        {products.length > 0 && (
+          <Text style={[styles.trackingSince, isDark && styles.textDarkMuted]}>
+            seit {new Date(Math.min(...products.map(p => new Date(p.createdAt).getTime()))).toLocaleDateString('de-DE', { month: 'short', year: 'numeric' })}
           </Text>
         )}
-        {inflationData && products.length > 0 && (
-          <Text style={[styles.differenceText, isDark && styles.textDark]}>
-            {inflationData.personalRate > inflationData.officialRate 
-              ? `${i18n.t('dashboard.higherThanOfficial')} ${formatRate(inflationData.personalRate - inflationData.officialRate)}%`
-              : inflationData.personalRate < inflationData.officialRate
-              ? `${i18n.t('dashboard.lowerThanOfficial')} ${formatRate(inflationData.officialRate - inflationData.personalRate)}%`
-              : i18n.t('dashboard.sameAsOfficial')}
+        <View style={styles.officialRateContainer}>
+          <Text style={[styles.officialRate, isDark && styles.textDark]}>
+            {bitcoinMode ? 'Euro-Inflation' : `Offizielle VPI-Rate ${country}`}: {inflationData ? `${formatRate(inflationData.officialRate)}%` : '—'}
           </Text>
-        )}
+          {inflationData && inflationData.dataDate && (
+            <Text style={[styles.dataDate, isDark && styles.textDarkMuted]}>
+              (12-Monats-Vergleich, Stand {new Date(inflationData.dataDate).toLocaleDateString('de-DE', { month: '2-digit', year: 'numeric' })})
+            </Text>
+          )}
+        </View>
         
         <TouchableOpacity 
           style={styles.shareButton}
@@ -371,17 +369,31 @@ const styles = StyleSheet.create({
   scoreValue: {
     fontSize: 64,
     fontWeight: 'bold',
-    marginBottom: 10,
+    marginBottom: 4,
+  },
+  trackingSince: {
+    fontSize: 14,
+    color: '#999',
+    marginBottom: 16,
+  },
+  officialRateContainer: {
+    alignItems: 'center',
+    marginTop: 8,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#e0e0e0',
   },
   officialRate: {
-    fontSize: 16,
-    color: '#999',
+    fontSize: 14,
+    color: '#888',
   },
   dataDate: {
-    fontSize: 13,
+    fontSize: 12,
     color: '#aaa',
-    marginTop: 4,
-    fontStyle: 'italic',
+    marginTop: 2,
+  },
+  textDarkMuted: {
+    color: '#888',
   },
   textDark: {
     color: '#e0e0e0',

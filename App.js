@@ -231,6 +231,7 @@ function AppContent() {
     return (
       <Stack.Navigator
         screenOptions={{
+          headerBackButtonDisplayMode: 'minimal',
           headerTitleStyle: {
             fontSize: 26,
             fontWeight: '600',
@@ -244,6 +245,14 @@ function AppContent() {
             title: 'Statistik',
             headerShown: true,
           }}
+        />
+        <Stack.Screen 
+          name="CategoryDetail" 
+          component={CategoryDetailScreen}
+          options={({ route }) => ({ 
+            title: route.params?.category?.name || 'Kategorie',
+            headerShown: true,
+          })}
         />
         <Stack.Screen 
           name="Premium" 

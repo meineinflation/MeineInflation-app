@@ -185,7 +185,7 @@ app.get('/api/scan/result/:token', async (req, res) => {
   try {
     console.log(`[Result] Fetching result for token: ${token}`);
     
-    const response = await fetch(`${TABSCANNER_API_URL}/result/${token}`, {
+    const response = await fetch(`https://api.tabscanner.com/api/result/${token}`, {
       method: 'GET',
       headers: {
         'apikey': TABSCANNER_API_KEY

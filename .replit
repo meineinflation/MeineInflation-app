@@ -34,29 +34,21 @@ args = "EXPO_NO_PROMPT=1 ./start-expo.sh"
 name = "receipt-api"
 author = "agent"
 
+[workflows.workflow.metadata]
+outputType = "webview"
+
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "cd backend && node server.js"
 waitForPort = 5000
 
-[workflows.workflow.metadata]
-outputType = "webview"
-
 [[ports]]
 localPort = 5000
-externalPort = 5000
-
-[[ports]]
-localPort = 8081
 externalPort = 80
 
 [[ports]]
 localPort = 8082
 externalPort = 3000
-
-[[ports]]
-localPort = 36099
-externalPort = 3001
 
 [nix]
 channel = "stable-25_05"

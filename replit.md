@@ -10,7 +10,11 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - Keine Emojis: In professionellen Texten keine Emojis verwenden
 - Keine Preise: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.14) - OTA Update 06.12.2025
+## Recent Changes (v1.0.15) - OTA Update 06.12.2025
+- **iOS Modal-Fix**: History-Bearbeitung funktioniert jetzt auf iOS (Detail-Modal wird vor History-Edit-Modal geschlossen)
+- **Preishistorie UI**: Vereinfachte Darstellung im Bearbeitungsmodus - Endpreis groß, Mengenangabe dezent in Klammern (z.B. "€1.39 (1Stk)")
+
+## Previous Changes (v1.0.14) - OTA Update 06.12.2025
 - **History-Bearbeitung**: Mengenangaben können nachträglich zu alten History-Einträgen hinzugefügt werden (Stift-Icon in Preishistorie)
 - **Statistik → Details**: Produkte in "Preisentwicklung" sind jetzt klickbar und öffnen die Detailansicht
 - **Suche → Details**: Suchergebnisse öffnen jetzt die Detailansicht (Stift-Button weiterhin für Bearbeitung)

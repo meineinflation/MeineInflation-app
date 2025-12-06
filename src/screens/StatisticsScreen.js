@@ -11,7 +11,7 @@ import {
   compareWithAverage,
   calculateInflationCostYTD,
 } from '../utils/advancedStats';
-import { getChronologicalPrices } from '../utils/priceHelpers';
+import { getChronologicalPrices, calculateProductInflation } from '../utils/priceHelpers';
 import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
 import { isFreePremiumPeriod, checkPremiumStatus } from '../services/premiumService';
 import CollapsibleSection from '../components/CollapsibleSection';
@@ -143,12 +143,13 @@ export default function StatisticsScreen({ navigation }) {
     };
   }).filter(item => item.count > 0).sort((a, b) => b.weight - a.weight);
 
-  // Premium Statistics: Price Trends
+  // Premium Statistics: Price Trends - use calculateProductInflation for proper unit pricing
   const priceChanges = products.map(p => {
     const prices = getChronologicalPrices(p);
     const startPrice = prices?.startPrice || p.startPrice || p.currentPrice;
     const currentPrice = prices?.currentPrice || p.currentPrice;
-    const change = startPrice > 0 ? ((currentPrice - startPrice) / startPrice) * 100 : 0;
+    // Use calculateProductInflation which respects unit pricing for Lebensmittel
+    const change = calculateProductInflation(p) || 0;
     const absoluteChange = currentPrice - startPrice;
     const weight = parseFloat(p.weight) || 0;
     const impact = (weight / 100) * change;
@@ -167,10 +168,7 @@ export default function StatisticsScreen({ navigation }) {
 
   const averagePriceIncrease = products.length > 0
     ? (products.reduce((sum, p) => {
-        const prices = getChronologicalPrices(p);
-        const start = prices?.startPrice || p.startPrice || p.currentPrice;
-        const current = prices?.currentPrice || p.currentPrice;
-        const change = start > 0 ? ((current - start) / start) * 100 : 0;
+        const change = calculateProductInflation(p) || 0;
         return sum + change;
       }, 0) / products.length)
     : 0;
@@ -179,7 +177,7 @@ export default function StatisticsScreen({ navigation }) {
   const topIncreases = priceChanges.filter(p => p.change > 0).slice(0, 5);
   const topDecreases = priceChanges.filter(p => p.change < 0).slice(0, 5);
 
-  // Calculate category inflation for Free users with proper guards
+  // Calculate category inflation for Free users with proper guards - uses unit pricing for Lebensmittel
   const categoryInflationStats = visibleCategories.map(cat => {
     const categoryProducts = products.filter(p => p.category === cat.id);
     if (categoryProducts.length === 0) return null;
@@ -188,15 +186,12 @@ export default function StatisticsScreen({ navigation }) {
     let totalWeight = 0;
     
     categoryProducts.forEach(product => {
-      const prices = getChronologicalPrices(product);
-      const startPrice = prices?.startPrice || parseFloat(product.startPrice) || parseFloat(product.currentPrice) || 0;
-      const currentPrice = prices?.currentPrice || parseFloat(product.currentPrice) || 0;
       const weight = parseFloat(product.weight) || 0;
+      if (weight <= 0) return;
       
-      if (startPrice <= 0 || weight <= 0) return;
-      
-      const priceIncrease = ((currentPrice - startPrice) / startPrice) * 100;
-      if (!isFinite(priceIncrease)) return;
+      // Use calculateProductInflation for proper unit pricing support
+      const priceIncrease = calculateProductInflation(product);
+      if (priceIncrease === null || !isFinite(priceIncrease)) return;
       
       totalWeightedInflation += weight * priceIncrease;
       totalWeight += weight;

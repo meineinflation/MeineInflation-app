@@ -12,6 +12,7 @@ import { checkAndRecalculateWeights } from '../utils/autoRecalculation';
 import { getBitcoinPrice, eurToSats, formatSats } from '../services/bitcoin';
 import { calculatePricePerUnit, formatPricePerUnit, normalizeQuantity, QUANTITY_UNITS, detectShrinkflation } from '../utils/pricePerUnit';
 import { isFreePremiumPeriod, checkPremiumStatus } from '../services/premiumService';
+import { calculateProductInflation } from '../utils/priceHelpers';
 
 export default function CategoryDetailScreen({ route, navigation }) {
   const { category, editProductId, viewProductId } = route.params;
@@ -729,25 +730,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
     setShowDetailModal(true);
   };
 
+  // Use centralized inflation calculation that respects unit pricing for Lebensmittel
   const calculateInflation = (product) => {
-    if (!product) return null;
-    
-    // Always calculate from history to ensure correct values regardless of storage order
-    if (product.history && product.history.length >= 1) {
-      const sortedHistory = [...product.history].sort((a, b) => 
-        new Date(a.date).getTime() - new Date(b.date).getTime()
-      );
-      const oldestPrice = sortedHistory[0].price;
-      const newestPrice = sortedHistory[sortedHistory.length - 1].price;
-      
-      if (oldestPrice === 0) return null;
-      return ((newestPrice - oldestPrice) / oldestPrice) * 100;
-    }
-    
-    // Fallback to stored values if no history
-    if (!product.startPrice || !product.currentPrice) return null;
-    if (product.startPrice === 0) return null;
-    return ((product.currentPrice - product.startPrice) / product.startPrice) * 100;
+    return calculateProductInflation(product);
   };
 
   const handleProductScanned = (data) => {
@@ -1807,7 +1792,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                       const isPositive = inflation > 0;
                       const isNegative = inflation < 0;
                       
-                      // Calculate annual rate (CAGR)
+                      // Calculate annual rate (CAGR) - uses unit pricing for Lebensmittel
                       let annualRate = null;
                       if (detailProduct.history && detailProduct.history.length >= 1) {
                         const sortedHistory = [...detailProduct.history].sort((a, b) => 
@@ -1818,10 +1803,25 @@ export default function CategoryDetailScreen({ route, navigation }) {
                         const years = (newestDate.getTime() - oldestDate.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
                         
                         if (years >= 0.5) { // Only show if at least 6 months of data
-                          const startPrice = sortedHistory[0].price;
-                          const endPrice = sortedHistory[sortedHistory.length - 1].price;
-                          if (startPrice > 0) {
-                            annualRate = (Math.pow(endPrice / startPrice, 1 / years) - 1) * 100;
+                          const oldest = sortedHistory[0];
+                          const newest = sortedHistory[sortedHistory.length - 1];
+                          
+                          // For Lebensmittel with unit pricing, use pricePerUnit for accurate CAGR
+                          const hasUnitPricing = detailProduct.category === 'lebensmittel' &&
+                            oldest.quantityValue && oldest.quantityUnit &&
+                            newest.quantityValue && newest.quantityUnit;
+                          
+                          let startValue, endValue;
+                          if (hasUnitPricing) {
+                            startValue = oldest.pricePerUnit || calculatePricePerUnit(oldest.price, oldest.quantityValue, oldest.quantityUnit);
+                            endValue = newest.pricePerUnit || calculatePricePerUnit(newest.price, newest.quantityValue, newest.quantityUnit);
+                          } else {
+                            startValue = oldest.price;
+                            endValue = newest.price;
+                          }
+                          
+                          if (startValue > 0) {
+                            annualRate = (Math.pow(endValue / startValue, 1 / years) - 1) * 100;
                           }
                         }
                       }

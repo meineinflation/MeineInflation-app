@@ -25,6 +25,7 @@ export default function DashboardScreen({ navigation }) {
   const [settings, setSettings] = useState(null);
   const [showLaunchPromo, setShowLaunchPromo] = useState(false);
   const [promoIsPremium, setPromoIsPremium] = useState(true);
+  const [showMethodInfo, setShowMethodInfo] = useState(false);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const shareCardRef = useRef();
@@ -160,16 +161,21 @@ export default function DashboardScreen({ navigation }) {
     >
       <AdaptiveContainer>
       <View style={styles.scoreContainer}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+        <TouchableOpacity 
+          style={styles.scoreLabelRow}
+          onPress={() => setShowMethodInfo(true)}
+          activeOpacity={0.7}
+        >
           <Text style={[styles.scoreLabel, isDark && styles.textDark]}>
-            Meine Preisänderung
+            MeineInflation
           </Text>
+          <Ionicons name="help-circle-outline" size={20} color={isDark ? '#888' : '#999'} style={{ marginLeft: 6 }} />
           {bitcoinMode && (
             <Text style={[styles.scoreLabel, { color: '#F7931A', marginLeft: 8 }]}>
               ₿
             </Text>
           )}
-        </View>
+        </TouchableOpacity>
         <Text 
           style={[
             styles.scoreValue, 
@@ -185,7 +191,7 @@ export default function DashboardScreen({ navigation }) {
         </Text>
         {products.length > 0 && (
           <Text style={[styles.trackingSince, isDark && styles.textDarkMuted]}>
-            seit {new Date(Math.min(...products.map(p => new Date(p.createdAt).getTime()))).toLocaleDateString('de-DE', { month: 'short', year: 'numeric' })}
+            Preisänderung seit {new Date(Math.min(...products.map(p => new Date(p.createdAt).getTime()))).toLocaleDateString('de-DE', { month: 'short', year: 'numeric' })}
           </Text>
         )}
         <View style={styles.officialRateContainer}>
@@ -194,7 +200,7 @@ export default function DashboardScreen({ navigation }) {
           </Text>
           {inflationData && inflationData.dataDate && (
             <Text style={[styles.dataDate, isDark && styles.textDarkMuted]}>
-              (12-Monats-Vergleich, Stand {new Date(inflationData.dataDate).toLocaleDateString('de-DE', { month: '2-digit', year: 'numeric' })})
+              (Jahresvergleich, Stand {new Date(inflationData.dataDate).toLocaleDateString('de-DE', { month: '2-digit', year: 'numeric' })})
             </Text>
           )}
         </View>
@@ -340,6 +346,51 @@ export default function DashboardScreen({ navigation }) {
         </View>
       </View>
     </Modal>
+    
+    {/* Method Info Modal */}
+    <Modal
+      visible={showMethodInfo}
+      animationType="fade"
+      transparent={true}
+      onRequestClose={() => setShowMethodInfo(false)}
+    >
+      <TouchableOpacity 
+        style={styles.promoOverlay} 
+        activeOpacity={1} 
+        onPress={() => setShowMethodInfo(false)}
+      >
+        <View style={[styles.methodInfoContainer, isDark && styles.promoContainerDark]}>
+          <View style={styles.methodInfoHeader}>
+            <Ionicons name="information-circle" size={32} color="#FF6B6B" />
+            <Text style={[styles.methodInfoTitle, isDark && styles.textDark]}>
+              Zur Berechnung
+            </Text>
+          </View>
+          
+          <Text style={[styles.methodInfoText, isDark && styles.promoTextDark]}>
+            <Text style={{ fontWeight: '600' }}>Deine Preisänderung</Text> zeigt, wie sich die Preise deiner erfassten Ausgaben seit dem ersten Eintrag verändert haben.
+          </Text>
+          
+          <Text style={[styles.methodInfoText, isDark && styles.promoTextDark]}>
+            <Text style={{ fontWeight: '600' }}>Die offizielle VPI-Rate</Text> (Verbraucherpreisindex) ist der Jahresvergleich zum Vorjahresmonat.
+          </Text>
+          
+          <View style={[styles.methodInfoNote, isDark && { backgroundColor: '#333' }]}>
+            <Ionicons name="bulb-outline" size={18} color="#FF9800" />
+            <Text style={[styles.methodInfoNoteText, isDark && styles.promoTextDark]}>
+              Die Werte sind nicht direkt vergleichbar, da sie unterschiedliche Zeiträume abbilden.
+            </Text>
+          </View>
+          
+          <TouchableOpacity
+            style={styles.promoButton}
+            onPress={() => setShowMethodInfo(false)}
+          >
+            <Text style={styles.promoButtonText}>Verstanden</Text>
+          </TouchableOpacity>
+        </View>
+      </TouchableOpacity>
+    </Modal>
     </>
   );
 }
@@ -359,6 +410,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#fff',
     marginBottom: 20,
+  },
+  scoreLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   scoreLabel: {
     fontSize: 26,
@@ -763,5 +819,45 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: 'bold',
     textAlign: 'center',
+  },
+  methodInfoContainer: {
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 24,
+    width: '100%',
+    maxWidth: 340,
+  },
+  methodInfoHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  methodInfoTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#333',
+    marginLeft: 10,
+  },
+  methodInfoText: {
+    fontSize: 15,
+    color: '#555',
+    lineHeight: 22,
+    marginBottom: 12,
+  },
+  methodInfoNote: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#FFF8E1',
+    borderRadius: 10,
+    padding: 12,
+    marginTop: 8,
+    marginBottom: 20,
+  },
+  methodInfoNoteText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#666',
+    marginLeft: 8,
+    lineHeight: 18,
   },
 });

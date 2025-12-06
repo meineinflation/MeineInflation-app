@@ -10,8 +10,15 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - Keine Emojis: In professionellen Texten keine Emojis verwenden
 - Keine Preise: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.13) - OTA Update 06.12.2025
-- **UX-Fix**: Suche öffnet jetzt Detailansicht statt Bearbeitungsmodus (Stift-Button weiterhin für Bearbeitung)
+## Recent Changes (v1.0.14) - OTA Update 06.12.2025
+- **History-Bearbeitung**: Mengenangaben können nachträglich zu alten History-Einträgen hinzugefügt werden (Stift-Icon in Preishistorie)
+- **Statistik → Details**: Produkte in "Preisentwicklung" sind jetzt klickbar und öffnen die Detailansicht
+- **Suche → Details**: Suchergebnisse öffnen jetzt die Detailansicht (Stift-Button weiterhin für Bearbeitung)
+- **UI-Verbesserung**: "Aktuell:" zu "Letzter:" geändert, Hinweistext bei Preiseingabe entfernt
+- **Einheitspreis-Berechnung**: Inflation für Lebensmittel wird korrekt per Einheitspreis (€/kg) berechnet wenn beide History-Einträge Mengenangaben haben
+- **Code-Konsolidierung**: `getHistoryPricePerUnit()` zentral in priceHelpers.ts, `hasCompleteUnitPricing` Flag für sichere Fallbacks
+
+## Previous Changes (v1.0.13)
 - **Typo-Fix**: "Jährlich" statt "Jahrlich" bei Abrechnungsfrequenz
 - **Kritischer Bugfix**: Inflation wird jetzt IMMER aus der chronologisch sortierten History berechnet
 - **Neue Hilfsfunktion**: `getChronologicalPrices()` in `src/utils/priceHelpers.ts` für konsistente Preisberechnung

@@ -16,6 +16,86 @@ export default function HelpScreen() {
 
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
+      {/* Berechnung & Vergleichbarkeit - TOP ARTICLE */}
+      <TouchableOpacity
+        style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
+        onPress={() => toggleSection('berechnung')}
+      >
+        <View style={styles.sectionHeaderContent}>
+          <Ionicons 
+            name="calculator-outline" 
+            size={24} 
+            color="#FF6B6B" 
+            style={styles.sectionIcon}
+          />
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Berechnung & Vergleichbarkeit
+          </Text>
+        </View>
+        <Ionicons 
+          name={expandedSections.berechnung ? "chevron-up" : "chevron-down"} 
+          size={24} 
+          color={isDark ? '#999' : '#666'} 
+        />
+      </TouchableOpacity>
+
+      {expandedSections.berechnung && (
+        <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Wie berechnet MeineInflation deine Preisänderung?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Deine persönliche Preisänderung zeigt, wie sich die Preise deiner erfassten Ausgaben <Text style={styles.highlight}>seit dem ersten Eintrag</Text> verändert haben.{'\n\n'}
+              Jedes Produkt wird nach seiner Gewichtung (Anteil am Budget) berücksichtigt. Produkte mit höherer Gewichtung beeinflussen deine Gesamtrate stärker.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Wie berechnet Statistik Austria / Destatis die offizielle Inflation?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Die offizielle VPI-Rate (Verbraucherpreisindex) ist ein <Text style={styles.highlight}>Jahresvergleich</Text>: Sie vergleicht die Preise des aktuellen Monats mit dem gleichen Monat des Vorjahres.{'\n\n'}
+              Beispiel: Die VPI-Rate für November 2025 vergleicht die Preise von November 2025 mit November 2024.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Warum sind die Werte anfangs nicht vergleichbar?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Wenn du die App erst seit 3 Monaten nutzt, vergleichst du eine 3-Monats-Änderung mit einer 12-Monats-Rate.{'\n\n'}
+              Das wäre wie Äpfel mit Birnen zu vergleichen:{'\n'}
+              - <Text style={styles.highlight}>Deine Rate:</Text> Preisänderung über 3 Monate{'\n'}
+              - <Text style={styles.highlight}>Offizielle Rate:</Text> Preisänderung über 12 Monate{'\n\n'}
+              Die Werte werden erst vergleichbar, wenn du mindestens 12 Monate lang Daten gesammelt hast.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Warum nicht die monatliche Inflation vergleichen?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Monatliche Preisänderungen schwanken stark und sind schwer zu interpretieren:{'\n\n'}
+              - <Text style={styles.highlight}>Saisonale Effekte:</Text> Obst ist im Sommer billiger, Heizkosten steigen im Winter{'\n'}
+              - <Text style={styles.highlight}>Angebote & Aktionen:</Text> Einzelne Rabatte verzerren das Bild{'\n'}
+              - <Text style={styles.highlight}>Statistisches Rauschen:</Text> Kleine Preisschwankungen wirken dramatischer{'\n\n'}
+              Deshalb verwenden Statistikämter weltweit den Jahresvergleich - er glättet saisonale Schwankungen und zeigt den echten Trend.
+            </Text>
+          </View>
+
+          <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
+            <Ionicons name="bulb" size={20} color="#FF9800" />
+            <Text style={[styles.tipText, isDark && styles.textDark]}>
+              <Text style={styles.tipHighlight}>Tipp:</Text> Tracke konsequent weiter! Nach 12 Monaten kannst du deine persönliche Rate direkt mit der offiziellen VPI-Rate vergleichen.
+            </Text>
+          </View>
+        </View>
+      )}
+
       <TouchableOpacity
         style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
         onPress={() => toggleSection('gewichtung')}
@@ -1627,8 +1707,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     lineHeight: 20,
+    marginLeft: 8,
   },
   tipTitle: {
+    fontWeight: '600',
+    color: '#FF9800',
+  },
+  tipHighlight: {
     fontWeight: '600',
     color: '#FF9800',
   },

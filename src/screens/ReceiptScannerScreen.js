@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { Camera, CameraView } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
-import { scanReceipt, getTabscannerApiKey, loadTabscannerApiKey, setTabscannerApiKey } from '../services/tabscanner';
+import { scanReceipt, getTabscannerApiKey, loadTabscannerApiKey, setTabscannerApiKey, canScan, incrementScanUsage } from '../services/tabscanner';
 
 export default function ReceiptScannerScreen({ navigation }) {
   const [hasPermission, setHasPermission] = useState(null);
@@ -25,18 +25,21 @@ export default function ReceiptScannerScreen({ navigation }) {
   const [showApiKeyModal, setShowApiKeyModal] = useState(false);
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [hasApiKey, setHasApiKey] = useState(false);
+  const [scanQuota, setScanQuota] = useState({ remaining: 0, limit: 50 });
   const cameraRef = useRef(null);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
   useEffect(() => {
     (async () => {
-      const [cameraStatus, apiKey] = await Promise.all([
+      const [cameraStatus, apiKey, quota] = await Promise.all([
         Camera.requestCameraPermissionsAsync(),
         loadTabscannerApiKey(),
+        canScan(),
       ]);
       setHasPermission(cameraStatus.status === 'granted');
       setHasApiKey(!!apiKey);
+      setScanQuota(quota);
       
       if (!apiKey) {
         setShowApiKeyModal(true);
@@ -91,6 +94,16 @@ export default function ReceiptScannerScreen({ navigation }) {
       return;
     }
 
+    const scanStatus = await canScan();
+    if (!scanStatus.allowed) {
+      Alert.alert(
+        'Monatliches Limit erreicht',
+        `Du hast dein Limit von ${scanStatus.limit} Scans pro Monat erreicht. Das Limit wird am 1. des nächsten Monats zurückgesetzt.`,
+        [{ text: 'OK', onPress: () => navigation.goBack() }]
+      );
+      return;
+    }
+
     setIsProcessing(true);
     setProcessingStatus('Beleg wird hochgeladen...');
 
@@ -99,6 +112,7 @@ export default function ReceiptScannerScreen({ navigation }) {
       const result = await scanReceipt(capturedImage);
 
       if (result.success) {
+        await incrementScanUsage();
         setIsProcessing(false);
         navigation.replace('ReceiptReview', {
           receiptData: result.result,
@@ -202,6 +216,11 @@ export default function ReceiptScannerScreen({ navigation }) {
       >
         <View style={styles.overlay}>
           <View style={styles.topOverlay}>
+            <View style={styles.quotaBadge}>
+              <Text style={styles.quotaText}>
+                {scanQuota.remaining}/{scanQuota.limit} Scans
+              </Text>
+            </View>
             <TouchableOpacity 
               style={styles.closeIcon}
               onPress={() => navigation.goBack()}
@@ -318,9 +337,21 @@ const styles = StyleSheet.create({
   },
   topOverlay: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     padding: 20,
     paddingTop: 60,
+  },
+  quotaBadge: {
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  quotaText: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '500',
   },
   closeIcon: {
     padding: 8,

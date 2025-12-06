@@ -2,6 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const TABSCANNER_API_URL = 'https://api.tabscanner.com/api/2';
 const API_KEY_STORAGE_KEY = 'tabscanner_api_key';
+const SCAN_USAGE_KEY = 'tabscanner_scan_usage';
+
+const MONTHLY_SCAN_LIMIT = 50;
 
 let API_KEY = null;
 
@@ -35,6 +38,57 @@ export async function setTabscannerApiKey(key) {
 
 export function getTabscannerApiKey() {
   return API_KEY;
+}
+
+function getCurrentMonthKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export async function getScanUsage() {
+  try {
+    const usageData = await AsyncStorage.getItem(SCAN_USAGE_KEY);
+    if (!usageData) {
+      return { month: getCurrentMonthKey(), count: 0 };
+    }
+    
+    const parsed = JSON.parse(usageData);
+    const currentMonth = getCurrentMonthKey();
+    
+    if (parsed.month !== currentMonth) {
+      return { month: currentMonth, count: 0 };
+    }
+    
+    return parsed;
+  } catch (error) {
+    console.error('Error loading scan usage:', error);
+    return { month: getCurrentMonthKey(), count: 0 };
+  }
+}
+
+export async function incrementScanUsage() {
+  try {
+    const usage = await getScanUsage();
+    const newUsage = {
+      month: getCurrentMonthKey(),
+      count: usage.count + 1,
+    };
+    await AsyncStorage.setItem(SCAN_USAGE_KEY, JSON.stringify(newUsage));
+    return newUsage;
+  } catch (error) {
+    console.error('Error saving scan usage:', error);
+    return null;
+  }
+}
+
+export async function canScan() {
+  const usage = await getScanUsage();
+  return {
+    allowed: usage.count < MONTHLY_SCAN_LIMIT,
+    remaining: Math.max(0, MONTHLY_SCAN_LIMIT - usage.count),
+    used: usage.count,
+    limit: MONTHLY_SCAN_LIMIT,
+  };
 }
 
 export async function uploadReceipt(imageUri) {

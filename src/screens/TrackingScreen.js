@@ -189,6 +189,25 @@ export default function TrackingScreen({ navigation, route }) {
         )}
       </View>
 
+      {/* Receipt Scanner Button */}
+      <TouchableOpacity 
+        style={[styles.receiptScannerButton, isDark && styles.receiptScannerButtonDark]}
+        onPress={() => navigation.navigate('ReceiptScanner')}
+      >
+        <View style={styles.receiptScannerIcon}>
+          <Ionicons name="receipt-outline" size={24} color="#FF6B6B" />
+        </View>
+        <View style={styles.receiptScannerText}>
+          <Text style={[styles.receiptScannerTitle, isDark && styles.textDark]}>
+            Beleg scannen
+          </Text>
+          <Text style={[styles.receiptScannerSubtitle, isDark && styles.textDarkMuted]}>
+            Kassenzettel fotografieren und automatisch erfassen
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={isDark ? '#666' : '#999'} />
+      </TouchableOpacity>
+
       {/* Search Results */}
       {showSearchResults ? (
         <View style={styles.searchResults}>
@@ -324,6 +343,45 @@ const styles = StyleSheet.create({
   },
   clearButton: {
     padding: 5,
+  },
+  receiptScannerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    marginHorizontal: 15,
+    marginBottom: 15,
+    paddingHorizontal: 15,
+    paddingVertical: 14,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#FF6B6B',
+    borderStyle: 'dashed',
+  },
+  receiptScannerButtonDark: {
+    backgroundColor: '#1e1e1e',
+    borderColor: '#FF6B6B',
+  },
+  receiptScannerIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,107,107,0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  receiptScannerText: {
+    flex: 1,
+  },
+  receiptScannerTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 2,
+  },
+  receiptScannerSubtitle: {
+    fontSize: 13,
+    color: '#666',
   },
   searchResults: {
     padding: 15,

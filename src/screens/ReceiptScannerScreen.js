@@ -8,10 +8,13 @@ import {
   ActivityIndicator,
   Image,
   Alert,
+  TextInput,
+  Modal,
+  Linking,
 } from 'react-native';
 import { Camera, CameraView } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
-import { scanReceipt, getTabscannerApiKey } from '../services/tabscanner';
+import { scanReceipt, getTabscannerApiKey, loadTabscannerApiKey, setTabscannerApiKey } from '../services/tabscanner';
 
 export default function ReceiptScannerScreen({ navigation }) {
   const [hasPermission, setHasPermission] = useState(null);
@@ -19,16 +22,43 @@ export default function ReceiptScannerScreen({ navigation }) {
   const [capturedImage, setCapturedImage] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStatus, setProcessingStatus] = useState('');
+  const [showApiKeyModal, setShowApiKeyModal] = useState(false);
+  const [apiKeyInput, setApiKeyInput] = useState('');
+  const [hasApiKey, setHasApiKey] = useState(false);
   const cameraRef = useRef(null);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
   useEffect(() => {
     (async () => {
-      const { status } = await Camera.requestCameraPermissionsAsync();
-      setHasPermission(status === 'granted');
+      const [cameraStatus, apiKey] = await Promise.all([
+        Camera.requestCameraPermissionsAsync(),
+        loadTabscannerApiKey(),
+      ]);
+      setHasPermission(cameraStatus.status === 'granted');
+      setHasApiKey(!!apiKey);
+      
+      if (!apiKey) {
+        setShowApiKeyModal(true);
+      }
     })();
   }, []);
+
+  const handleSaveApiKey = async () => {
+    if (!apiKeyInput.trim()) {
+      Alert.alert('Fehler', 'Bitte gib einen API-Schlüssel ein.');
+      return;
+    }
+    
+    const success = await setTabscannerApiKey(apiKeyInput.trim());
+    if (success) {
+      setHasApiKey(true);
+      setShowApiKeyModal(false);
+      setApiKeyInput('');
+    } else {
+      Alert.alert('Fehler', 'API-Schlüssel konnte nicht gespeichert werden.');
+    }
+  };
 
   const takePicture = async () => {
     if (!cameraRef.current || isCapturing) return;
@@ -57,14 +87,7 @@ export default function ReceiptScannerScreen({ navigation }) {
 
     const apiKey = getTabscannerApiKey();
     if (!apiKey) {
-      Alert.alert(
-        'API-Schlüssel fehlt',
-        'Bitte füge deinen Tabscanner API-Schlüssel in den Einstellungen hinzu.',
-        [
-          { text: 'Abbrechen', style: 'cancel' },
-          { text: 'Einstellungen', onPress: () => navigation.navigate('Settings') },
-        ]
-      );
+      setShowApiKeyModal(true);
       return;
     }
 
@@ -213,6 +236,64 @@ export default function ReceiptScannerScreen({ navigation }) {
           </View>
         </View>
       </CameraView>
+
+      <Modal
+        visible={showApiKeyModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowApiKeyModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
+            <Text style={[styles.modalTitle, isDark && styles.textDark]}>
+              Tabscanner API-Schlüssel
+            </Text>
+            
+            <Text style={[styles.modalDescription, isDark && styles.textDarkMuted]}>
+              Um Belege zu scannen, benötigst du einen kostenlosen API-Schlüssel von Tabscanner (200 Scans/Monat gratis).
+            </Text>
+            
+            <TouchableOpacity 
+              style={styles.linkButton}
+              onPress={() => Linking.openURL('https://tabscanner.com')}
+            >
+              <Ionicons name="open-outline" size={16} color="#FF6B6B" />
+              <Text style={styles.linkButtonText}>tabscanner.com besuchen</Text>
+            </TouchableOpacity>
+            
+            <TextInput
+              style={[styles.apiKeyInput, isDark && styles.apiKeyInputDark]}
+              placeholder="API-Schlüssel eingeben..."
+              placeholderTextColor="#999"
+              value={apiKeyInput}
+              onChangeText={setApiKeyInput}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            
+            <View style={styles.modalButtons}>
+              <TouchableOpacity 
+                style={styles.modalCancelButton}
+                onPress={() => {
+                  setShowApiKeyModal(false);
+                  if (!hasApiKey) {
+                    navigation.goBack();
+                  }
+                }}
+              >
+                <Text style={styles.modalCancelButtonText}>Abbrechen</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={styles.modalSaveButton}
+                onPress={handleSaveApiKey}
+              >
+                <Text style={styles.modalSaveButtonText}>Speichern</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -392,5 +473,89 @@ const styles = StyleSheet.create({
     color: '#999',
     marginTop: 10,
     textAlign: 'center',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 24,
+    width: '100%',
+    maxWidth: 360,
+  },
+  modalContentDark: {
+    backgroundColor: '#2a2a2a',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#333',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  modalDescription: {
+    fontSize: 14,
+    color: '#666',
+    textAlign: 'center',
+    marginBottom: 16,
+    lineHeight: 20,
+  },
+  linkButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    marginBottom: 16,
+  },
+  linkButtonText: {
+    color: '#FF6B6B',
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 6,
+  },
+  apiKeyInput: {
+    backgroundColor: '#f5f5f5',
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 15,
+    color: '#333',
+    marginBottom: 20,
+  },
+  apiKeyInputDark: {
+    backgroundColor: '#333',
+    color: '#fff',
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  modalCancelButton: {
+    flex: 1,
+    paddingVertical: 14,
+    marginRight: 8,
+    alignItems: 'center',
+  },
+  modalCancelButtonText: {
+    color: '#666',
+    fontSize: 16,
+  },
+  modalSaveButton: {
+    flex: 1,
+    backgroundColor: '#FF6B6B',
+    paddingVertical: 14,
+    borderRadius: 10,
+    marginLeft: 8,
+    alignItems: 'center',
+  },
+  modalSaveButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

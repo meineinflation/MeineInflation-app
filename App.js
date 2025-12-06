@@ -24,6 +24,8 @@ import DataSourcesScreen from './src/screens/DataSourcesScreen';
 import AboutScreen from './src/screens/AboutScreen';
 import HelpScreen from './src/screens/HelpScreen';
 import PremiumScreen from './src/screens/PremiumScreen';
+import ReceiptScannerScreen from './src/screens/ReceiptScannerScreen';
+import ReceiptReviewScreen from './src/screens/ReceiptReviewScreen';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -219,6 +221,22 @@ function AppContent() {
           component={PremiumScreen}
           options={{ 
             title: 'Premium',
+            headerShown: true,
+          }}
+        />
+        <Stack.Screen 
+          name="ReceiptScanner" 
+          component={ReceiptScannerScreen}
+          options={{ 
+            title: 'Beleg scannen',
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen 
+          name="ReceiptReview" 
+          component={ReceiptReviewScreen}
+          options={{ 
+            title: 'Beleg prüfen',
             headerShown: true,
           }}
         />

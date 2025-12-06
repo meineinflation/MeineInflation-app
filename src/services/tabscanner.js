@@ -1,9 +1,36 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 const TABSCANNER_API_URL = 'https://api.tabscanner.com/api/2';
+const API_KEY_STORAGE_KEY = 'tabscanner_api_key';
 
 let API_KEY = null;
 
-export function setTabscannerApiKey(key) {
-  API_KEY = key;
+export async function loadTabscannerApiKey() {
+  try {
+    const storedKey = await AsyncStorage.getItem(API_KEY_STORAGE_KEY);
+    if (storedKey) {
+      API_KEY = storedKey;
+    }
+    return API_KEY;
+  } catch (error) {
+    console.error('Error loading Tabscanner API key:', error);
+    return null;
+  }
+}
+
+export async function setTabscannerApiKey(key) {
+  try {
+    API_KEY = key;
+    if (key) {
+      await AsyncStorage.setItem(API_KEY_STORAGE_KEY, key);
+    } else {
+      await AsyncStorage.removeItem(API_KEY_STORAGE_KEY);
+    }
+    return true;
+  } catch (error) {
+    console.error('Error saving Tabscanner API key:', error);
+    return false;
+  }
 }
 
 export function getTabscannerApiKey() {

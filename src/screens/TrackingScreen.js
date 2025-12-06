@@ -158,6 +158,14 @@ export default function TrackingScreen({ navigation, route }) {
     });
   };
 
+  const handleViewProduct = (product) => {
+    const category = CATEGORIES.find(cat => cat.id === product.category);
+    navigation.navigate('CategoryDetail', {
+      category: category,
+      viewProductId: product.id
+    });
+  };
+
   const showSearchResults = searchQuery.trim().length > 0;
 
   return (
@@ -197,7 +205,7 @@ export default function TrackingScreen({ navigation, route }) {
                 <TouchableOpacity
                   key={product.id}
                   style={[styles.searchResultItem, isDark && styles.searchResultItemDark]}
-                  onPress={() => handleEditProduct(product)}
+                  onPress={() => handleViewProduct(product)}
                 >
                   <View style={styles.searchResultLeft}>
                     <View style={[styles.searchResultIcon, { backgroundColor: category?.color + '20' }]}>
@@ -212,7 +220,19 @@ export default function TrackingScreen({ navigation, route }) {
                       </Text>
                     </View>
                   </View>
-                  <Ionicons name="chevron-forward" size={20} color={isDark ? '#666' : '#999'} />
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <TouchableOpacity
+                      style={{ padding: 8, marginRight: 4 }}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        handleEditProduct(product);
+                      }}
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
+                      <Ionicons name="pencil" size={18} color={isDark ? '#fff' : '#333'} />
+                    </TouchableOpacity>
+                    <Ionicons name="chevron-forward" size={20} color={isDark ? '#666' : '#999'} />
+                  </View>
                 </TouchableOpacity>
               );
             })

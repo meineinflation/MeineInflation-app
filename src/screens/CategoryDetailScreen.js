@@ -1744,7 +1744,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                     </Text>
                     {detailProduct.frequency && detailProduct.frequency !== 'monthly' && (
                       <Text style={[styles.detailSubtext, isDark && styles.textDark]}>
-                        ({detailProduct.frequency === 'quarterly' ? 'Quartalsweise' : 'Jahrlich'} abgerechnet)
+                        ({detailProduct.frequency === 'quarterly' ? 'Quartalsweise' : 'Jährlich'} abgerechnet)
                       </Text>
                     )}
                   </View>

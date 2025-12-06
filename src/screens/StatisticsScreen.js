@@ -368,7 +368,7 @@ export default function StatisticsScreen({ navigation }) {
                           if (category) {
                             navigation.navigate('CategoryDetail', { 
                               category, 
-                              editProductId: item.id 
+                              viewProductId: item.id 
                             });
                           }
                         }}
@@ -422,7 +422,7 @@ export default function StatisticsScreen({ navigation }) {
                           if (category) {
                             navigation.navigate('CategoryDetail', { 
                               category, 
-                              editProductId: item.id 
+                              viewProductId: item.id 
                             });
                           }
                         }}

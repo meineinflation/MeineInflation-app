@@ -14,7 +14,7 @@ import { calculatePricePerUnit, formatPricePerUnit, normalizeQuantity, QUANTITY_
 import { isFreePremiumPeriod, checkPremiumStatus } from '../services/premiumService';
 
 export default function CategoryDetailScreen({ route, navigation }) {
-  const { category, editProductId } = route.params;
+  const { category, editProductId, viewProductId } = route.params;
   const categoryInfo = CATEGORIES.find(c => c.id === category.id) || category;
   
   const [products, setProducts] = useState([]);
@@ -209,11 +209,22 @@ export default function CategoryDetailScreen({ route, navigation }) {
       const productToEdit = products.find(p => p.id === editProductId);
       if (productToEdit) {
         handleEditProduct(productToEdit);
-        // Clear the editProductId parameter to prevent reopening
         navigation.setParams({ editProductId: undefined });
       }
     }
   }, [editProductId, products]);
+
+  // Auto-open detail modal when navigating from StatisticsScreen
+  useEffect(() => {
+    if (viewProductId && products.length > 0) {
+      const productToView = products.find(p => p.id === viewProductId);
+      if (productToView) {
+        setDetailProduct(productToView);
+        setShowDetailModal(true);
+        navigation.setParams({ viewProductId: undefined });
+      }
+    }
+  }, [viewProductId, products]);
 
   // Listen for product refresh events (e.g., after CSV import)
   useEffect(() => {

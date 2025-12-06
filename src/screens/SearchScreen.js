@@ -247,6 +247,7 @@ export default function SearchScreen({ navigation }) {
                       </View>
                       <TouchableOpacity 
                         style={styles.editButton}
+                        onPressIn={(e) => e.stopPropagation()}
                         onPress={() => handleEditProduct(product)}
                         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                       >

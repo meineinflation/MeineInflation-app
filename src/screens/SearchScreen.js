@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, useColorScheme, Alert, Modal, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, Pressable, useColorScheme, Alert, Modal, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getProducts, updateProduct } from '../services/database';
@@ -225,14 +225,17 @@ export default function SearchScreen({ navigation }) {
                 const categoryInfo = CATEGORIES.find(c => c.id === product.category) || { iconName: 'cube', name: 'Sonstiges', color: '#607D8B' };
                 
                 return (
-                  <TouchableOpacity 
+                  <Pressable 
                     key={product.id} 
-                    style={[styles.productCard, isDark && styles.productCardDark]}
+                    style={({ pressed }) => [
+                      styles.productCard, 
+                      isDark && styles.productCardDark,
+                      pressed && { opacity: 0.7 }
+                    ]}
                     onPress={() => navigation.navigate('CategoryDetail', { 
                       categoryId: product.category, 
                       productId: product.id 
                     })}
-                    activeOpacity={0.7}
                   >
                     <View style={styles.productHeader}>
                       <View style={styles.productNameRow}>
@@ -245,14 +248,16 @@ export default function SearchScreen({ navigation }) {
                         </View>
                         <Text style={[styles.productName, isDark && styles.textDark]}>{product.name || 'Unbenannt'}</Text>
                       </View>
-                      <TouchableOpacity 
+                      <Pressable 
                         style={styles.editButton}
-                        onPressIn={(e) => e.stopPropagation()}
-                        onPress={() => handleEditProduct(product)}
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          handleEditProduct(product);
+                        }}
                         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                       >
                         <Ionicons name="pencil" size={18} color={isDark ? '#fff' : '#333'} />
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                     {product.barcode && (
                       <View style={styles.barcodeRow}>
@@ -301,7 +306,7 @@ export default function SearchScreen({ navigation }) {
                       <Text style={styles.confirmButtonText}>✓</Text>
                     </TouchableOpacity>
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 );
               })
             )}

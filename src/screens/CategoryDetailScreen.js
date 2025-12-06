@@ -1913,7 +1913,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
                                     setEditingHistoryIndex(originalIdx);
                                     setEditHistoryQuantityValue(entry.quantityValue?.toString() || '');
                                     setEditHistoryQuantityUnit(entry.quantityUnit || 'g');
-                                    setShowEditHistoryModal(true);
+                                    // Close detail modal first, then open history edit modal
+                                    setShowDetailModal(false);
+                                    setTimeout(() => setShowEditHistoryModal(true), 100);
                                   }}
                                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                                 >
@@ -2049,6 +2051,11 @@ export default function CategoryDetailScreen({ route, navigation }) {
                   setEditingHistoryIndex(null);
                   setEditHistoryQuantityValue('');
                   setEditHistoryQuantityUnit('g');
+                  // Reopen detail modal if we came from there
+                  if (historyEditProduct) {
+                    setDetailProduct(historyEditProduct);
+                    setTimeout(() => setShowDetailModal(true), 100);
+                  }
                   setHistoryEditProduct(null);
                 }}
               >
@@ -2080,8 +2087,9 @@ export default function CategoryDetailScreen({ route, navigation }) {
                         try {
                           const updatedProduct = { ...historyEditProduct, history: newHistory };
                           await updateProduct(updatedProduct);
-                          // Update detailProduct to show changes
+                          // Reopen detail modal with updated product
                           setDetailProduct(updatedProduct);
+                          setTimeout(() => setShowDetailModal(true), 100);
                           // Reload products list
                           loadProducts();
                         } catch (error) {

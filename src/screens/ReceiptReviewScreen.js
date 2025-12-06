@@ -12,7 +12,7 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { CATEGORIES } from '../constants/categories';
+import { CATEGORIES } from '../types';
 import { addProduct, updateProduct, getProductByName } from '../services/database';
 import { emitProductsRefresh } from '../utils/eventEmitter';
 

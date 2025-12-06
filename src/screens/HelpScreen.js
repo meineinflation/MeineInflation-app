@@ -90,7 +90,7 @@ export default function HelpScreen() {
           <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
             <Ionicons name="bulb" size={20} color="#FF9800" />
             <Text style={[styles.tipText, isDark && styles.textDark]}>
-              <Text style={styles.tipHighlight}>Tipp:</Text> Tracke konsequent weiter! Nach 12 Monaten kannst du deine persönliche Rate direkt mit der offiziellen VPI-Rate vergleichen.
+              <Text style={styles.tipHighlight}>Tipp:</Text> Tracke konsequent weiter! Nach 12 Monaten kannst du deine persönliche Rate direkt mit der offiziellen VPI-Rate vergleichen - oder trage ältere Rechnungen aus den letzten Jahren ein.
             </Text>
           </View>
         </View>

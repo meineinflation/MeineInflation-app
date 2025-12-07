@@ -10,7 +10,17 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - Keine Emojis: In professionellen Texten keine Emojis verwenden
 - Keine Preise: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.24) - Receipt Scanner Backend 06.12.2025
+## Recent Changes (v1.0.25) - Receipt Scanner Improvements 07.12.2025
+- **Händlername-Präfix**: Artikelnamen werden automatisch mit Händlernamen versehen (z.B. "SPAR - Milch")
+- **Präfix-Toggle**: Button zum Ein-/Ausschalten des Händlerpräfixes im Review-Screen
+- **Intelligentes Produkt-Matching**: Gescannte Artikel werden automatisch mit bestehenden Produkten verglichen
+- **Match-Vorschläge**: Anzeige von Ähnlichkeitswerten (Exakt, Sehr ähnlich, Ähnlich, Möglich)
+- **Produkt-Aktualisierung**: Bei Match kann bestehender Artikel aktualisiert werden statt Duplikat zu erstellen
+- **Match-Auswahl**: Modal zum manuellen Auswählen eines Matches aus allen vorhandenen Produkten
+- **Levenshtein-Algorithmus**: Fuzzy-Matching mit Berücksichtigung von Tippfehlern und Varianten
+- **Tabscanner API-Fix**: Result-Endpoint korrigiert von `/api/2/result/` zu `/api/result/`
+
+## Previous Changes (v1.0.24) - Receipt Scanner Backend 06.12.2025
 - **Backend Proxy**: Express.js Server auf Port 5000 für sichere Tabscanner-API-Aufrufe
 - **API-Key Schutz**: Tabscanner-Key nur server-seitig (TABSCANNER_API_KEY Secret)
 - **User-Limit**: 25 Scans/Monat pro Gerät, SQLite-Tracking in `backend/scan_usage.db`

@@ -10,36 +10,102 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Modal,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CATEGORIES } from '../types';
-import { addProduct, updateProduct, getProductByName } from '../services/database';
+import { addProduct, updateProduct, getProductByName, getProducts } from '../services/database';
 import { emitProductsRefresh } from '../services/eventBus';
+import { findBestMatch, findProductMatches, formatMerchantProductName } from '../utils/productMatcher';
 
 export default function ReceiptReviewScreen({ route, navigation }) {
   const { receiptData, imageUri } = route.params;
   const [items, setItems] = useState([]);
+  const [existingProducts, setExistingProducts] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(CATEGORIES[1]);
   const [showCategoryPicker, setShowCategoryPicker] = useState(null);
+  const [showMatchPicker, setShowMatchPicker] = useState(null);
   const [receiptDate, setReceiptDate] = useState(receiptData?.date || formatToday());
   const [isSaving, setIsSaving] = useState(false);
+  const [merchantName, setMerchantName] = useState(receiptData?.establishment || '');
+  const [useMerchantPrefix, setUseMerchantPrefix] = useState(true);
+
+  const toggleMerchantPrefix = () => {
+    const newUseMerchantPrefix = !useMerchantPrefix;
+    setUseMerchantPrefix(newUseMerchantPrefix);
+    
+    if (isInitialized) {
+      setItems(prevItems => prevItems.map(item => {
+        const newName = newUseMerchantPrefix && merchantName
+          ? formatMerchantProductName(merchantName, item.rawName)
+          : item.rawName;
+        return { ...item, name: newName };
+      }));
+    }
+  };
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
+  const [isInitialized, setIsInitialized] = useState(false);
+
   useEffect(() => {
-    if (receiptData?.lineItems) {
-      const processedItems = receiptData.lineItems.map((item, index) => ({
-        id: index,
-        name: item.description,
-        price: item.unitPrice || item.lineTotal || 0,
-        quantity: item.quantity || 1,
-        unit: item.unit || null,
-        selected: true,
-        category: CATEGORIES[1],
-      }));
+    loadExistingProducts();
+  }, []);
+
+  useEffect(() => {
+    if (receiptData?.lineItems && !isInitialized) {
+      const processedItems = receiptData.lineItems.map((item, index) => {
+        const rawName = item.description;
+        const displayName = useMerchantPrefix && merchantName 
+          ? formatMerchantProductName(merchantName, rawName)
+          : rawName;
+        
+        return {
+          id: index,
+          name: displayName,
+          rawName: rawName,
+          price: item.unitPrice || item.lineTotal || 0,
+          quantity: item.quantity || 1,
+          unit: item.unit || null,
+          selected: true,
+          category: CATEGORIES[1],
+          matchedProduct: null,
+          matchScore: 0,
+          matchType: null,
+          useExisting: false,
+        };
+      });
       setItems(processedItems);
+      setIsInitialized(true);
     }
-  }, [receiptData]);
+  }, [receiptData, isInitialized, useMerchantPrefix, merchantName]);
+
+  useEffect(() => {
+    if (isInitialized && existingProducts.length > 0 && items.length > 0) {
+      const hasNoMatches = items.every(item => !item.matchedProduct);
+      if (hasNoMatches) {
+        setItems(prevItems => prevItems.map(item => {
+          const match = findBestMatch(item.rawName || item.name, existingProducts, item.category.id, 0.5);
+          return {
+            ...item,
+            matchedProduct: match?.product || null,
+            matchScore: match?.score || 0,
+            matchType: match?.matchType || null,
+            useExisting: match && match.score >= 0.7,
+          };
+        }));
+      }
+    }
+  }, [existingProducts, isInitialized]);
+
+  async function loadExistingProducts() {
+    try {
+      const products = await getProducts();
+      setExistingProducts(products);
+    } catch (error) {
+      console.error('Error loading products:', error);
+    }
+  }
 
   function formatToday() {
     const d = new Date();
@@ -59,9 +125,19 @@ export default function ReceiptReviewScreen({ route, navigation }) {
   };
 
   const updateItemName = (id, name) => {
-    setItems(items.map(item => 
-      item.id === id ? { ...item, name } : item
-    ));
+    setItems(items.map(item => {
+      if (item.id !== id) return item;
+      const match = findBestMatch(name, existingProducts, item.category.id, 0.5);
+      return { 
+        ...item, 
+        name,
+        rawName: name,
+        matchedProduct: match?.product || null,
+        matchScore: match?.score || 0,
+        matchType: match?.matchType || null,
+        useExisting: match && match.score >= 0.7,
+      };
+    }));
   };
 
   const updateItemPrice = (id, priceStr) => {
@@ -85,11 +161,47 @@ export default function ReceiptReviewScreen({ route, navigation }) {
     setShowCategoryPicker(null);
   };
 
+  const selectMatch = (itemId, product) => {
+    setItems(items.map(item => {
+      if (item.id !== itemId) return item;
+      return {
+        ...item,
+        matchedProduct: product,
+        useExisting: true,
+        matchScore: 1,
+        matchType: 'exact',
+      };
+    }));
+    setShowMatchPicker(null);
+  };
+
+  const toggleUseExisting = (id) => {
+    setItems(items.map(item => {
+      if (item.id !== id) return item;
+      return { ...item, useExisting: !item.useExisting };
+    }));
+  };
+
+  const clearMatch = (id) => {
+    setItems(items.map(item => {
+      if (item.id !== id) return item;
+      return { 
+        ...item, 
+        matchedProduct: null, 
+        useExisting: false,
+        matchScore: 0,
+        matchType: null,
+      };
+    }));
+  };
+
   const removeItem = (id) => {
     setItems(items.filter(item => item.id !== id));
   };
 
   const selectedItems = items.filter(item => item.selected);
+  const matchedCount = selectedItems.filter(item => item.useExisting && item.matchedProduct).length;
+  const newCount = selectedItems.length - matchedCount;
 
   const saveItems = async () => {
     if (selectedItems.length === 0) {
@@ -104,9 +216,8 @@ export default function ReceiptReviewScreen({ route, navigation }) {
       let updatedCount = 0;
 
       for (const item of selectedItems) {
-        const existingProduct = await getProductByName(item.name.trim());
-
-        if (existingProduct) {
+        if (item.useExisting && item.matchedProduct) {
+          const existingProduct = item.matchedProduct;
           const historyEntry = {
             price: item.price,
             date: receiptDate,
@@ -114,24 +225,67 @@ export default function ReceiptReviewScreen({ route, navigation }) {
             unit: item.unit,
           };
           
-          await updateProduct(existingProduct.id, {
-            price: item.price,
-            quantity: item.quantity !== 1 ? item.quantity : null,
-            unit: item.unit,
-          }, historyEntry);
+          const currentHistory = existingProduct.history || [];
+          const newHistory = [...currentHistory, historyEntry];
+          
+          await updateProduct({
+            ...existingProduct,
+            currentPrice: item.price,
+            history: newHistory,
+            updatedAt: new Date().toISOString(),
+            quantityValue: item.quantity !== 1 ? item.quantity : existingProduct.quantityValue,
+            quantityUnit: item.unit || existingProduct.quantityUnit,
+          });
           updatedCount++;
         } else {
-          await addProduct({
-            name: item.name.trim(),
-            category: item.category.id,
-            price: item.price,
-            frequency: 'einmalig',
-            weight: null,
-            invoiceDate: receiptDate,
-            quantity: item.quantity !== 1 ? item.quantity : null,
-            unit: item.unit,
-          });
-          savedCount++;
+          const existingProduct = await getProductByName(item.name.trim());
+
+          if (existingProduct) {
+            const historyEntry = {
+              price: item.price,
+              date: receiptDate,
+              quantity: item.quantity !== 1 ? item.quantity : null,
+              unit: item.unit,
+            };
+            
+            const currentHistory = existingProduct.history || [];
+            const newHistory = [...currentHistory, historyEntry];
+            
+            await updateProduct({
+              ...existingProduct,
+              currentPrice: item.price,
+              history: newHistory,
+              updatedAt: new Date().toISOString(),
+              quantityValue: item.quantity !== 1 ? item.quantity : existingProduct.quantityValue,
+              quantityUnit: item.unit || existingProduct.quantityUnit,
+            });
+            updatedCount++;
+          } else {
+            const now = new Date().toISOString();
+            const id = `product_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+            
+            await addProduct({
+              id,
+              name: item.name.trim(),
+              category: item.category.id,
+              unit: '€',
+              frequency: 'einmalig',
+              startPrice: item.price,
+              currentPrice: item.price,
+              weight: 0,
+              history: [{
+                price: item.price,
+                date: receiptDate,
+                quantity: item.quantity !== 1 ? item.quantity : null,
+                unit: item.unit,
+              }],
+              createdAt: now,
+              updatedAt: now,
+              quantityValue: item.quantity !== 1 ? item.quantity : null,
+              quantityUnit: item.unit || null,
+            });
+            savedCount++;
+          }
         }
       }
 
@@ -159,6 +313,26 @@ export default function ReceiptReviewScreen({ route, navigation }) {
     }
   };
 
+  const getMatchBadgeColor = (matchType) => {
+    switch (matchType) {
+      case 'exact': return '#4CAF50';
+      case 'high': return '#8BC34A';
+      case 'medium': return '#FF9800';
+      case 'low': return '#9E9E9E';
+      default: return '#9E9E9E';
+    }
+  };
+
+  const getMatchLabel = (matchType) => {
+    switch (matchType) {
+      case 'exact': return 'Exakt';
+      case 'high': return 'Sehr ähnlich';
+      case 'medium': return 'Ähnlich';
+      case 'low': return 'Möglich';
+      default: return '';
+    }
+  };
+
   return (
     <KeyboardAvoidingView 
       style={[styles.container, isDark && styles.containerDark]}
@@ -166,10 +340,20 @@ export default function ReceiptReviewScreen({ route, navigation }) {
     >
       <View style={[styles.header, isDark && styles.headerDark]}>
         <View style={styles.headerInfo}>
-          {receiptData?.establishment && (
-            <Text style={[styles.establishment, isDark && styles.textDark]}>
-              {receiptData.establishment}
-            </Text>
+          {merchantName && (
+            <View style={styles.merchantRow}>
+              <Text style={[styles.establishment, isDark && styles.textDark]}>
+                {merchantName}
+              </Text>
+              <TouchableOpacity 
+                style={[styles.prefixToggle, useMerchantPrefix && styles.prefixToggleActive]}
+                onPress={toggleMerchantPrefix}
+              >
+                <Text style={[styles.prefixToggleText, useMerchantPrefix && styles.prefixToggleTextActive]}>
+                  {useMerchantPrefix ? 'Präfix AN' : 'Präfix AUS'}
+                </Text>
+              </TouchableOpacity>
+            </View>
           )}
           <Text style={[styles.dateText, isDark && styles.textDarkMuted]}>
             Datum: {formatDateDisplay(receiptDate)}
@@ -180,7 +364,7 @@ export default function ReceiptReviewScreen({ route, navigation }) {
             {selectedItems.length} / {items.length}
           </Text>
           <Text style={[styles.itemCountLabel, isDark && styles.textDarkMuted]}>
-            ausgewählt
+            {matchedCount > 0 ? `${matchedCount} aktualisieren, ${newCount} neu` : 'ausgewählt'}
           </Text>
         </View>
       </View>
@@ -201,6 +385,7 @@ export default function ReceiptReviewScreen({ route, navigation }) {
                 styles.itemCard, 
                 isDark && styles.itemCardDark,
                 !item.selected && styles.itemCardDeselected,
+                item.useExisting && item.matchedProduct && styles.itemCardMatched,
               ]}
             >
               <TouchableOpacity 
@@ -222,6 +407,45 @@ export default function ReceiptReviewScreen({ route, navigation }) {
                   placeholder="Produktname"
                   placeholderTextColor="#999"
                 />
+
+                {item.matchedProduct && (
+                  <View style={styles.matchRow}>
+                    <TouchableOpacity 
+                      style={[
+                        styles.matchBadge, 
+                        { backgroundColor: item.useExisting ? getMatchBadgeColor(item.matchType) : '#9E9E9E' }
+                      ]}
+                      onPress={() => toggleUseExisting(item.id)}
+                    >
+                      <Ionicons 
+                        name={item.useExisting ? "checkmark-circle" : "ellipse-outline"} 
+                        size={14} 
+                        color="#fff" 
+                      />
+                      <Text style={styles.matchBadgeText}>
+                        {item.useExisting ? 'Aktualisiere: ' : 'Match: '}
+                        {item.matchedProduct.name.substring(0, 25)}
+                        {item.matchedProduct.name.length > 25 ? '...' : ''}
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => setShowMatchPicker(item.id)}>
+                      <Ionicons name="swap-horizontal" size={18} color="#666" />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => clearMatch(item.id)}>
+                      <Ionicons name="close-circle" size={18} color="#999" />
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                {!item.matchedProduct && existingProducts.length > 0 && (
+                  <TouchableOpacity 
+                    style={styles.findMatchButton}
+                    onPress={() => setShowMatchPicker(item.id)}
+                  >
+                    <Ionicons name="search" size={14} color="#666" />
+                    <Text style={styles.findMatchText}>Produkt suchen</Text>
+                  </TouchableOpacity>
+                )}
 
                 <View style={styles.itemRow}>
                   <TouchableOpacity 
@@ -324,6 +548,79 @@ export default function ReceiptReviewScreen({ route, navigation }) {
           )}
         </TouchableOpacity>
       </View>
+
+      <Modal
+        visible={showMatchPicker !== null}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setShowMatchPicker(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, isDark && styles.modalContentDark]}>
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, isDark && styles.textDark]}>Produkt zuordnen</Text>
+              <TouchableOpacity onPress={() => setShowMatchPicker(null)}>
+                <Ionicons name="close" size={24} color={isDark ? '#fff' : '#333'} />
+              </TouchableOpacity>
+            </View>
+            
+            <ScrollView style={styles.matchList}>
+              {showMatchPicker !== null && (() => {
+                const currentItem = items.find(i => i.id === showMatchPicker);
+                if (!currentItem) return null;
+                
+                const matches = findProductMatches(
+                  currentItem.rawName || currentItem.name, 
+                  existingProducts, 
+                  currentItem.category.id,
+                  20
+                );
+                
+                if (matches.length === 0) {
+                  return (
+                    <Text style={[styles.noMatchesText, isDark && styles.textDarkMuted]}>
+                      Keine ähnlichen Produkte gefunden
+                    </Text>
+                  );
+                }
+                
+                return matches.map((match, idx) => (
+                  <TouchableOpacity
+                    key={match.product.id || idx}
+                    style={[styles.matchOption, isDark && styles.matchOptionDark]}
+                    onPress={() => selectMatch(showMatchPicker, match.product)}
+                  >
+                    <View style={styles.matchOptionInfo}>
+                      <Text style={[styles.matchOptionName, isDark && styles.textDark]}>
+                        {match.product.name}
+                      </Text>
+                      <Text style={[styles.matchOptionPrice, isDark && styles.textDarkMuted]}>
+                        Letzter Preis: €{match.product.currentPrice?.toFixed(2).replace('.', ',')}
+                      </Text>
+                    </View>
+                    <View style={[styles.matchScoreBadge, { backgroundColor: getMatchBadgeColor(match.matchType) }]}>
+                      <Text style={styles.matchScoreText}>{Math.round(match.score * 100)}%</Text>
+                    </View>
+                  </TouchableOpacity>
+                ));
+              })()}
+            </ScrollView>
+            
+            <TouchableOpacity 
+              style={styles.createNewButton}
+              onPress={() => {
+                if (showMatchPicker !== null) {
+                  clearMatch(showMatchPicker);
+                }
+                setShowMatchPicker(null);
+              }}
+            >
+              <Ionicons name="add-circle-outline" size={20} color="#FF6B6B" />
+              <Text style={styles.createNewText}>Als neues Produkt anlegen</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }
@@ -337,9 +634,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#1a1a1a',
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     padding: 16,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
@@ -350,28 +644,50 @@ const styles = StyleSheet.create({
     borderBottomColor: '#333',
   },
   headerInfo: {
-    flex: 1,
+    marginBottom: 8,
+  },
+  merchantRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
   },
   establishment: {
     fontSize: 16,
     fontWeight: '600',
     color: '#333',
-    marginBottom: 4,
+  },
+  prefixToggle: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    backgroundColor: '#eee',
+  },
+  prefixToggleActive: {
+    backgroundColor: '#FF6B6B',
+  },
+  prefixToggleText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#666',
+  },
+  prefixToggleTextActive: {
+    color: '#fff',
   },
   dateText: {
     fontSize: 14,
     color: '#666',
   },
   headerStats: {
-    alignItems: 'center',
+    alignItems: 'flex-end',
   },
   itemCount: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '700',
     color: '#FF6B6B',
   },
   itemCountLabel: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#666',
   },
   textDark: {
@@ -412,6 +728,10 @@ const styles = StyleSheet.create({
   itemCardDeselected: {
     opacity: 0.5,
   },
+  itemCardMatched: {
+    borderLeftWidth: 3,
+    borderLeftColor: '#4CAF50',
+  },
   checkbox: {
     padding: 4,
     marginRight: 8,
@@ -423,11 +743,42 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '500',
     color: '#333',
-    marginBottom: 8,
+    marginBottom: 6,
     padding: 0,
   },
   inputDark: {
     color: '#fff',
+  },
+  matchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+    gap: 6,
+  },
+  matchBadge: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    gap: 4,
+  },
+  matchBadgeText: {
+    fontSize: 11,
+    color: '#fff',
+    fontWeight: '500',
+  },
+  findMatchButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 4,
+    marginBottom: 8,
+    gap: 4,
+  },
+  findMatchText: {
+    fontSize: 12,
+    color: '#666',
   },
   itemRow: {
     flexDirection: 'row',
@@ -551,5 +902,94 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#fff',
     marginLeft: 6,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: '70%',
+    paddingBottom: 30,
+  },
+  modalContentDark: {
+    backgroundColor: '#2a2a2a',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+  },
+  matchList: {
+    padding: 16,
+  },
+  noMatchesText: {
+    textAlign: 'center',
+    color: '#666',
+    paddingVertical: 20,
+  },
+  matchOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 12,
+    backgroundColor: '#f5f5f5',
+    borderRadius: 10,
+    marginBottom: 8,
+  },
+  matchOptionDark: {
+    backgroundColor: '#333',
+  },
+  matchOptionInfo: {
+    flex: 1,
+  },
+  matchOptionName: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#333',
+    marginBottom: 2,
+  },
+  matchOptionPrice: {
+    fontSize: 12,
+    color: '#666',
+  },
+  matchScoreBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginLeft: 10,
+  },
+  matchScoreText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#fff',
+  },
+  createNewButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    marginHorizontal: 16,
+    marginTop: 8,
+    borderWidth: 1,
+    borderColor: '#FF6B6B',
+    borderRadius: 12,
+    gap: 8,
+  },
+  createNewText: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: '#FF6B6B',
   },
 });

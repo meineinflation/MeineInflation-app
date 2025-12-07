@@ -424,15 +424,15 @@ export default function ReceiptReviewScreen({ route, navigation }) {
                       />
                       <Text style={styles.matchBadgeText}>
                         {item.useExisting ? 'Aktualisiere: ' : 'Match: '}
-                        {item.matchedProduct.name.substring(0, 25)}
-                        {item.matchedProduct.name.length > 25 ? '...' : ''}
+                        {item.matchedProduct.name.substring(0, 20)}
+                        {item.matchedProduct.name.length > 20 ? '...' : ''}
                       </Text>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => setShowMatchPicker(item.id)}>
-                      <Ionicons name="swap-horizontal" size={18} color="#666" />
+                    <TouchableOpacity style={styles.matchActionButton} onPress={() => setShowMatchPicker(item.id)}>
+                      <Ionicons name="swap-horizontal" size={22} color="#666" />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => clearMatch(item.id)}>
-                      <Ionicons name="close-circle" size={18} color="#999" />
+                    <TouchableOpacity style={styles.matchActionButton} onPress={() => clearMatch(item.id)}>
+                      <Ionicons name="close-circle" size={22} color="#999" />
                     </TouchableOpacity>
                   </View>
                 )}
@@ -753,7 +753,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 8,
-    gap: 6,
+    gap: 10,
+  },
+  matchActionButton: {
+    padding: 6,
   },
   matchBadge: {
     flex: 1,

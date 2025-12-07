@@ -1311,6 +1311,154 @@ export default function HelpScreen() {
 
       <TouchableOpacity
         style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
+        onPress={() => toggleSection('rechnungsscanner')}
+      >
+        <View style={styles.sectionHeaderContent}>
+          <Ionicons 
+            name="scan-outline" 
+            size={24} 
+            color="#FF6B6B" 
+            style={styles.sectionIcon}
+          />
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Rechnungsscanner
+          </Text>
+        </View>
+        <Ionicons 
+          name={expandedSections.rechnungsscanner ? "chevron-up" : "chevron-down"} 
+          size={24} 
+          color={isDark ? '#999' : '#666'} 
+        />
+      </TouchableOpacity>
+
+      {expandedSections.rechnungsscanner && (
+        <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Was macht der Rechnungsscanner?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Der Rechnungsscanner erkennt automatisch alle Artikel auf deinem Kassenbon. Du fotografierst die Rechnung, und die App liest:{'\n\n'}
+              - <Text style={styles.highlight}>Händlername</Text> (z.B. SPAR, BILLA){'\n'}
+              - <Text style={styles.highlight}>Artikelnamen</Text> und Preise{'\n'}
+              - <Text style={styles.highlight}>Mengenangaben</Text> falls vorhanden{'\n'}
+              - <Text style={styles.highlight}>Datum</Text> der Rechnung
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Warum wird der Händlername übernommen?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Der Händlername (z.B. "SPAR") wird automatisch vor jeden Artikel gesetzt:{'\n\n'}
+              <Text style={styles.formula}>"SPAR - Milch" statt nur "Milch"</Text>{'\n\n'}
+              Das hat zwei Vorteile:{'\n'}
+              - <Text style={styles.highlight}>Eindeutigkeit:</Text> Du siehst sofort, wo du eingekauft hast{'\n'}
+              - <Text style={styles.highlight}>Preisvergleich:</Text> Du kannst SPAR-Milch mit BILLA-Milch vergleichen{'\n\n'}
+              Du kannst das Präfix oben mit dem Button "Präfix AN/AUS" ein- oder ausschalten.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Kann ich Artikelnamen bearbeiten?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Ja! Jeder Artikelname ist frei editierbar. Du kannst:{'\n\n'}
+              - Kürzel und Abkürzungen korrigieren (z.B. "VB MILCH 3,5%" → "Vollmilch 3,5%"){'\n'}
+              - Händler-Präfix anpassen oder entfernen{'\n'}
+              - Den Namen komplett ändern
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Was ist die Match-Funktion?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Die App vergleicht gescannte Artikel automatisch mit deinen bestehenden Produkten. So vermeidest du Duplikate!{'\n\n'}
+              Wenn ein ähnliches Produkt gefunden wird, siehst du ein farbiges Badge mit der Übereinstimmung:
+            </Text>
+            <View style={[styles.matchLegend, isDark && styles.matchLegendDark]}>
+              <View style={styles.matchLegendItem}>
+                <View style={[styles.matchDot, { backgroundColor: '#4CAF50' }]} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={styles.highlight}>Exakt (90%+):</Text> Sehr hohe Übereinstimmung
+                </Text>
+              </View>
+              <View style={styles.matchLegendItem}>
+                <View style={[styles.matchDot, { backgroundColor: '#8BC34A' }]} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={styles.highlight}>Sehr ähnlich (70-90%):</Text> Wahrscheinlich dasselbe Produkt
+                </Text>
+              </View>
+              <View style={styles.matchLegendItem}>
+                <View style={[styles.matchDot, { backgroundColor: '#FF9800' }]} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={styles.highlight}>Ähnlich (55-70%):</Text> Könnte passen, prüfe manuell
+                </Text>
+              </View>
+              <View style={styles.matchLegendItem}>
+                <View style={[styles.matchDot, { backgroundColor: '#9E9E9E' }]} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={styles.highlight}>Möglich (40-55%):</Text> Geringe Übereinstimmung
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Wie verwende ich die Match-Funktion?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Bei jedem Artikel mit Match siehst du drei Aktionen:{'\n\n'}
+              - <Text style={styles.highlight}>Tippe auf das Badge:</Text> Schaltet zwischen "Aktualisieren" und "Neu anlegen" um{'\n'}
+              - <Text style={styles.highlight}>Tausch-Icon:</Text> Öffnet eine Liste aller Produkte zum manuellen Zuordnen{'\n'}
+              - <Text style={styles.highlight}>X-Icon:</Text> Entfernt den Match (Artikel wird neu angelegt){'\n\n'}
+              Artikel mit aktivem Match haben einen grünen Rand links.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Muss ich Mengen nachtragen?
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Oft ja. Der Scanner erkennt Mengen nicht immer zuverlässig (z.B. "500g" oder "1L").{'\n\n'}
+              Du kannst Mengenangaben jederzeit nachträglich hinzufügen:{'\n'}
+              - Öffne das Produkt in der Kategorieübersicht{'\n'}
+              - Tippe auf das Stift-Icon bei einem Preis-Eintrag{'\n'}
+              - Trage Menge und Einheit ein (z.B. "500 g"){'\n\n'}
+              Mengenangaben sind wichtig für die korrekte Einheitspreis-Berechnung bei Lebensmitteln.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Scan-Limits
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Während der Beta-Phase (bis 31.12.2025) hat jeder Nutzer 5 Scans pro Monat.{'\n\n'}
+              Ab 2026:{'\n'}
+              - <Text style={styles.highlight}>Kostenlos:</Text> 2 Scans/Monat{'\n'}
+              - <Text style={styles.highlight}>Premium:</Text> 25 Scans/Monat
+            </Text>
+          </View>
+
+          <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
+            <Ionicons name="bulb" size={20} color="#FF9800" style={styles.tipIcon} />
+            <Text style={[styles.tipText, isDark && styles.textDark]}>
+              <Text style={styles.tipTitle}>Tipp: </Text>
+              Für beste Ergebnisse halte den Kassenbon flach und gut beleuchtet. Vermeide Schatten und Knicke.
+            </Text>
+          </View>
+        </View>
+      )}
+
+      <TouchableOpacity
+        style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
         onPress={() => toggleSection('abrechnungen')}
       >
         <View style={styles.sectionHeaderContent}>
@@ -1716,6 +1864,26 @@ const styles = StyleSheet.create({
   tipHighlight: {
     fontWeight: '600',
     color: '#FF9800',
+  },
+  matchLegend: {
+    marginTop: 12,
+    padding: 12,
+    backgroundColor: '#f5f5f5',
+    borderRadius: 8,
+  },
+  matchLegendDark: {
+    backgroundColor: '#333',
+  },
+  matchLegendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  matchDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginRight: 10,
   },
   footer: {
     padding: 20,

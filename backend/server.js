@@ -13,10 +13,15 @@ const PORT = process.env.PORT || 5000;
 const TABSCANNER_API_KEY = process.env.TABSCANNER_API_KEY;
 const TABSCANNER_API_URL = 'https://api.tabscanner.com/api/2';
 
+const BETA_END_DATE = new Date('2026-01-01');
+const BETA_SCAN_LIMIT = 5;
 const FREE_SCAN_LIMIT = 2;
 const PREMIUM_SCAN_LIMIT = 25;
 
 function getScanLimit(isPremium) {
+  if (Date.now() < BETA_END_DATE.getTime()) {
+    return BETA_SCAN_LIMIT;
+  }
   return isPremium ? PREMIUM_SCAN_LIMIT : FREE_SCAN_LIMIT;
 }
 

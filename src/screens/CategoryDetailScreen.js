@@ -2087,7 +2087,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
                           setDetailProduct(updatedProduct);
                           setTimeout(() => setShowDetailModal(true), 100);
                           // Reload products list
-                          loadProducts();
+                          loadData();
                         } catch (error) {
                           console.error('Error saving history edit:', error);
                           Alert.alert('Fehler', 'Änderung konnte nicht gespeichert werden.');

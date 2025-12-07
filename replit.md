@@ -10,7 +10,13 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - Keine Emojis: In professionellen Texten keine Emojis verwenden
 - Keine Preise: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.25) - Receipt Scanner Improvements 07.12.2025
+## Recent Changes (v1.0.26) - Premium Scan Limits 07.12.2025
+- **Freemium-Modell**: Kostenlose User erhalten 2 Scans/Monat, Premium-User 25 Scans/Monat
+- **Premium-Status-Integration**: Backend prüft Premium-Status über RevenueCat
+- **Upgrade-Hinweis**: Bei Limit-Überschreitung wird auf Premium hingewiesen
+- **Bugfix**: CategoryDetailScreen `loadProducts()` → `loadData()` korrigiert
+
+## Previous Changes (v1.0.25) - Receipt Scanner Improvements 07.12.2025
 - **Händlername-Präfix**: Artikelnamen werden automatisch mit Händlernamen versehen (z.B. "SPAR - Milch")
 - **Präfix-Toggle**: Button zum Ein-/Ausschalten des Händlerpräfixes im Review-Screen
 - **Intelligentes Produkt-Matching**: Gescannte Artikel werden automatisch mit bestehenden Produkten verglichen

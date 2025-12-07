@@ -12,8 +12,13 @@ const PORT = process.env.PORT || 5000;
 
 const TABSCANNER_API_KEY = process.env.TABSCANNER_API_KEY;
 const TABSCANNER_API_URL = 'https://api.tabscanner.com/api/2';
-const BETA_END_DATE = new Date('2026-01-01');
-const MONTHLY_SCAN_LIMIT = Date.now() < BETA_END_DATE.getTime() ? 5 : 25;
+
+const FREE_SCAN_LIMIT = 2;
+const PREMIUM_SCAN_LIMIT = 25;
+
+function getScanLimit(isPremium) {
+  return isPremium ? PREMIUM_SCAN_LIMIT : FREE_SCAN_LIMIT;
+}
 
 const db = new Database(path.join(__dirname, 'scan_usage.db'));
 
@@ -84,26 +89,30 @@ app.get('/', (req, res) => {
 
 app.get('/api/scan/quota/:userId', (req, res) => {
   const { userId } = req.params;
+  const isPremium = req.query.premium === 'true';
   
   if (!userId) {
     return res.status(400).json({ error: 'User ID required' });
   }
   
   const usage = getUserUsage(userId);
-  const remaining = Math.max(0, MONTHLY_SCAN_LIMIT - usage.scanCount);
+  const limit = getScanLimit(isPremium);
+  const remaining = Math.max(0, limit - usage.scanCount);
   
   res.json({
     userId: usage.userId,
     month: usage.month,
     used: usage.scanCount,
     remaining,
-    limit: MONTHLY_SCAN_LIMIT,
+    limit,
+    isPremium,
     allowed: remaining > 0
   });
 });
 
 app.post('/api/scan/upload', upload.single('file'), async (req, res) => {
   const userId = req.body.userId || req.headers['x-user-id'];
+  const isPremium = req.body.premium === 'true' || req.headers['x-premium'] === 'true';
   
   if (!userId) {
     return res.status(400).json({ error: 'User ID required' });
@@ -114,11 +123,13 @@ app.post('/api/scan/upload', upload.single('file'), async (req, res) => {
   }
   
   const usage = getUserUsage(userId);
-  if (usage.scanCount >= MONTHLY_SCAN_LIMIT) {
+  const limit = getScanLimit(isPremium);
+  if (usage.scanCount >= limit) {
     return res.status(429).json({ 
-      error: 'Monatliches Limit erreicht',
+      error: isPremium ? 'Monatliches Limit erreicht' : 'Kostenloses Limit erreicht. Upgrade auf Premium für 25 Scans/Monat.',
       used: usage.scanCount,
-      limit: MONTHLY_SCAN_LIMIT,
+      limit: limit,
+      isPremium: isPremium,
       resetDate: getNextMonthFirstDay()
     });
   }

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Device from 'expo-device';
 import Constants from 'expo-constants';
+import { checkPremiumStatus } from './premiumService';
 
 const BACKEND_URL = __DEV__ 
   ? 'https://4386f93a-c3e4-4d4c-be47-2736a177bf82-00-bvsbs3d7r3kc.riker.replit.dev'
@@ -25,12 +26,13 @@ async function getOrCreateUserId() {
 export async function getScanUsage() {
   try {
     const userId = await getOrCreateUserId();
-    const response = await fetch(`${BACKEND_URL}/api/scan/quota/${userId}`);
+    const isPremium = await checkPremiumStatus();
+    const response = await fetch(`${BACKEND_URL}/api/scan/quota/${userId}?premium=${isPremium}`);
     const data = await response.json();
     return data;
   } catch (error) {
     console.error('Error fetching scan usage:', error);
-    return { used: 0, remaining: 25, limit: 25, allowed: true };
+    return { used: 0, remaining: 2, limit: 2, allowed: true, isPremium: false };
   }
 }
 
@@ -46,6 +48,7 @@ export async function canScan() {
 
 export async function uploadReceipt(imageUri) {
   const userId = await getOrCreateUserId();
+  const isPremium = await checkPremiumStatus();
   
   const formData = new FormData();
   
@@ -59,12 +62,14 @@ export async function uploadReceipt(imageUri) {
     type: type,
   });
   formData.append('userId', userId);
+  formData.append('premium', isPremium.toString());
 
   try {
     const response = await fetch(`${BACKEND_URL}/api/scan/upload`, {
       method: 'POST',
       headers: {
         'X-User-Id': userId,
+        'X-Premium': isPremium.toString(),
       },
       body: formData,
     });

@@ -1383,27 +1383,31 @@ export default function HelpScreen() {
             <View style={[styles.matchLegend, isDark && styles.matchLegendDark]}>
               <View style={styles.matchLegendItem}>
                 <View style={[styles.matchDot, { backgroundColor: '#4CAF50' }]} />
-                <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={styles.highlight}>Exakt (90%+):</Text> Sehr hohe Übereinstimmung
-                </Text>
+                <View style={styles.matchLegendText}>
+                  <Text style={[styles.highlight, { marginBottom: 2 }]}>Exakt (90%+):</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>Sehr hohe Übereinstimmung</Text>
+                </View>
               </View>
               <View style={styles.matchLegendItem}>
                 <View style={[styles.matchDot, { backgroundColor: '#8BC34A' }]} />
-                <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={styles.highlight}>Sehr ähnlich (70-90%):</Text> Wahrscheinlich dasselbe Produkt
-                </Text>
+                <View style={styles.matchLegendText}>
+                  <Text style={[styles.highlight, { marginBottom: 2 }]}>Sehr ähnlich (70-90%):</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>Wahrscheinlich dasselbe Produkt</Text>
+                </View>
               </View>
               <View style={styles.matchLegendItem}>
                 <View style={[styles.matchDot, { backgroundColor: '#FF9800' }]} />
-                <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={styles.highlight}>Ähnlich (55-70%):</Text> Könnte passen, prüfe manuell
-                </Text>
+                <View style={styles.matchLegendText}>
+                  <Text style={[styles.highlight, { marginBottom: 2 }]}>Ähnlich (55-70%):</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>Könnte passen, prüfe manuell</Text>
+                </View>
               </View>
               <View style={styles.matchLegendItem}>
                 <View style={[styles.matchDot, { backgroundColor: '#9E9E9E' }]} />
-                <Text style={[styles.text, isDark && styles.textDark]}>
-                  <Text style={styles.highlight}>Möglich (40-55%):</Text> Geringe Übereinstimmung
-                </Text>
+                <View style={styles.matchLegendText}>
+                  <Text style={[styles.highlight, { marginBottom: 2 }]}>Möglich (40-55%):</Text>
+                  <Text style={[styles.text, isDark && styles.textDark]}>Geringe Übereinstimmung</Text>
+                </View>
               </View>
             </View>
           </View>
@@ -1413,10 +1417,32 @@ export default function HelpScreen() {
               Wie verwende ich die Match-Funktion?
             </Text>
             <Text style={[styles.text, isDark && styles.textDark]}>
-              Bei jedem Artikel mit Match siehst du drei Aktionen:{'\n\n'}
-              - <Text style={styles.highlight}>Tippe auf das Badge:</Text> Schaltet zwischen "Aktualisieren" und "Neu anlegen" um{'\n'}
-              - <Text style={styles.highlight}>Tausch-Icon:</Text> Öffnet eine Liste aller Produkte zum manuellen Zuordnen{'\n'}
-              - <Text style={styles.highlight}>X-Icon:</Text> Entfernt den Match (Artikel wird neu angelegt){'\n\n'}
+              Bei jedem Artikel mit Match siehst du drei Aktionen:
+            </Text>
+            <View style={styles.examplesList}>
+              <View style={styles.exampleItem}>
+                <View style={[styles.matchBadgeExample, { backgroundColor: '#4CAF50' }]}>
+                  <Ionicons name="checkmark-circle" size={12} color="#fff" />
+                  <Text style={styles.matchBadgeExampleText}>Match</Text>
+                </View>
+                <Text style={[styles.text, isDark && styles.textDark, { flex: 1 }]}>
+                  Tippe auf das Badge um zwischen "Aktualisieren" und "Neu anlegen" zu wechseln
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="swap-horizontal" size={22} color="#666" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  Öffnet eine Liste aller Produkte zum manuellen Zuordnen
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="close-circle" size={22} color="#999" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  Entfernt den Match (Artikel wird neu angelegt)
+                </Text>
+              </View>
+            </View>
+            <Text style={[styles.text, isDark && styles.textDark, { marginTop: 8 }]}>
               Artikel mit aktivem Match haben einen grünen Rand links.
             </Text>
           </View>
@@ -1876,14 +1902,32 @@ const styles = StyleSheet.create({
   },
   matchLegendItem: {
     flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
+    alignItems: 'flex-start',
+    marginBottom: 10,
   },
   matchDot: {
     width: 12,
     height: 12,
     borderRadius: 6,
     marginRight: 10,
+    marginTop: 4,
+  },
+  matchLegendText: {
+    flex: 1,
+  },
+  matchBadgeExample: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginRight: 10,
+    gap: 4,
+  },
+  matchBadgeExampleText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '600',
   },
   footer: {
     padding: 20,

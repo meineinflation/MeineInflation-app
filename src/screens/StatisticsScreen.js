@@ -302,9 +302,6 @@ export default function StatisticsScreen({ navigation }) {
             <Ionicons name="pie-chart-outline" size={32} color={totalWeight > 120 || totalWeight < 80 ? '#FF9800' : '#2196F3'} />
             <Text style={[styles.overviewNumber, isDark && styles.textDark, totalWeight > 120 || totalWeight < 80 ? { color: '#FF9800' } : null]}>{totalWeight.toFixed(0)}%</Text>
             <Text style={[styles.overviewLabel, isDark && styles.textDarkMuted]}>Gesamt-Gewichtung</Text>
-            {(totalWeight > 120 || totalWeight < 80) && (
-              <Text style={styles.weightWarning}>Tippe für Info</Text>
-            )}
           </TouchableOpacity>
         </View>
 
@@ -315,50 +312,48 @@ export default function StatisticsScreen({ navigation }) {
           animationType="fade"
           onRequestClose={() => setShowWeightInfo(false)}
         >
-          <TouchableOpacity 
-            style={styles.modalOverlay} 
-            activeOpacity={1} 
-            onPress={() => setShowWeightInfo(false)}
-          >
+          <View style={styles.modalOverlay}>
             <View style={[styles.infoModalContent, isDark && styles.infoModalContentDark]}>
-              <View style={styles.infoModalHeader}>
-                <Ionicons name="pie-chart" size={28} color={totalWeight > 120 || totalWeight < 80 ? '#FF9800' : '#2196F3'} />
-                <Text style={[styles.infoModalTitle, isDark && styles.textDark]}>Gesamt-Gewichtung: {totalWeight.toFixed(0)}%</Text>
-              </View>
-              
-              {totalWeight > 120 && (
-                <View style={styles.weightWarningBox}>
-                  <Ionicons name="warning" size={20} color="#FF9800" />
-                  <Text style={styles.weightWarningText}>
-                    Deine Gewichtung liegt bei {totalWeight.toFixed(0)}% - das ist normal, wenn du viele Einzelprodukte trackst (z.B. Milch 3% + Butter 2% + Brot 2% ...).
-                  </Text>
+              <ScrollView style={styles.infoModalScroll} showsVerticalScrollIndicator={false}>
+                <View style={styles.infoModalHeader}>
+                  <Ionicons name="pie-chart" size={28} color={totalWeight > 120 || totalWeight < 80 ? '#FF9800' : '#2196F3'} />
+                  <Text style={[styles.infoModalTitle, isDark && styles.textDark]}>Gesamt-Gewichtung: {totalWeight.toFixed(0)}%</Text>
                 </View>
-              )}
-              
-              {totalWeight < 80 && (
-                <View style={styles.weightWarningBox}>
-                  <Ionicons name="information-circle" size={20} color="#2196F3" />
-                  <Text style={styles.weightWarningText}>
-                    Deine Gewichtung liegt bei {totalWeight.toFixed(0)}% - du trackst noch nicht alle Ausgabenbereiche.
-                  </Text>
-                </View>
-              )}
-              
-              <Text style={[styles.infoModalText, isDark && styles.textDarkMuted]}>
-                Die Gesamt-Gewichtung zeigt, wie viel Prozent deines typischen Monatsbudgets du erfasst hast.
-              </Text>
-              <Text style={[styles.infoModalText, isDark && styles.textDarkMuted, { marginTop: 10 }]}>
-                <Text style={{ fontWeight: '600' }}>100% = ideal</Text> - dann bilden deine Gewichtungen ein vollständiges Haushaltsbudget ab.
-              </Text>
-              <Text style={[styles.infoModalText, isDark && styles.textDarkMuted, { marginTop: 10 }]}>
-                <Text style={{ fontWeight: '600' }}>Über 100%?</Text> Das passiert, wenn du viele Lebensmittel einzeln trackst. Die Auto-Gewichtung gibt jedem Produkt einen festen Anteil (Milch 3%, Butter 2%, etc.) - bei vielen Produkten addiert sich das.
-              </Text>
-              <Text style={[styles.infoModalText, isDark && styles.textDarkMuted, { marginTop: 10 }]}>
-                <Text style={{ fontWeight: '600' }}>Ist das schlimm?</Text> Nein! Deine Inflationsrate wird trotzdem korrekt berechnet. Die Gewichtungen sind relativ zueinander, nicht absolut.
-              </Text>
-              <Text style={[styles.infoModalHint, isDark && styles.textDarkMuted]}>
-                Tipp: Du kannst einzelne Gewichtungen manuell anpassen, indem du auf ein Produkt tippst und den Wert änderst.
-              </Text>
+                
+                {totalWeight > 120 && (
+                  <View style={styles.weightWarningBox}>
+                    <Ionicons name="warning" size={20} color="#FF9800" />
+                    <Text style={styles.weightWarningText}>
+                      Deine Gewichtung liegt bei {totalWeight.toFixed(0)}% - das ist normal, wenn du viele Einzelprodukte trackst (z.B. Milch 3% + Butter 2% + Brot 2% ...).
+                    </Text>
+                  </View>
+                )}
+                
+                {totalWeight < 80 && (
+                  <View style={styles.weightWarningBox}>
+                    <Ionicons name="information-circle" size={20} color="#2196F3" />
+                    <Text style={styles.weightWarningText}>
+                      Deine Gewichtung liegt bei {totalWeight.toFixed(0)}% - du trackst noch nicht alle Ausgabenbereiche.
+                    </Text>
+                  </View>
+                )}
+                
+                <Text style={[styles.infoModalText, isDark && styles.textDarkMuted]}>
+                  Die Gesamt-Gewichtung zeigt, wie viel Prozent deines typischen Monatsbudgets du erfasst hast.
+                </Text>
+                <Text style={[styles.infoModalText, isDark && styles.textDarkMuted, { marginTop: 10 }]}>
+                  <Text style={{ fontWeight: '600' }}>100% = ideal</Text> - dann bilden deine Gewichtungen ein vollständiges Haushaltsbudget ab.
+                </Text>
+                <Text style={[styles.infoModalText, isDark && styles.textDarkMuted, { marginTop: 10 }]}>
+                  <Text style={{ fontWeight: '600' }}>Über 100%?</Text> Das passiert, wenn du viele Lebensmittel einzeln trackst. Die Auto-Gewichtung gibt jedem Produkt einen festen Anteil (Milch 3%, Butter 2%, etc.) - bei vielen Produkten addiert sich das.
+                </Text>
+                <Text style={[styles.infoModalText, isDark && styles.textDarkMuted, { marginTop: 10 }]}>
+                  <Text style={{ fontWeight: '600' }}>Ist das schlimm?</Text> Nein! Deine Inflationsrate wird trotzdem korrekt berechnet. Die Gewichtungen sind relativ zueinander, nicht absolut.
+                </Text>
+                <Text style={[styles.infoModalHint, isDark && styles.textDarkMuted]}>
+                  Tipp: Du kannst einzelne Gewichtungen manuell anpassen, indem du auf ein Produkt tippst und den Wert änderst.
+                </Text>
+              </ScrollView>
               <TouchableOpacity 
                 style={styles.infoModalButton}
                 onPress={() => setShowWeightInfo(false)}
@@ -366,7 +361,7 @@ export default function StatisticsScreen({ navigation }) {
                 <Text style={styles.infoModalButtonText}>Verstanden</Text>
               </TouchableOpacity>
             </View>
-          </TouchableOpacity>
+          </View>
         </Modal>
 
         {/* Price Trends - FOR ALL USERS (Free: Top 3, Premium: Top 5) */}
@@ -889,6 +884,10 @@ const styles = StyleSheet.create({
     padding: 25,
     width: '100%',
     maxWidth: 340,
+    maxHeight: '80%',
+  },
+  infoModalScroll: {
+    flexGrow: 0,
   },
   infoModalContentDark: {
     backgroundColor: '#1e1e1e',

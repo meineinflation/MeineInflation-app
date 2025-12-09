@@ -206,7 +206,7 @@ export default function CalibrationCard({ products, onNavigateToCategory, onNavi
               </Text>
             </View>
             <Text style={[styles.modalText, { color: isDark ? '#CCC' : '#555' }]}>
-              {progress?.description}
+              {progress?.description} Der Balken verschwindet sobald 100% erreicht wurden.
             </Text>
             <Text style={[styles.modalSubtext, { color: isDark ? '#888' : '#888' }]}>
               Aktueller Stand: {progress?.itemsCovered} von {progress?.totalItems} empfohlenen Artikeln erfasst
@@ -383,8 +383,8 @@ const styles = StyleSheet.create({
   },
   modalText: {
     fontSize: 15,
-    lineHeight: 22,
-    marginBottom: 12,
+    lineHeight: 20,
+    marginBottom: 8,
   },
   modalSubtext: {
     fontSize: 13,

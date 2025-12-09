@@ -68,7 +68,15 @@ const CALIBRATION_ITEMS: CalibrationItem[] = [
 
 const EXCLUDED_ITEMS_KEY = 'calibration_excluded_items';
 const LAST_HINT_TIME_KEY = 'calibration_last_hint_time';
-const HINTS_SHOWN_KEY = 'calibration_hints_shown';
+const HINTS_SHOWN_KEY = 'calibration_hints_shown_v2'; // v2: stores timestamps instead of just ids
+
+const HINT_REMINDER_HOURS = 48; // Show hint again after 2 days
+const HINT_COOLDOWN_HOURS = 4; // Wait 4 hours between hints
+
+interface HintRecord {
+  itemId: string;
+  shownAt: number;
+}
 
 export const getExcludedItems = async (): Promise<string[]> => {
   try {
@@ -87,7 +95,7 @@ export const excludeCalibrationItem = async (itemId: string): Promise<void> => {
   }
 };
 
-const getHintsShown = async (): Promise<string[]> => {
+const getHintsShown = async (): Promise<HintRecord[]> => {
   try {
     const value = await AsyncStorage.getItem(HINTS_SHOWN_KEY);
     return value ? JSON.parse(value) : [];
@@ -98,10 +106,15 @@ const getHintsShown = async (): Promise<string[]> => {
 
 const markHintShown = async (itemId: string): Promise<void> => {
   const shown = await getHintsShown();
-  if (!shown.includes(itemId)) {
-    shown.push(itemId);
-    await AsyncStorage.setItem(HINTS_SHOWN_KEY, JSON.stringify(shown));
+  const existingIndex = shown.findIndex(h => h.itemId === itemId);
+  
+  if (existingIndex >= 0) {
+    shown[existingIndex].shownAt = Date.now();
+  } else {
+    shown.push({ itemId, shownAt: Date.now() });
   }
+  
+  await AsyncStorage.setItem(HINTS_SHOWN_KEY, JSON.stringify(shown));
 };
 
 const getLastHintTime = async (): Promise<number> => {
@@ -200,10 +213,21 @@ const getNextHint = async (products: Product[], excluded: string[]): Promise<Cal
   const covered = findCoveredItems(products);
   const hintsShown = await getHintsShown();
   
-  const uncoveredItems = CALIBRATION_ITEMS
-    .filter(item => !covered.has(item.id))
-    .filter(item => !excluded.includes(item.id))
-    .filter(item => !hintsShown.includes(item.id));
+  // Filter items: not covered, not excluded, and not recently shown (within 48h)
+  const uncoveredItems: CalibrationItem[] = [];
+  for (const item of CALIBRATION_ITEMS) {
+    if (covered.has(item.id)) continue; // Already have this item
+    if (excluded.includes(item.id)) continue; // User marked as not relevant
+    
+    // Check if hint was shown recently (within 48h)
+    const record = hintsShown.find(h => h.itemId === item.id);
+    if (record) {
+      const hoursSinceShown = (Date.now() - record.shownAt) / (1000 * 60 * 60);
+      if (hoursSinceShown < HINT_REMINDER_HOURS) continue; // Still in cooldown
+    }
+    
+    uncoveredItems.push(item);
+  }
   
   if (uncoveredItems.length === 0) {
     return null;
@@ -245,7 +269,7 @@ export const markCurrentHintAsShown = async (itemId: string): Promise<void> => {
 export const shouldShowHint = async (): Promise<boolean> => {
   const lastHintTime = await getLastHintTime();
   const hoursSinceLastHint = (Date.now() - lastHintTime) / (1000 * 60 * 60);
-  return hoursSinceLastHint >= 4;
+  return hoursSinceLastHint >= HINT_COOLDOWN_HOURS;
 };
 
 export const getCalibrationGuideItems = (): CalibrationItem[] => {

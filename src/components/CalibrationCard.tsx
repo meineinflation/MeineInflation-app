@@ -26,7 +26,8 @@ export default function CalibrationCard({ products, onNavigateToCategory, onNavi
   const isDark = colorScheme === 'dark';
 
   useEffect(() => {
-    loadProgress();
+    // Temporary: Reset hints for testing
+    resetCalibrationHints().then(() => loadProgress());
   }, [products]);
 
   const loadProgress = async () => {

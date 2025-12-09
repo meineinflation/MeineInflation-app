@@ -1,0 +1,54 @@
+Da wir die Preise nicht künstlich erhöhen können, müssen wir den psychologischen Fokus des Nutzers in der Anfangsphase verschieben. Weg von "Ich sehe, wie es teurer wird" hin zu "Ich baue mein persönliches Fundament" (die Kalibrierung).
+
+Hier sind Ideen, wie du die "Wartezeit" bis zur echten Inflation überbrückst:
+
+1. Das Ziel: "Kalibriere deinen persönlichen Warenkorb"
+Verkaufe die ersten 4-8 Wochen nicht als "Warten auf Inflation", sondern als aktive Bauphase.
+
+Der Status-Balken: Nenne ihn "Warenkorb-Genauigkeit".
+
+Die Logic:
+
+Nach Scan 1: "Super, der Anfang ist gemacht."
+
+Nach Scan 5 (verschiedene Tage): "Wir lernen deine Gewohnheiten kennen."
+
+Nach 1 Monat: "Dein Basis-Warenkorb steht zu 90%. Ab jetzt wird jede Preisänderung gnadenlos erkannt."
+
+Motivation: Der Nutzer will den Balken füllen, um seine "eigene Statistik Austria" fertigzustellen. Das Gefühl ist: "Ich rüste mich für die Zukunft."
+
+2. Der "Schock"-Moment: Die 5-Jahres-Prognose (nutze dein Feature!)
+Du hast in der Feature-Liste die 5-Jahres-Prognose stehen. Das ist deine stärkste Waffe für den Anfang.
+
+Wenn der Nutzer heute für 100 € einkauft und noch keine Historie hat, zeigst du sofort:
+
+"Wenn die Inflation so weitergeht wie offiziell behauptet, kostet dich dieser Einkauf in 5 Jahren 118 €."
+
+"Wenn die Inflation aber real bei 8% liegt (wie oft vermutet), kostet er dich 146 €."
+
+Warum das motiviert: Es macht die schleichende Gefahr sofort sichtbar (Zukunftsschmerz). Der Nutzer denkt: "Verdammt, ich muss das im Auge behalten."
+
+3. Der "Bitcoin-Sparplan" Effekt (DCA)
+Im Bitcoin-Standard Modus hast du einen Vorteil: Bitcoin schwankt stark. Selbst wenn Nudeln 3 Wochen lang 1,49 € kosten, wird der Preis in Satoshis jede Woche wild schwanken.
+
+Nutze das als Content: "Während dein Euro-Preis gleich blieb, hast du diese Woche für deine Nudeln 5.000 Sats weniger bezahlt als letzte Woche. #LowTimePreference"
+
+Das gibt dem Nutzer jede Woche ein neues Ergebnis, auch wenn der Euro-Preis "langweilig" stabil bleibt.
+
+4. Kategorien-Dominanz ("Wo blute ich?")
+Bevor man Inflation sieht, sieht man die Verteilung.
+
+Zeige dem Nutzer nach 2-3 Einkäufen sofort: "Wusstest du, dass 45% deiner Ausgaben nur für 'Lebensmittel' draufgehen? Der Durchschnitt liegt bei nur 35%. Du bist anfälliger für Lebensmittel-Inflation als andere!"
+
+Das macht neugierig: "Stimmt das? Ich muss mehr scannen, um zu sehen, ob das wirklich so ist."
+
+5. Challenge: "Finde die Ausreißer"
+Gamification gegen die Langeweile.
+
+Zeige auf dem Homescreen: "Wir haben noch keine Daten zu Butter oder Treibstoff. Scanne deinen nächsten Einkauf, um diese Lücke zu schließen."
+
+Der Nutzer wird zum "Sammler", der seinen Pokedex (die Datenbank) vervollständigen will.
+
+Zusammenfassend: In Phase 1 (Monat 1-3) ist die App kein Inflations-Tracker, sondern ein Budget-Analysator und Warenkorb-Konstrukteur. Sobald die Datenbasis steht (Phase 2), wandelt sie sich automatisch zum Inflations-Warner.
+
+Kommuniziere das auch so in der App: "Wir bauen jetzt deine Basislinie. Je mehr du scannst, desto früher schlägt der Alarm an."

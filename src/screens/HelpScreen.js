@@ -96,6 +96,148 @@ export default function HelpScreen() {
         </View>
       )}
 
+      {/* Warenkorb-Kalibrierung - CALIBRATION GUIDE */}
+      <TouchableOpacity
+        style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
+        onPress={() => toggleSection('calibration-guide')}
+      >
+        <View style={styles.sectionHeaderContent}>
+          <Ionicons 
+            name="analytics-outline" 
+            size={24} 
+            color="#FF6B6B" 
+            style={styles.sectionIcon}
+          />
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Die optimalen 50 Artikel
+          </Text>
+        </View>
+        <Ionicons 
+          name={expandedSections['calibration-guide'] ? "chevron-up" : "chevron-down"} 
+          size={24} 
+          color={isDark ? '#999' : '#666'} 
+        />
+      </TouchableOpacity>
+
+      {expandedSections['calibration-guide'] && (
+        <View style={[styles.sectionContent, isDark && styles.sectionContentDark]}>
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Warenkorb-Kalibrierung
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              In der Free-Version kannst du bis zu <Text style={styles.highlight}>50 Artikel</Text> tracken. Mit der richtigen Auswahl erzielst du trotzdem ein aussagekräftiges Ergebnis.{'\n\n'}
+              Der <Text style={styles.highlight}>Warenkorb-Genauigkeitsbalken</Text> auf dem Dashboard zeigt dir, wie vollständig dein persönlicher Warenkorb ist.
+            </Text>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Empfohlene Artikel pro Kategorie
+            </Text>
+            
+            <View style={[styles.calibrationCategory, { marginTop: 8 }]}>
+              <View style={styles.calibrationHeader}>
+                <Ionicons name="home" size={18} color="#FF6B6B" />
+                <Text style={[styles.calibrationCategoryTitle, isDark && styles.textDark]}>Wohnen (4 Artikel)</Text>
+              </View>
+              <Text style={[styles.text, isDark && styles.textDark]}>
+                Miete/Kreditrate, Strom, Gas/Heizung, Wasser
+              </Text>
+            </View>
+
+            <View style={styles.calibrationCategory}>
+              <View style={styles.calibrationHeader}>
+                <Ionicons name="nutrition" size={18} color="#4CAF50" />
+                <Text style={[styles.calibrationCategoryTitle, isDark && styles.textDark]}>Lebensmittel (15 Artikel)</Text>
+              </View>
+              <Text style={[styles.text, isDark && styles.textDark]}>
+                Milch, Butter, Brot, Eier, Fleisch, Käse, 5-6 Gemüsesorten (Kartoffel, Zwiebel, Tomate...), 3-4 Obstsorten (Apfel, Banane...)
+              </Text>
+            </View>
+
+            <View style={styles.calibrationCategory}>
+              <View style={styles.calibrationHeader}>
+                <Ionicons name="car" size={18} color="#2196F3" />
+                <Text style={[styles.calibrationCategoryTitle, isDark && styles.textDark]}>Mobilität (3 Artikel)</Text>
+              </View>
+              <Text style={[styles.text, isDark && styles.textDark]}>
+                Treibstoff, ÖV-Ticket/Jahreskarte, KFZ-Versicherung
+              </Text>
+            </View>
+
+            <View style={styles.calibrationCategory}>
+              <View style={styles.calibrationHeader}>
+                <Ionicons name="shield-checkmark" size={18} color="#9C27B0" />
+                <Text style={[styles.calibrationCategoryTitle, isDark && styles.textDark]}>Versicherungen (3 Artikel)</Text>
+              </View>
+              <Text style={[styles.text, isDark && styles.textDark]}>
+                Hausrat, Haftpflicht, Kranken-Zusatz
+              </Text>
+            </View>
+
+            <View style={styles.calibrationCategory}>
+              <View style={styles.calibrationHeader}>
+                <Ionicons name="game-controller" size={18} color="#FF9800" />
+                <Text style={[styles.calibrationCategoryTitle, isDark && styles.textDark]}>Freizeit (3 Artikel)</Text>
+              </View>
+              <Text style={[styles.text, isDark && styles.textDark]}>
+                Streaming-Dienst, Fitness, Restaurant
+              </Text>
+            </View>
+
+            <View style={styles.calibrationCategory}>
+              <View style={styles.calibrationHeader}>
+                <Ionicons name="medkit" size={18} color="#E91E63" />
+                <Text style={[styles.calibrationCategoryTitle, isDark && styles.textDark]}>Gesundheit (2 Artikel)</Text>
+              </View>
+              <Text style={[styles.text, isDark && styles.textDark]}>
+                Arztbesuch, Medikamente
+              </Text>
+            </View>
+
+            <View style={styles.calibrationCategory}>
+              <View style={styles.calibrationHeader}>
+                <Ionicons name="happy" size={18} color="#00BCD4" />
+                <Text style={[styles.calibrationCategoryTitle, isDark && styles.textDark]}>Kinder (2 Artikel)</Text>
+              </View>
+              <Text style={[styles.text, isDark && styles.textDark]}>
+                Kindergarten/Schule, Kinderkleidung
+              </Text>
+            </View>
+
+            <View style={styles.calibrationCategory}>
+              <View style={styles.calibrationHeader}>
+                <Ionicons name="cube" size={18} color="#607D8B" />
+                <Text style={[styles.calibrationCategoryTitle, isDark && styles.textDark]}>Sonstiges (3 Artikel)</Text>
+              </View>
+              <Text style={[styles.text, isDark && styles.textDark]}>
+                Friseur, Handyvertrag, Internet
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.subsection}>
+            <Text style={[styles.subsectionTitle, isDark && styles.subsectionTitleDark]}>
+              Summe: ~35 Kern-Artikel + 15 individuelle
+            </Text>
+            <Text style={[styles.text, isDark && styles.textDark]}>
+              Mit den oben genannten Artikeln deckst du die wichtigsten Ausgaben ab. Die restlichen ~15 Artikel kannst du für deine persönlichen Schwerpunkte nutzen:{'\n\n'}
+              - Lieblings-Markenprodukte{'\n'}
+              - Spezielle Hobbys oder Interessen{'\n'}
+              - Ausgaben die bei dir besonders ins Gewicht fallen
+            </Text>
+          </View>
+
+          <View style={[styles.tipBox, isDark && styles.tipBoxDark]}>
+            <Ionicons name="bulb" size={20} color="#FF9800" />
+            <Text style={[styles.tipText, isDark && styles.textDark]}>
+              <Text style={styles.tipHighlight}>Tipp:</Text> Fokussiere dich auf regelmäßige Ausgaben! Ein Produkt das du wöchentlich kaufst (Milch, Brot) ist wertvoller für deine Statistik als ein Jahreseinkauf.
+            </Text>
+          </View>
+        </View>
+      )}
+
       <TouchableOpacity
         style={[styles.sectionHeader, isDark && styles.sectionHeaderDark]}
         onPress={() => toggleSection('gewichtung')}
@@ -1940,6 +2082,23 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 11,
     fontWeight: '600',
+  },
+  calibrationCategory: {
+    marginBottom: 12,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  calibrationHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+    gap: 8,
+  },
+  calibrationCategoryTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#333',
   },
   footer: {
     padding: 20,

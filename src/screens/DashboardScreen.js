@@ -14,6 +14,7 @@ import { useAdaptiveLayout } from '../hooks/useAdaptiveLayout';
 import i18n from '../utils/i18n';
 import ShareCard from '../components/ShareCard';
 import AdaptiveContainer from '../components/AdaptiveContainer';
+import CalibrationCard from '../components/CalibrationCard';
 
 export default function DashboardScreen({ navigation }) {
   const [products, setProducts] = useState([]);
@@ -213,6 +214,21 @@ export default function DashboardScreen({ navigation }) {
           <Text style={styles.shareButtonText}>{i18n.t('common.share')}</Text>
         </TouchableOpacity>
       </View>
+
+      {/* Warenkorb-Kalibrierung */}
+      <CalibrationCard 
+        products={products}
+        onNavigateToCategory={(categoryId) => {
+          const category = CATEGORIES.find(c => c.id === categoryId);
+          if (category) {
+            navigation.navigate('CategoryDetail', { category });
+          }
+        }}
+        onNavigateToHelp={() => navigation.navigate('Einstellungen', { 
+          screen: 'Help',
+          params: { scrollToArticle: 'calibration-guide' }
+        })}
+      />
 
       {/* Quick Add - Kategorien */}
       <View style={styles.quickAddSection}>

@@ -1,11 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRoute } from '@react-navigation/native';
 
 export default function HelpScreen() {
+  const route = useRoute();
+  const scrollViewRef = useRef(null);
   const [expandedSections, setExpandedSections] = useState({});
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+
+  useEffect(() => {
+    const scrollToArticle = route.params?.scrollToArticle;
+    if (scrollToArticle) {
+      setExpandedSections(prev => ({ ...prev, [scrollToArticle]: true }));
+    }
+  }, [route.params?.scrollToArticle]);
 
   const toggleSection = (section) => {
     setExpandedSections({

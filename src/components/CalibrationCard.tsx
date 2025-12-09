@@ -19,6 +19,7 @@ interface CalibrationCardProps {
 export default function CalibrationCard({ products, onNavigateToCategory, onNavigateToHelp }: CalibrationCardProps) {
   const [progress, setProgress] = useState<CalibrationProgress | null>(null);
   const [showHint, setShowHint] = useState(false);
+  const [hintExpanded, setHintExpanded] = useState(false);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -38,7 +39,11 @@ export default function CalibrationCard({ products, onNavigateToCategory, onNavi
     }
   };
 
-  const handleHintPress = async () => {
+  const handleHintPress = () => {
+    setHintExpanded(!hintExpanded);
+  };
+
+  const handleNavigateToCategory = async () => {
     if (progress?.nextHint && onNavigateToCategory) {
       await markCurrentHintAsShown(progress.nextHint.item.id);
       onNavigateToCategory(progress.nextHint.item.category);
@@ -129,8 +134,8 @@ export default function CalibrationCard({ products, onNavigateToCategory, onNavi
       </Text>
 
       {showHint && progress.nextHint && (
-        <View style={[styles.hintContainer, { backgroundColor: isDark ? '#2A2A2A' : '#F5F5F5' }]}>
-          <TouchableOpacity style={styles.hintContent} onPress={handleHintPress}>
+        <View style={[styles.hintContainer, { backgroundColor: isDark ? '#2A2A2A' : '#FFF0F0' }]}>
+          <TouchableOpacity style={styles.hintContent} onPress={handleHintPress} activeOpacity={0.7}>
             <View style={[styles.hintIconContainer, { backgroundColor: category?.color || '#FF6B6B' }]}>
               <Ionicons 
                 name={(category?.iconName as any) || 'add-circle'} 
@@ -138,10 +143,28 @@ export default function CalibrationCard({ products, onNavigateToCategory, onNavi
                 color="#FFF" 
               />
             </View>
-            <Text style={[styles.hintText, { color: isDark ? '#DDD' : '#444' }]} numberOfLines={2}>
-              {progress.nextHint.message}
-            </Text>
+            <View style={styles.hintTextContainer}>
+              <Text style={[styles.hintText, { color: isDark ? '#DDD' : '#444' }]} numberOfLines={hintExpanded ? undefined : 2}>
+                {progress.nextHint.message}
+              </Text>
+              {!hintExpanded && (
+                <Text style={[styles.expandHint, { color: isDark ? '#888' : '#999' }]}>
+                  Tippen zum Erweitern
+                </Text>
+              )}
+            </View>
           </TouchableOpacity>
+          
+          {hintExpanded && (
+            <TouchableOpacity 
+              style={[styles.navigateButton, { backgroundColor: category?.color || '#FF6B6B' }]}
+              onPress={handleNavigateToCategory}
+            >
+              <Ionicons name="add-circle-outline" size={18} color="#FFF" />
+              <Text style={styles.navigateButtonText}>Jetzt hinzufügen</Text>
+            </TouchableOpacity>
+          )}
+          
           <View style={styles.hintActions}>
             {progress.nextHint.item.excludeQuestion && (
               <TouchableOpacity 
@@ -241,10 +264,32 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  hintText: {
+  hintTextContainer: {
     flex: 1,
+  },
+  hintText: {
     fontSize: 13,
     lineHeight: 18,
+  },
+  expandHint: {
+    fontSize: 11,
+    marginTop: 4,
+    fontStyle: 'italic',
+  },
+  navigateButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+  },
+  navigateButtonText: {
+    color: '#FFF',
+    fontSize: 14,
+    fontWeight: '600',
   },
   hintActions: {
     flexDirection: 'row',

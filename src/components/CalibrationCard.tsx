@@ -14,9 +14,10 @@ import { Product, CATEGORIES } from '../types';
 interface CalibrationCardProps {
   products: Product[];
   onNavigateToCategory?: (categoryId: string) => void;
+  onNavigateToHelp?: () => void;
 }
 
-export default function CalibrationCard({ products, onNavigateToCategory }: CalibrationCardProps) {
+export default function CalibrationCard({ products, onNavigateToCategory, onNavigateToHelp }: CalibrationCardProps) {
   const [progress, setProgress] = useState<CalibrationProgress | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [hintExpanded, setHintExpanded] = useState(false);
@@ -25,8 +26,7 @@ export default function CalibrationCard({ products, onNavigateToCategory }: Cali
   const isDark = colorScheme === 'dark';
 
   useEffect(() => {
-    // Temporary: Reset hints for testing - REMOVE after testing
-    resetCalibrationHints().then(() => loadProgress());
+    loadProgress();
   }, [products]);
 
   const loadProgress = async () => {
@@ -211,6 +211,18 @@ export default function CalibrationCard({ products, onNavigateToCategory }: Cali
             <Text style={[styles.modalSubtext, { color: isDark ? '#888' : '#888' }]}>
               Aktueller Stand: {progress?.itemsCovered} von {progress?.totalItems} empfohlenen Artikeln erfasst
             </Text>
+            {onNavigateToHelp && (
+              <TouchableOpacity 
+                style={styles.helpLink}
+                onPress={() => {
+                  setShowInfoModal(false);
+                  onNavigateToHelp();
+                }}
+              >
+                <Text style={styles.helpLinkText}>Welche Artikel werden empfohlen?</Text>
+                <Ionicons name="chevron-forward" size={16} color="#FF6B6B" />
+              </TouchableOpacity>
+            )}
             <TouchableOpacity 
               style={styles.modalCloseButton}
               onPress={() => setShowInfoModal(false)}
@@ -377,6 +389,18 @@ const styles = StyleSheet.create({
   modalSubtext: {
     fontSize: 13,
     marginBottom: 20,
+  },
+  helpLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+    gap: 4,
+  },
+  helpLinkText: {
+    color: '#FF6B6B',
+    fontSize: 14,
+    fontWeight: '500',
   },
   modalCloseButton: {
     backgroundColor: '#FF6B6B',

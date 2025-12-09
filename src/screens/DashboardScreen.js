@@ -224,6 +224,10 @@ export default function DashboardScreen({ navigation }) {
             navigation.navigate('CategoryDetail', { category });
           }
         }}
+        onNavigateToHelp={() => navigation.navigate('Settings', { 
+          screen: 'Help',
+          params: { scrollToArticle: 'calibration-guide' }
+        })}
       />
 
       {/* Quick Add - Kategorien */}

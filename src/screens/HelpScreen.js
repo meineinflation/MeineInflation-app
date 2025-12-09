@@ -708,6 +708,12 @@ export default function HelpScreen() {
                   <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Kategorie-Management:</Text> Ausblenden & Sortieren
                 </Text>
               </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="checkmark-circle" size={20} color="#4CAF50" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Rechnungsscanner:</Text> 2 Scans pro Monat (ab 2026)
+                </Text>
+              </View>
             </View>
           </View>
 
@@ -738,6 +744,12 @@ export default function HelpScreen() {
                 <Ionicons name="star" size={20} color="#FFD700" style={styles.bullet} />
                 <Text style={[styles.text, isDark && styles.textDark]}>
                   <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Erweiterte Statistiken:</Text> Detaillierte Preisanalysen, 5-Jahres-Prognose
+                </Text>
+              </View>
+              <View style={styles.exampleItem}>
+                <Ionicons name="star" size={20} color="#FFD700" style={styles.bullet} />
+                <Text style={[styles.text, isDark && styles.textDark]}>
+                  <Text style={[styles.exampleProduct, isDark && styles.exampleProductDark]}>Rechnungsscanner:</Text> 25 Scans pro Monat (statt 2)
                 </Text>
               </View>
             </View>
@@ -773,7 +785,7 @@ export default function HelpScreen() {
             <Ionicons name="bulb" size={20} color="#FF9800" style={styles.tipIcon} />
             <Text style={[styles.tipText, isDark && styles.textDark]}>
               <Text style={styles.tipTitle}>Tipp: </Text>
-              Starte mit der Free-Version und teste die App. Wenn du mehr als 50 Artikel brauchst oder den Barcode-Scanner nutzen möchtest, kannst du jederzeit upgraden!
+              Starte mit der Free-Version und teste die App. Wenn du mehr als 50 Artikel brauchst, den Barcode-Scanner oder mehr Rechnungsscans benötigst, kannst du jederzeit upgraden!
             </Text>
           </View>
         </View>

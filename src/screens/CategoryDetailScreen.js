@@ -416,6 +416,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
         date: `${parseFormattedDate(addDateFormatted)}T12:00:00.000Z`,
         ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
         ...(consumptionValue && { consumptionValue, consumptionUnit, pricePerConsumption }),
+        ...(btcRate && { btcRate: btcRate }),  // Store BTC rate for EUR vs BTC charts
       };
 
       const product = {
@@ -538,7 +539,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
       price: monthlyPrice,  // Store monthly-normalized price in history
       date: historyDate,    // Use user-selected date
       ...(quantityValue && { quantityValue, quantityUnit, pricePerUnit }),
-      ...(btcRate && { btcRateAtCurrent: btcRate })
+      ...(btcRate && { btcRate: btcRate })  // Store BTC rate for EUR vs BTC charts
     };
     
     // Add to history and sort by date (oldest first)

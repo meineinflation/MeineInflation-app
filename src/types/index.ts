@@ -37,6 +37,8 @@ export interface PriceHistory {
   consumptionValue?: number;
   consumptionUnit?: ConsumptionUnit;
   pricePerConsumption?: number;
+  // Bitcoin-Standard: BTC/EUR rate at time of entry (for EUR vs BTC charts)
+  btcRate?: number;
 }
 
 export type QuantityUnit = 'g' | 'kg' | 'ml' | 'L' | 'Stk';

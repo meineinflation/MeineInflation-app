@@ -945,7 +945,7 @@ export default function CategoryDetailScreen({ route, navigation }) {
               <View style={styles.priceInputRow}>
                 <TextInput
                   style={[styles.priceInput, isDark && styles.inputDark]}
-                  placeholder="Neuer Preis..."
+                  placeholder={bitcoinMode ? "Neuer Preis in EUR..." : "Neuer Preis..."}
                   placeholderTextColor={isDark ? '#666' : '#999'}
                   keyboardType="decimal-pad"
                   value={priceInputs[product.id] || ''}

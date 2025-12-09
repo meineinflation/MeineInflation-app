@@ -10,7 +10,15 @@ MeineInflation is a React Native Expo app designed to help users track their per
 - Keine Emojis: In professionellen Texten keine Emojis verwenden
 - Keine Preise: Während Beta keine Preisangaben in der App
 
-## Recent Changes (v1.0.2 Build 27) - Hilfe-Artikel Rechnungsscanner 07.12.2025
+## Recent Changes (v1.0.2 Build 29) - EUR vs. BTC Chart 09.12.2025
+- **Bitcoin-Standard Chart**: Neues Liniendiagramm zeigt EUR vs. Satoshis Preisentwicklung im Vergleich
+- **BTC-Kurs pro History-Eintrag**: Jeder neue Preis-Eintrag speichert den aktuellen BTC/EUR-Kurs
+- **Progressives Chart**: Diagramm wird mit jedem neuen Eintrag genauer (alte Einträge ohne btcRate werden übersprungen)
+- **Nur Bitcoin-Modus**: Chart erscheint nur wenn Bitcoin-Standard in Einstellungen aktiviert ist
+- **Hinweiskarte**: Zeigt Erklärung wenn noch keine BTC-Daten vorhanden sind
+- **PriceHistory Interface erweitert**: Neues `btcRate` Feld für historische BTC-Kurse
+
+## Previous Changes (v1.0.2 Build 27) - Hilfe-Artikel Rechnungsscanner 07.12.2025
 - **Neuer Hilfe-Artikel**: Umfassende Anleitung für den Rechnungsscanner
 - **Match-Legende mit Icons**: Farbige Punkte zeigen Übereinstimmungsgrade (Exakt, Sehr ähnlich, Ähnlich, Möglich)
 - **Visuelle Icon-Anleitung**: Badge, Tausch-Icon und X-Icon werden mit echten Icons erklärt

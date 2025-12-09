@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, useColorScheme, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, useColorScheme, TouchableOpacity, Modal, Dimensions } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { VictoryLine, VictoryChart, VictoryAxis, VictoryLegend } from 'victory-native';
 import { getProducts, getSettings } from '../services/database';
 import { CATEGORIES } from '../types';
 import {
@@ -232,6 +233,91 @@ export default function StatisticsScreen({ navigation }) {
   const topIncreasesFree = priceChanges.filter(p => p.change > 0).slice(0, topIncreasesLimit);
   const topDecreasesFree = priceChanges.filter(p => p.change < 0).slice(0, topDecreasesLimit);
 
+  // Bitcoin-Standard Mode: Calculate EUR vs BTC price comparison over time
+  // Collects all history entries with btcRate and calculates cumulative price changes
+  const btcVsEurData = bitcoinMode && products.length > 0 ? (() => {
+    // Collect all history entries with btcRate across all products
+    const allEntriesWithBtc = [];
+    
+    products.forEach(product => {
+      if (!product.history || product.history.length === 0) return;
+      
+      product.history.forEach(entry => {
+        if (entry.btcRate && entry.price > 0) {
+          // Convert to sats immediately using the entry's own BTC rate
+          const priceInSats = (entry.price / entry.btcRate) * 100000000;
+          allEntriesWithBtc.push({
+            date: new Date(entry.date),
+            price: entry.price,
+            priceInSats: priceInSats,
+            productId: product.id,
+            weight: parseFloat(product.weight) || 1,
+          });
+        }
+      });
+    });
+    
+    if (allEntriesWithBtc.length < 2) return null;
+    
+    // Sort by date
+    allEntriesWithBtc.sort((a, b) => a.date.getTime() - b.date.getTime());
+    
+    // Group by month for cleaner chart
+    const monthlyData = {};
+    allEntriesWithBtc.forEach(entry => {
+      const monthKey = `${entry.date.getFullYear()}-${String(entry.date.getMonth() + 1).padStart(2, '0')}`;
+      if (!monthlyData[monthKey]) {
+        monthlyData[monthKey] = { 
+          entries: [], 
+          date: entry.date,
+          label: entry.date.toLocaleDateString('de-DE', { month: 'short', year: '2-digit' })
+        };
+      }
+      monthlyData[monthKey].entries.push(entry);
+    });
+    
+    const months = Object.keys(monthlyData).sort();
+    if (months.length < 2) return null;
+    
+    // Calculate weighted baseline from first month (both EUR and Sats)
+    const firstMonthEntries = monthlyData[months[0]].entries;
+    const totalFirstWeight = firstMonthEntries.reduce((sum, e) => sum + e.weight, 0);
+    const baselineEur = firstMonthEntries.reduce((sum, e) => sum + e.price * e.weight, 0) / totalFirstWeight;
+    const baselineSats = firstMonthEntries.reduce((sum, e) => sum + e.priceInSats * e.weight, 0) / totalFirstWeight;
+    
+    // Calculate percentage change for each month
+    const eurData = [];
+    const btcData = [];
+    
+    months.forEach((month, index) => {
+      const monthInfo = monthlyData[month];
+      const entries = monthInfo.entries;
+      const totalWeight = entries.reduce((sum, e) => sum + e.weight, 0);
+      
+      // Weighted average price in EUR
+      const avgEur = entries.reduce((sum, e) => sum + e.price * e.weight, 0) / totalWeight;
+      const eurChange = ((avgEur - baselineEur) / baselineEur) * 100;
+      
+      // Weighted average price in Sats (each entry already converted using its own BTC rate)
+      const avgSats = entries.reduce((sum, e) => sum + e.priceInSats * e.weight, 0) / totalWeight;
+      const btcChange = ((avgSats - baselineSats) / baselineSats) * 100;
+      
+      eurData.push({ x: index + 1, y: eurChange, label: monthInfo.label });
+      btcData.push({ x: index + 1, y: btcChange, label: monthInfo.label });
+    });
+    
+    return {
+      eurData,
+      btcData,
+      months: months.length,
+      startLabel: monthlyData[months[0]].label,
+      endLabel: monthlyData[months[months.length - 1]].label,
+      entriesCount: allEntriesWithBtc.length,
+    };
+  })() : null;
+
+  const screenWidth = Dimensions.get('window').width - 64;
+
   return (
     <ScrollView style={[styles.container, isDark && styles.containerDark]}>
       <View style={styles.content}>
@@ -283,6 +369,91 @@ export default function StatisticsScreen({ navigation }) {
                     : 'Basierend auf deinen Daten'}
               </Text>
             </View>
+          </View>
+        )}
+
+        {/* Bitcoin-Standard: EUR vs BTC Chart - Only visible in Bitcoin Mode */}
+        {bitcoinMode && btcVsEurData && (
+          <CollapsibleSection 
+            title="EUR vs. Bitcoin"
+            icon="logo-bitcoin" 
+            iconColor="#F7931A"
+            defaultExpanded={true}
+          >
+            <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 4 }]}>
+              Preisentwicklung: Euro vs. Satoshis
+            </Text>
+            <Text style={[styles.btcChartHint, isDark && styles.textDarkMuted]}>
+              {btcVsEurData.startLabel} bis {btcVsEurData.endLabel} ({btcVsEurData.entriesCount} Einträge)
+            </Text>
+            
+            <View style={styles.btcChartContainer}>
+              <VictoryChart
+                width={screenWidth}
+                height={200}
+                padding={{ top: 30, bottom: 40, left: 50, right: 20 }}
+              >
+                <VictoryLegend
+                  x={screenWidth / 2 - 80}
+                  y={0}
+                  orientation="horizontal"
+                  gutter={20}
+                  style={{
+                    labels: { fill: isDark ? '#AAA' : '#666', fontSize: 11 }
+                  }}
+                  data={[
+                    { name: "EUR", symbol: { fill: "#FF6B6B" } },
+                    { name: "Satoshis", symbol: { fill: "#F7931A" } }
+                  ]}
+                />
+                <VictoryAxis
+                  tickFormat={(t) => btcVsEurData.eurData[t - 1]?.label || ''}
+                  style={{
+                    axis: { stroke: isDark ? '#555' : '#CCC' },
+                    tickLabels: { fill: isDark ? '#AAA' : '#666', fontSize: 10, angle: -30 },
+                    grid: { stroke: 'transparent' }
+                  }}
+                />
+                <VictoryAxis
+                  dependentAxis
+                  tickFormat={(t) => `${t > 0 ? '+' : ''}${t.toFixed(0)}%`}
+                  style={{
+                    axis: { stroke: isDark ? '#555' : '#CCC' },
+                    tickLabels: { fill: isDark ? '#AAA' : '#666', fontSize: 10 },
+                    grid: { stroke: isDark ? '#333' : '#EEE', strokeDasharray: '3,3' }
+                  }}
+                />
+                <VictoryLine
+                  data={btcVsEurData.eurData}
+                  style={{
+                    data: { stroke: "#FF6B6B", strokeWidth: 2.5 }
+                  }}
+                />
+                <VictoryLine
+                  data={btcVsEurData.btcData}
+                  style={{
+                    data: { stroke: "#F7931A", strokeWidth: 2.5 }
+                  }}
+                />
+              </VictoryChart>
+            </View>
+            
+            <View style={styles.btcChartExplanation}>
+              <Ionicons name="information-circle" size={16} color="#F7931A" />
+              <Text style={[styles.btcChartExplanationText, isDark && styles.textDarkMuted]}>
+                EUR zeigt Inflation, Satoshis zeigen deflationäre Kaufkraft. Mit jedem Preis-Update wird das Chart genauer.
+              </Text>
+            </View>
+          </CollapsibleSection>
+        )}
+        
+        {/* Bitcoin Mode: Show hint when no BTC data yet */}
+        {bitcoinMode && !btcVsEurData && products.length > 0 && (
+          <View style={[styles.btcHintCard, isDark && styles.btcHintCardDark]}>
+            <Ionicons name="logo-bitcoin" size={24} color="#F7931A" />
+            <Text style={[styles.btcHintText, isDark && styles.textDarkMuted]}>
+              EUR vs. Bitcoin Chart: Wird sichtbar, sobald du neue Preise einträgst. Mit jedem Update wird das Diagramm genauer.
+            </Text>
           </View>
         )}
 
@@ -1459,5 +1630,50 @@ const styles = StyleSheet.create({
   comparisonDiff: {
     fontSize: 14,
     fontWeight: 'bold',
+  },
+  btcChartHint: {
+    fontSize: 12,
+    color: '#888',
+    marginBottom: 12,
+  },
+  btcChartContainer: {
+    marginHorizontal: -16,
+    alignItems: 'center',
+  },
+  btcChartExplanation: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#F7931A15',
+    padding: 12,
+    borderRadius: 8,
+    marginTop: 8,
+    gap: 8,
+  },
+  btcChartExplanationText: {
+    flex: 1,
+    fontSize: 12,
+    color: '#666',
+    lineHeight: 18,
+  },
+  btcHintCard: {
+    backgroundColor: '#F7931A10',
+    borderRadius: 12,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#F7931A30',
+  },
+  btcHintCardDark: {
+    backgroundColor: '#F7931A15',
+    borderColor: '#F7931A40',
+  },
+  btcHintText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#666',
+    lineHeight: 18,
   },
 });

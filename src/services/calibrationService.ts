@@ -265,3 +265,8 @@ export const getCategoryRecommendations = (): Record<Category, { recommended: nu
   
   return recommendations;
 };
+
+export const resetCalibrationHints = async (): Promise<void> => {
+  await AsyncStorage.removeItem(HINTS_SHOWN_KEY);
+  await AsyncStorage.removeItem(LAST_HINT_TIME_KEY);
+};

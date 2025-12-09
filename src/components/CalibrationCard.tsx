@@ -1,30 +1,32 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, useColorScheme, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, useColorScheme, Alert, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { 
   getCalibrationProgress, 
   CalibrationProgress, 
   excludeCalibrationItem, 
   markCurrentHintAsShown,
-  shouldShowHint 
+  shouldShowHint,
+  resetCalibrationHints
 } from '../services/calibrationService';
 import { Product, CATEGORIES } from '../types';
 
 interface CalibrationCardProps {
   products: Product[];
   onNavigateToCategory?: (categoryId: string) => void;
-  onNavigateToHelp?: () => void;
 }
 
-export default function CalibrationCard({ products, onNavigateToCategory, onNavigateToHelp }: CalibrationCardProps) {
+export default function CalibrationCard({ products, onNavigateToCategory }: CalibrationCardProps) {
   const [progress, setProgress] = useState<CalibrationProgress | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [hintExpanded, setHintExpanded] = useState(false);
+  const [showInfoModal, setShowInfoModal] = useState(false);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
   useEffect(() => {
-    loadProgress();
+    // Temporary: Reset hints for testing - REMOVE after testing
+    resetCalibrationHints().then(() => loadProgress());
   }, [products]);
 
   const loadProgress = async () => {
@@ -105,7 +107,7 @@ export default function CalibrationCard({ products, onNavigateToCategory, onNavi
             Warenkorb-Genauigkeit
           </Text>
         </View>
-        <TouchableOpacity onPress={onNavigateToHelp} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+        <TouchableOpacity onPress={() => setShowInfoModal(true)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
           <Ionicons name="help-circle-outline" size={22} color={isDark ? '#AAA' : '#666'} />
         </TouchableOpacity>
       </View>
@@ -128,10 +130,6 @@ export default function CalibrationCard({ products, onNavigateToCategory, onNavi
           </Text>
         </View>
       </View>
-
-      <Text style={[styles.description, { color: isDark ? '#AAA' : '#666' }]}>
-        {progress.description}
-      </Text>
 
       {showHint && progress.nextHint && (
         <View style={[styles.hintContainer, { backgroundColor: isDark ? '#2A2A2A' : '#FFF0F0' }]}>
@@ -187,6 +185,41 @@ export default function CalibrationCard({ products, onNavigateToCategory, onNavi
           </View>
         </View>
       )}
+
+      {/* Info Modal */}
+      <Modal
+        visible={showInfoModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowInfoModal(false)}
+      >
+        <TouchableOpacity 
+          style={styles.modalOverlay} 
+          activeOpacity={1} 
+          onPress={() => setShowInfoModal(false)}
+        >
+          <View style={[styles.modalContent, { backgroundColor: isDark ? '#2A2A2A' : '#FFFFFF' }]}>
+            <View style={styles.modalHeader}>
+              <Ionicons name="analytics-outline" size={24} color="#FF6B6B" />
+              <Text style={[styles.modalTitle, { color: isDark ? '#FFF' : '#333' }]}>
+                Warenkorb-Genauigkeit
+              </Text>
+            </View>
+            <Text style={[styles.modalText, { color: isDark ? '#CCC' : '#555' }]}>
+              {progress?.description}
+            </Text>
+            <Text style={[styles.modalSubtext, { color: isDark ? '#888' : '#888' }]}>
+              Aktueller Stand: {progress?.itemsCovered} von {progress?.totalItems} empfohlenen Artikeln erfasst
+            </Text>
+            <TouchableOpacity 
+              style={styles.modalCloseButton}
+              onPress={() => setShowInfoModal(false)}
+            >
+              <Text style={styles.modalCloseButtonText}>Verstanden</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 }
@@ -307,5 +340,54 @@ const styles = StyleSheet.create({
   },
   hintDismissButton: {
     padding: 4,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalContent: {
+    borderRadius: 16,
+    padding: 24,
+    maxWidth: 340,
+    width: '100%',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 16,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  modalText: {
+    fontSize: 15,
+    lineHeight: 22,
+    marginBottom: 12,
+  },
+  modalSubtext: {
+    fontSize: 13,
+    marginBottom: 20,
+  },
+  modalCloseButton: {
+    backgroundColor: '#FF6B6B',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  modalCloseButtonText: {
+    color: '#FFF',
+    fontSize: 15,
+    fontWeight: '600',
   },
 });

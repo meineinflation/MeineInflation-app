@@ -372,91 +372,6 @@ export default function StatisticsScreen({ navigation }) {
           </View>
         )}
 
-        {/* Bitcoin-Standard: EUR vs BTC Chart - Only visible in Bitcoin Mode */}
-        {bitcoinMode && btcVsEurData && (
-          <CollapsibleSection 
-            title="EUR vs. Bitcoin"
-            icon="logo-bitcoin" 
-            iconColor="#F7931A"
-            defaultExpanded={true}
-          >
-            <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 4 }]}>
-              Preisentwicklung: Euro vs. Satoshis
-            </Text>
-            <Text style={[styles.btcChartHint, isDark && styles.textDarkMuted]}>
-              {btcVsEurData.startLabel} bis {btcVsEurData.endLabel} ({btcVsEurData.entriesCount} Einträge)
-            </Text>
-            
-            <View style={styles.btcChartContainer}>
-              <VictoryChart
-                width={screenWidth}
-                height={200}
-                padding={{ top: 30, bottom: 40, left: 50, right: 20 }}
-              >
-                <VictoryLegend
-                  x={screenWidth / 2 - 80}
-                  y={0}
-                  orientation="horizontal"
-                  gutter={20}
-                  style={{
-                    labels: { fill: isDark ? '#AAA' : '#666', fontSize: 11 }
-                  }}
-                  data={[
-                    { name: "EUR", symbol: { fill: "#FF6B6B" } },
-                    { name: "Satoshis", symbol: { fill: "#F7931A" } }
-                  ]}
-                />
-                <VictoryAxis
-                  tickFormat={(t) => btcVsEurData.eurData[t - 1]?.label || ''}
-                  style={{
-                    axis: { stroke: isDark ? '#555' : '#CCC' },
-                    tickLabels: { fill: isDark ? '#AAA' : '#666', fontSize: 10, angle: -30 },
-                    grid: { stroke: 'transparent' }
-                  }}
-                />
-                <VictoryAxis
-                  dependentAxis
-                  tickFormat={(t) => `${t > 0 ? '+' : ''}${t.toFixed(0)}%`}
-                  style={{
-                    axis: { stroke: isDark ? '#555' : '#CCC' },
-                    tickLabels: { fill: isDark ? '#AAA' : '#666', fontSize: 10 },
-                    grid: { stroke: isDark ? '#333' : '#EEE', strokeDasharray: '3,3' }
-                  }}
-                />
-                <VictoryLine
-                  data={btcVsEurData.eurData}
-                  style={{
-                    data: { stroke: "#FF6B6B", strokeWidth: 2.5 }
-                  }}
-                />
-                <VictoryLine
-                  data={btcVsEurData.btcData}
-                  style={{
-                    data: { stroke: "#F7931A", strokeWidth: 2.5 }
-                  }}
-                />
-              </VictoryChart>
-            </View>
-            
-            <View style={styles.btcChartExplanation}>
-              <Ionicons name="information-circle" size={16} color="#F7931A" />
-              <Text style={[styles.btcChartExplanationText, isDark && styles.textDarkMuted]}>
-                EUR zeigt Inflation, Satoshis zeigen deflationäre Kaufkraft. Mit jedem Preis-Update wird das Chart genauer.
-              </Text>
-            </View>
-          </CollapsibleSection>
-        )}
-        
-        {/* Bitcoin Mode: Show hint when no BTC data yet */}
-        {bitcoinMode && !btcVsEurData && products.length > 0 && (
-          <View style={[styles.btcHintCard, isDark && styles.btcHintCardDark]}>
-            <Ionicons name="logo-bitcoin" size={24} color="#F7931A" />
-            <Text style={[styles.btcHintText, isDark && styles.textDarkMuted]}>
-              EUR vs. Bitcoin Chart: Wird sichtbar, sobald du neue Preise einträgst. Mit jedem Update wird das Diagramm genauer.
-            </Text>
-          </View>
-        )}
-
         {/* Overview Cards */}
         <View style={styles.overviewRow}>
           <View style={[styles.overviewCard, isDark && styles.overviewCardDark]}>
@@ -534,6 +449,91 @@ export default function StatisticsScreen({ navigation }) {
             </View>
           </View>
         </Modal>
+
+        {/* Bitcoin-Standard: EUR vs BTC Chart - Only visible in Bitcoin Mode */}
+        {bitcoinMode && btcVsEurData && (
+          <CollapsibleSection 
+            title="Teuerung EUR vs. BTC"
+            icon="logo-bitcoin" 
+            iconColor="#F7931A"
+            defaultExpanded={true}
+          >
+            <Text style={[styles.sectionSubtitle, isDark && styles.textDarkMuted, { marginBottom: 4 }]}>
+              Preisentwicklung: Euro vs. Satoshis
+            </Text>
+            <Text style={[styles.btcChartHint, isDark && styles.textDarkMuted]}>
+              {btcVsEurData.startLabel} bis {btcVsEurData.endLabel} ({btcVsEurData.entriesCount} Einträge)
+            </Text>
+            
+            <View style={styles.btcChartContainer}>
+              <VictoryChart
+                width={screenWidth}
+                height={200}
+                padding={{ top: 30, bottom: 40, left: 50, right: 20 }}
+              >
+                <VictoryLegend
+                  x={screenWidth / 2 - 80}
+                  y={0}
+                  orientation="horizontal"
+                  gutter={20}
+                  style={{
+                    labels: { fill: isDark ? '#AAA' : '#666', fontSize: 11 }
+                  }}
+                  data={[
+                    { name: "EUR", symbol: { fill: "#FF6B6B" } },
+                    { name: "Satoshis", symbol: { fill: "#F7931A" } }
+                  ]}
+                />
+                <VictoryAxis
+                  tickFormat={(t) => btcVsEurData.eurData[t - 1]?.label || ''}
+                  style={{
+                    axis: { stroke: isDark ? '#555' : '#CCC' },
+                    tickLabels: { fill: isDark ? '#AAA' : '#666', fontSize: 10, angle: -30 },
+                    grid: { stroke: 'transparent' }
+                  }}
+                />
+                <VictoryAxis
+                  dependentAxis
+                  tickFormat={(t) => `${t > 0 ? '+' : ''}${t.toFixed(0)}%`}
+                  style={{
+                    axis: { stroke: isDark ? '#555' : '#CCC' },
+                    tickLabels: { fill: isDark ? '#AAA' : '#666', fontSize: 10 },
+                    grid: { stroke: isDark ? '#333' : '#EEE', strokeDasharray: '3,3' }
+                  }}
+                />
+                <VictoryLine
+                  data={btcVsEurData.eurData}
+                  style={{
+                    data: { stroke: "#FF6B6B", strokeWidth: 2.5 }
+                  }}
+                />
+                <VictoryLine
+                  data={btcVsEurData.btcData}
+                  style={{
+                    data: { stroke: "#F7931A", strokeWidth: 2.5 }
+                  }}
+                />
+              </VictoryChart>
+            </View>
+            
+            <View style={styles.btcChartExplanation}>
+              <Ionicons name="information-circle" size={16} color="#F7931A" />
+              <Text style={[styles.btcChartExplanationText, isDark && styles.textDarkMuted]}>
+                EUR zeigt Inflation, Satoshis zeigen deflationäre Kaufkraft. Mit jedem Preis-Update wird das Chart genauer.
+              </Text>
+            </View>
+          </CollapsibleSection>
+        )}
+        
+        {/* Bitcoin Mode: Show hint when no BTC data yet */}
+        {bitcoinMode && !btcVsEurData && products.length > 0 && (
+          <View style={[styles.btcHintCard, isDark && styles.btcHintCardDark]}>
+            <Ionicons name="logo-bitcoin" size={24} color="#F7931A" />
+            <Text style={[styles.btcHintText, isDark && styles.textDarkMuted]}>
+              Teuerung EUR vs. BTC: Wird sichtbar, sobald du neue Preise einträgst. Mit jedem Update wird das Diagramm genauer.
+            </Text>
+          </View>
+        )}
 
         {/* Price Trends - FOR ALL USERS (Free: Top 3, Premium: Top 5) */}
         <CollapsibleSection 

@@ -40,3 +40,12 @@ The app includes 8 main categories: Housing, Food, Mobility, Insurance, Leisure 
 - **react-native-draggable-flatlist**: For category reordering.
 - **react-native-view-shot**: For capturing screen content for sharing.
 - **Tabscanner API**: Receipt OCR and data extraction (proxied through custom backend).
+
+## Planned Features & Partnerships
+
+### Preisrunter.at API Integration (In Gesprächen)
+Potenzielle Partnerschaft mit preisrunter.at für Live-Supermarktpreise in Österreich:
+- **Barcode-Scanner + Preis-API**: Produkt scannen → sofort aktueller Preis als Vorschlag
+- **Opt-in Preis-Hinweise**: Benachrichtigung wenn sich erfasste Produkte stark ändern
+- **Crowdsourced Preisdaten (Win-Win)**: MeineInflation User können anonymisiert ihre Einkaufspreise teilen (Barcode, Preis, Supermarkt, Datum) - im Gegenzug kostenloser API-Zugang
+- **Wichtig**: Kein Preisvergleich-Feature um Preisrunter's Geschäftsmodell nicht zu konkurrieren

@@ -3,9 +3,9 @@ import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 import { checkPremiumStatus } from './premiumService';
 
-const BACKEND_URL = __DEV__ 
-  ? 'https://4386f93a-c3e4-4d4c-be47-2736a177bf82-00-bvsbs3d7r3kc.riker.replit.dev'
-  : 'https://meineinflation-api.replit.app';
+// Backend URL - using Replit dev domain for both dev and production
+// until a proper production deployment is set up
+const BACKEND_URL = 'https://4386f93a-c3e4-4d4c-be47-2736a177bf82-00-bvsbs3d7r3kc.riker.replit.dev';
 
 const USER_ID_KEY = 'scanner_user_id';
 

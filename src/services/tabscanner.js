@@ -105,7 +105,7 @@ export async function uploadReceipt(imageUri) {
   }
 }
 
-export async function getResult(token, maxRetries = 15, delayMs = 2000) {
+export async function getResult(token, maxRetries = 30, delayMs = 2000) {
   const userId = await getOrCreateUserId();
 
   for (let i = 0; i < maxRetries; i++) {

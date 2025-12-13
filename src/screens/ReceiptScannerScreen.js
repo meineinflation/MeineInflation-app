@@ -20,7 +20,9 @@ export default function ReceiptScannerScreen({ navigation }) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStatus, setProcessingStatus] = useState('');
   const [scanQuota, setScanQuota] = useState({ remaining: 25, limit: 25 });
+  const [showRetryOption, setShowRetryOption] = useState(false);
   const cameraRef = useRef(null);
+  const retryTimerRef = useRef(null);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -56,6 +58,19 @@ export default function ReceiptScannerScreen({ navigation }) {
 
   const retakePicture = () => {
     setCapturedImage(null);
+    setShowRetryOption(false);
+    if (retryTimerRef.current) {
+      clearTimeout(retryTimerRef.current);
+    }
+  };
+
+  const cancelProcessing = () => {
+    setIsProcessing(false);
+    setShowRetryOption(false);
+    if (retryTimerRef.current) {
+      clearTimeout(retryTimerRef.current);
+    }
+    retakePicture();
   };
 
   const processReceipt = async () => {
@@ -72,11 +87,22 @@ export default function ReceiptScannerScreen({ navigation }) {
     }
 
     setIsProcessing(true);
+    setShowRetryOption(false);
     setProcessingStatus('Beleg wird hochgeladen...');
+
+    // Show retry option after 20 seconds
+    retryTimerRef.current = setTimeout(() => {
+      setShowRetryOption(true);
+    }, 20000);
 
     try {
       setProcessingStatus('Beleg wird analysiert...');
       const result = await scanReceipt(capturedImage);
+      
+      // Clear timer on success
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+      }
 
       if (result.success) {
         setIsProcessing(false);
@@ -150,8 +176,19 @@ export default function ReceiptScannerScreen({ navigation }) {
           {processingStatus}
         </Text>
         <Text style={[styles.processingHint, isDark && styles.textDarkMuted]}>
-          Dies kann einige Sekunden dauern...
+          {showRetryOption 
+            ? 'Die Erkennung dauert länger als erwartet...' 
+            : 'Dies kann einige Sekunden dauern...'}
         </Text>
+        {showRetryOption && (
+          <TouchableOpacity 
+            style={styles.retryButton}
+            onPress={cancelProcessing}
+          >
+            <Ionicons name="refresh" size={20} color="#fff" />
+            <Text style={styles.retryButtonText}>Nochmal scannen</Text>
+          </TouchableOpacity>
+        )}
       </View>
     );
   }
@@ -421,5 +458,20 @@ const styles = StyleSheet.create({
     color: '#999',
     marginTop: 10,
     textAlign: 'center',
+  },
+  retryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 30,
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    backgroundColor: '#FF6B6B',
+    borderRadius: 12,
+    gap: 8,
+  },
+  retryButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
